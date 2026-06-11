@@ -1,0 +1,22 @@
+name: ${name}
+version: ${version}
+main: io.github.mcvalac.mcbackpack.papermc.MCBackpackPlugin
+api-version: '1.20'
+author: MCValac
+description: PaperMC platform plugin for the MCBackpack ecosystem.
+
+commands:
+  mcbackpack:
+    description: Manage MCExtension lifecycle (list, reload, reloadall, disable)
+    usage: /mcbackpack <load|unload|reload|list>
+    permission: mcextension.admin
+
+permissions:
+  mcextension.admin:
+    description: Access MCBackpack extension management commands
+    default: op
+
+libraries:
+  - com.zaxxer:HikariCP:7.0.2
+  - com.google.code.gson:gson:2.14.0
+  - org.xerial:sqlite-jdbc:3.53.0.0
