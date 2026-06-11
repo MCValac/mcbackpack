@@ -24,6 +24,13 @@ public class MCBackpackAPI implements IMCBackpackDB {
     // Fallback UUID for administrative API calls that lack a specific player context
     private static final String SYSTEM_UUID = "00000000-0000-0000-0000-000000000000";
 
+    // Non-empty, deliberately non-verifiable placeholder used as the password hash
+    // when the remote server reports a backpack is protected. The real hash is never
+    // sent to the client; this sentinel only lets callers detect that a password
+    // exists (BackpackData#isLocked / getPwdHash). It contains no '$', so it can never
+    // be matched by a local hash verifier. Remote verification must use check_pwd.
+    private static final String REMOTE_PWD_SENTINEL = "remote-protected";
+
     private final String apiUrl;
     private final String apiToken;
     private final HttpClient httpClient;
@@ -89,10 +96,18 @@ public class MCBackpackAPI implements IMCBackpackDB {
 
         return sendRequest(payload).thenApply(r -> {
             if (r.has("uuid")) {
+                // The server never returns the raw hash. It instead reports a boolean
+                // "has_password" flag so the client can detect protection without the
+                // hash leaking. Map that flag onto a non-empty sentinel so callers that
+                // rely on getPwdHash()/isLocked() (e.g. the open gate) behave correctly.
+                boolean hasPassword = r.has("has_password")
+                        && !r.get("has_password").isJsonNull()
+                        && r.get("has_password").getAsBoolean();
+
                 return new BackpackData(
                         r.get("uuid").getAsString(),
                         r.has("texture_value") && !r.get("texture_value").isJsonNull() ? r.get("texture_value").getAsString() : "",
-                        null, // Never send raw hash back to the client for security
+                        hasPassword ? REMOTE_PWD_SENTINEL : null,
                         r.has("size") && !r.get("size").isJsonNull() ? r.get("size").getAsInt() : 27,
                         r.has("contents") && !r.get("contents").isJsonNull() ? r.get("contents").getAsString() : null
                 );
