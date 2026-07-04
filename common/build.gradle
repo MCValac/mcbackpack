@@ -1,0 +1,24 @@
+dependencies {
+    compileOnly project(':api')
+
+    compileOnly 'com.zaxxer:HikariCP:7.0.2'
+
+    compileOnly 'com.google.code.gson:gson:2.14.0'
+}
+
+base {
+    archivesName = "${rootProject.name}-common"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = project.name
+                description = "MCBackpack Plugin Common"
+            }
+        }
+    }
+}
