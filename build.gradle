@@ -1,6 +1,6 @@
 allprojects {
     group = project.property('project-group')
-    version = "${project.property('project-version')}-${project.property('project-iteration')}"
+    version = project.property('project-version')
 
     repositories {
         mavenCentral()
@@ -34,7 +34,7 @@ subprojects {
         repositories {
             maven {
                 name = "GitHubPackages"
-                url = "https://maven.pkg.github.com/MCValac/plugin"
+                url = "https://maven.pkg.github.com/MCValac/mcbackpack"
                 credentials {
                     username = System.getenv('GITHUB_ACTOR') ?: System.getenv('AGENT_GITHUB_NAME') ?: System.getenv('USER_GITHUB_NAME')
                     password = System.getenv('GITHUB_TOKEN') ?: System.getenv('AGENT_GITHUB_TOKEN') ?: System.getenv('USER_GITHUB_TOKEN')
@@ -44,7 +44,7 @@ subprojects {
 
         publications.withType(MavenPublication) {
             pom {
-                url = "https://mcvalac.github.io/plugin-website"
+                url = "https://mcvalac.github.io"
                 developers {
                     developer {
                         id = "jetsadawijit"
