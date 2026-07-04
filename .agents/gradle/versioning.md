@@ -1,34 +1,27 @@
 # Versioning Specification & CI/CD
 
-## Release & CI Versioning
+## Semantic Versioning
 
-### Format Architecture
+The project follows standard [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH` (e.g., `1.0.0`).
+
+- **MAJOR**: Incompatible API changes.
+- **MINOR**: Backwards-compatible new functionality.
+- **PATCH**: Backwards-compatible bug fixes.
+
+## Format Architecture
 
 - **CI Builds**:
   ```text
-  2026.m.m-build.${build number}
-  ```
-
-- **Stable Tests**:
-  ```text
-  2026.m.m-{iteration 1...n}
+  {MAJOR.MINOR.PATCH}-build.${build number}
   ```
 
 - **Releases**:
   ```text
-  2026.m.m
+  {MAJOR.MINOR.PATCH}
   ```
 
-### Timeline
+## Workflow
 
-Releases update iteratively per month (e.g., `2026.1.0` in Oct, `2026.1.1` in Nov). In December, prepare the New Year format.
-
-### Iteration Workflow
-
-The first commit after creating a branch MUST bump the `project-iteration` by `1` using the formula:
-
-```text
-{current iteration} + 1
-```
-
-in `gradle.properties`.
+- `project-version` in `gradle.properties` is the single source of truth for the artifact version.
+- Do NOT update `project-version` until the project is ready for a release.
+- The former `project-iteration` property has been removed; artifact versions no longer carry an iteration suffix, and branches must not bump any iteration counter.

@@ -39,9 +39,9 @@ db:
 
 ## Creating Extensions
 
-Developers can extend MCBackpack through the MCExtension system. An example extension is maintained at the MCValac-Extension organization.
+Developers can extend MCBackpack through the MCExtension system. An example extension is maintained at [`MCValac/extension-core`](https://github.com/MCValac/extension-core).
 
 ## License
 
 Copyright (c) 2026 MCValac. All rights reserved.
-Please see the [`LICENSE`](https://github.com/MCValac/plugin/blob/master/LICENSE) file for more details regarding usage and distribution.
+Please see the [`LICENSE`](https://github.com/MCValac/mcbackpack/blob/master/LICENSE) file for more details regarding usage and distribution.
