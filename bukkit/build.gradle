@@ -1,0 +1,44 @@
+plugins {
+    id 'java-library'
+}
+
+repositories {
+    maven {
+        name = "spigotmc-repo"
+        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
+    }
+    maven {
+        name = "sonatype"
+        url = "https://oss.sonatype.org/content/repositories/snapshots"
+    }
+}
+
+dependencies {
+    api project(':api')
+    api project(':common')
+
+    compileOnly 'org.spigotmc:spigot-api:26.1.2-R0.1-SNAPSHOT'
+
+    // MCIdentity — a soft dependency. Provided by the server at runtime when installed
+    // alongside MCBackpack, so it is compiled against but never shaded.
+    compileOnly 'io.github.mcoriax:api:1.0.0'
+    compileOnly 'io.github.mcoriax:common:1.0.0'
+    compileOnly 'io.github.mcoriax:bukkit:1.0.0'
+}
+
+base {
+    archivesName = "${rootProject.name}-bukkit"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = project.name
+                description = "MCBackpack Plugin Bukkit"
+            }
+        }
+    }
+}

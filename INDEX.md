@@ -4,24 +4,28 @@ This is the central index of the MCBackpack repository. Always read this file fi
 
 ## About This Repository
 
-MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, SpigotMC, and FoliaMC). This repository is the consolidated home of the MCBackpack plugin: persistent, password-protectable backpack storage backed by multiple database engines (SQLite, MySQL, remote API), plus a flexible extension system so other plugins can build features on top of the backpack provider.
+MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, SpigotMC, and FoliaMC). This repository is the consolidated home of the MCBackpack plugin: persistent, password-protectable backpack storage backed by multiple database engines (SQLite, MySQL, PostgreSQL, MongoDB, remote API), a shared `bukkit` module providing the built-in backpack experience, and published library modules so other plugins can build features on top of the backpack provider.
 
 ## Project Structure
 
 - `api/`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
-- `common/`: Platform-independent logic, including the database implementations (SQLite, MySQL, API) and the core `MCBackpackProvider`. Pure Java.
-- `platforms/papermc/`: PaperMC plugin entrypoint producing a shaded plugin jar.
-- `platforms/spigotmc/`: SpigotMC plugin entrypoint producing a shaded plugin jar.
-- `platforms/foliamc/`: FoliaMC plugin entrypoint producing a shaded plugin jar.
+- `common/`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, API) and the core `MCBackpackProvider`. Pure Java.
+- `bukkit/`: Shared, platform-independent Bukkit implementation — commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, the scheduler abstraction, and the optional MCIdentity integration. Compiles against the plain Spigot API.
+- `platforms/papermc/`: PaperMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a shaded plugin jar.
+- `platforms/spigotmc/`: SpigotMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a shaded plugin jar.
+- `platforms/foliamc/`: FoliaMC entrypoint (extends `AbstractMCBackpackPlugin`, region-aware scheduler) producing a shaded plugin jar.
+
+Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platform modules are distributed as plugin jars.
 
 ## File Index
 
-- `README.md`: Project overview, features, architecture, and configuration guide.
+- `README.md`: Project overview, features, architecture, configuration, and requirements.
 - `AGENTS.md`: Primary instruction set and entry point for AI agents working in this repository.
 - `INDEX.md`: This file — the central index of repository documentation.
 - `LICENSE`: Usage and distribution terms.
+- `wiki/api.md`: Developer API guide — dependency import, provider usage, Bukkit integration, and the MCIdentity soft-dependency guide.
 - `.agents/README.md`: Routing hub for the specialized AI agent instructions listed below.
-- `.agents/architecture/structure.md`: MCBackpack project structure and submodule rules.
+- `.agents/architecture/structure.md`: MCBackpack project structure, submodule rules, and publishing.
 - `.agents/credentials/github.md`: Credentials and security environment variables.
 - `.agents/git/commits.md`: Conventional commits specification.
 - `.agents/git/workflow.md`: Git branching and PR workflow.
@@ -34,5 +38,5 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 
 ## Related Repositories
 
-- [`MCValac/extension-core`](https://github.com/MCValac/extension-core): The Core extension that provides the out-of-the-box backpack experience (`/bp` command, listeners, password protection) on top of the MCBackpack provider API.
+- [`MCOriax/mcidentity`](https://github.com/MCOriax/mcidentity): Identity/profession plugin that MCBackpack soft-depends on for optional identity-aware integration.
 - [`MCValac/mcvalac.github.io`](https://github.com/MCValac/mcvalac.github.io): Project website and documentation pages.

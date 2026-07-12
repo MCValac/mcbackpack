@@ -15,6 +15,7 @@ rootProject.name = 'mcbackpack'
 
 include 'api'
 include 'common'
+include 'bukkit'
 include 'platforms:papermc'
 include 'platforms:spigotmc'
 include 'platforms:foliamc'

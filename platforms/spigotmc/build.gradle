@@ -16,12 +16,15 @@ repositories {
 dependencies {
     implementation project(':api')
     implementation project(':common')
-    implementation 'io.github.mcengine:manager:2026.0.6-5'
-    implementation 'io.github.mcengine:spigotmc:2026.0.6-5'
+    implementation project(':bukkit')
 
+    // Database drivers are downloaded at runtime via the plugin.yml `libraries`
+    // block instead of being shaded into the plugin jar.
     compileOnly 'com.zaxxer:HikariCP:7.0.2'
     compileOnly 'com.google.code.gson:gson:2.14.0'
     compileOnly 'org.xerial:sqlite-jdbc:3.53.0.0'
+    compileOnly 'org.postgresql:postgresql:42.7.11'
+    compileOnly 'org.mongodb:mongodb-driver-sync:5.7.0'
 
     compileOnly 'org.spigotmc:spigot-api:26.1.2-R0.1-SNAPSHOT'
 }
@@ -30,19 +33,12 @@ jar {
     enabled = false
 }
 
-// Disable Gradle Module Metadata generation to ensure Maven clients pull the shadow jar
-tasks.withType(GenerateModuleMetadata).configureEach {
-    enabled = false
-}
-
 shadowJar {
     archiveClassifier.set('')
     mergeServiceFiles()
 
-    // Ensure all implementation dependencies are shadowed
+    // Ensure all implementation dependencies (api, common, bukkit) are shadowed
     configurations = [project.configurations.runtimeClasspath]
-
-    relocate "io.github.mcengine", "io.github.mcvalac"
 }
 
 processResources {
@@ -60,19 +56,6 @@ processResources {
 
 base {
     archivesName = "MCBackpackSpigotMC"
-}
-
-publishing {
-    publications {
-        shadow(MavenPublication) {
-            artifact shadowJar
-
-            pom {
-                name = project.name
-                description = "MCBackpack Plugin SpigotMC"
-            }
-        }
-    }
 }
 
 build.dependsOn shadowJar
