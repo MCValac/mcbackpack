@@ -4,6 +4,11 @@ dependencies {
     compileOnly 'com.zaxxer:HikariCP:7.0.2'
 
     compileOnly 'com.google.code.gson:gson:2.14.0'
+
+    // Database drivers. Declared compileOnly here and provided at runtime via each
+    // platform's plugin.yml `libraries` block rather than shaded into the plugin jar.
+    compileOnly 'org.postgresql:postgresql:42.7.11'
+    compileOnly 'org.mongodb:mongodb-driver-sync:5.7.0'
 }
 
 base {

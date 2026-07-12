@@ -1,8 +1,10 @@
 db:
   # Connection type:
-  # 'sqlite' (local file)
-  # 'mysql'  (external database)
-  # 'api'    (remote HTTP service - requires MCSERVER_URL and MCSERVER_API_TOKEN env vars)
+  # 'sqlite'     (local file, default)
+  # 'mysql'      (external MySQL/MariaDB database)
+  # 'postgresql' (external PostgreSQL database)
+  # 'mongodb'    (external MongoDB deployment)
+  # 'api'        (remote HTTP service - requires MCSERVER_URL and MCSERVER_API_TOKEN env vars)
   type: sqlite
 
   # Settings for local SQLite database
@@ -18,6 +20,21 @@ db:
     user: root
     password: mcbackpack
     ssl: "false"
+
+  # Settings for external PostgreSQL database
+  postgresql:
+    host: localhost
+    port: "5432"
+    database: mcbackpack
+    user: postgres
+    password: mcbackpack
+    ssl: "false"
+
+  # Settings for external MongoDB deployment
+  mongodb:
+    # Standard MongoDB connection URI
+    uri: "mongodb://localhost:27017"
+    database: mcbackpack
 
   # Note for 'api' type:
   # There are no additional yaml settings for 'api' because it reads directly from:
