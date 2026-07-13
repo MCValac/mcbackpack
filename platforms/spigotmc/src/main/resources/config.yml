@@ -1,42 +1,39 @@
-db:
-  # Connection type:
-  # 'sqlite'     (local file, default)
-  # 'mysql'      (external MySQL/MariaDB database)
-  # 'postgresql' (external PostgreSQL database)
-  # 'mongodb'    (external MongoDB deployment)
-  # 'api'        (remote HTTP service - requires MCSERVER_URL and MCSERVER_API_TOKEN env vars)
+# Set to false to keep MCBackpack installed but completely inactive. This flag is
+# read before anything else; when false the plugin disables itself immediately and
+# no database, listeners, or commands are registered.
+# Workflow: generate config.yml -> check 'enable' -> start only when true.
+enable: false
+
+# Backpack data storage backend.
+# type: sqlite (default, zero configuration local file), mysql, postgresql,
+# mongodb, or central (the MCBackpack central REST server configured below).
+database:
   type: sqlite
-
-  # Settings for local SQLite database
   sqlite:
-    # Folder path where MCBackpackSQLite will create mcbackpack.db
-    path: plugins/MCBackpack
-
-  # Settings for external MySQL/MariaDB database
+    # File name inside the plugin data folder
+    file: "mcbackpack.db"
   mysql:
-    host: localhost
-    port: "3306"
-    database: mcbackpack
-    user: root
-    password: mcbackpack
-    ssl: "false"
-
-  # Settings for external PostgreSQL database
+    host: "localhost"
+    port: 3306
+    database: "mcbackpack"
+    username: "root"
+    password: "password"
   postgresql:
-    host: localhost
-    port: "5432"
-    database: mcbackpack
-    user: postgres
-    password: mcbackpack
-    ssl: "false"
-
-  # Settings for external MongoDB deployment
+    host: "localhost"
+    port: 5432
+    database: "mcbackpack"
+    username: "postgres"
+    password: "password"
   mongodb:
-    # Standard MongoDB connection URI
     uri: "mongodb://localhost:27017"
-    database: mcbackpack
+    database: "mcbackpack"
 
-  # Note for 'api' type:
-  # There are no additional yaml settings for 'api' because it reads directly from:
-  # - MCSERVER_URL
-  # - MCSERVER_API_TOKEN
+# Central server owning all backpack data, used when database.type is
+# "central". Every game server on the network points at the same deployment.
+central_server:
+  # Base URL of the central server (no trailing slash)
+  url: "https://server.com"
+  # Bearer token matching the central server SERVER_API_TOKEN value
+  token: ""
+  # HTTP request timeout in seconds
+  timeout_seconds: 10
