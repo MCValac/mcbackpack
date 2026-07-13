@@ -37,18 +37,33 @@ public class MCBackpackSQLite implements IMCBackpackDB {
     /** The connection pool data source. */
     private final HikariDataSource dataSource;
 
+    /** Default database file name used when none is supplied. */
+    private static final String DEFAULT_FILE_NAME = "mcbackpack.db";
+
+    /**
+     * Initializes the SQLite database using the default {@code mcbackpack.db} file name.
+     *
+     * @param dataFolderPath The directory path where the database file should be stored.
+     */
+    public MCBackpackSQLite(String dataFolderPath) {
+        this(dataFolderPath, DEFAULT_FILE_NAME);
+    }
+
     /**
      * Initializes the SQLite database connection and HikariCP pool.
      * Creates the database file in the specified folder if it doesn't exist.
      *
-     * @param dataFolderPath The directory path where the mcbackpack.db file should be stored.
+     * @param dataFolderPath The directory path where the database file should be stored.
+     * @param fileName       The database file name inside {@code dataFolderPath}; falls back to
+     *                       {@code mcbackpack.db} when null or blank.
      */
-    public MCBackpackSQLite(String dataFolderPath) {
+    public MCBackpackSQLite(String dataFolderPath, String fileName) {
         File folder = new File(dataFolderPath);
         if (!folder.exists()) {
             folder.mkdirs();
         }
-        File dataFile = new File(folder, "mcbackpack.db");
+        String resolvedName = (fileName == null || fileName.isBlank()) ? DEFAULT_FILE_NAME : fileName.trim();
+        File dataFile = new File(folder, resolvedName);
 
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:sqlite:" + dataFile.getAbsolutePath());

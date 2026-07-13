@@ -16,7 +16,7 @@ import io.github.mcvalac.mcbackpack.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
 import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import io.github.mcvalac.mcbackpack.common.db.api.MCBackpackAPI;
+import io.github.mcvalac.mcbackpack.common.central.MCBackpackCentral;
 import io.github.mcvalac.mcbackpack.common.db.mongodb.MCBackpackMongoDB;
 import io.github.mcvalac.mcbackpack.common.db.mysql.MCBackpackMySQL;
 import io.github.mcvalac.mcbackpack.common.db.postgresql.MCBackpackPostgreSQL;
@@ -62,10 +62,18 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        Schedulers.set(createScheduler());
-
         saveDefaultConfig();
         reloadConfig();
+
+        // The 'enable' flag is read before anything else. When false, MCBackpack stays
+        // installed but fully inactive: no scheduler, database, listeners, or commands.
+        if (!getConfig().getBoolean("enable", false)) {
+            getLogger().info("MCBackpack is disabled in config.yml (enable: false). Skipping startup.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        Schedulers.set(createScheduler());
 
         this.database = createDatabaseFromConfig();
         if (this.database == null) {
@@ -143,51 +151,54 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
     }
 
     /**
-     * Builds the backpack database implementation selected by {@code db.type} in
-     * {@code config.yml} — SQLite (the default), MySQL, PostgreSQL, MongoDB, or the remote
-     * HTTP API backend.
+     * Builds the backpack database implementation selected by {@code database.type} in
+     * {@code config.yml} — SQLite (the default), MySQL, PostgreSQL, MongoDB, or the
+     * {@code central} REST server backend.
      *
      * @return a configured {@link IMCBackpackDB} instance, or {@code null} on failure.
      */
     private IMCBackpackDB createDatabaseFromConfig() {
-        String dbType = getConfig().getString("db.type", "sqlite");
+        String dbType = getConfig().getString("database.type", "sqlite");
 
         try {
             switch (dbType.toLowerCase()) {
-                case "api" -> {
-                    getLogger().info("Using Remote API Database...");
-                    return new MCBackpackAPI();
+                case "central", "api" -> {
+                    getLogger().info("Using Central REST server...");
+                    String url = getConfig().getString("central_server.url", "");
+                    String token = getConfig().getString("central_server.token", "");
+                    int timeoutSeconds = getConfig().getInt("central_server.timeout_seconds", 10);
+                    return new MCBackpackCentral(url, token, timeoutSeconds);
                 }
                 case "mysql", "mariadb" -> {
                     getLogger().info("Using MySQL Database...");
-                    String host = getConfig().getString("db.mysql.host", "localhost");
-                    String port = getConfig().getString("db.mysql.port", "3306");
-                    String databaseName = getConfig().getString("db.mysql.database", "mcbackpack");
-                    String user = getConfig().getString("db.mysql.user", "root");
-                    String password = getConfig().getString("db.mysql.password", "mcbackpack");
-                    boolean ssl = Boolean.parseBoolean(getConfig().getString("db.mysql.ssl", "false"));
+                    String host = getConfig().getString("database.mysql.host", "localhost");
+                    String port = String.valueOf(getConfig().get("database.mysql.port", 3306));
+                    String databaseName = getConfig().getString("database.mysql.database", "mcbackpack");
+                    String user = getConfig().getString("database.mysql.username", "root");
+                    String password = getConfig().getString("database.mysql.password", "mcbackpack");
+                    boolean ssl = getConfig().getBoolean("database.mysql.ssl", false);
                     return new MCBackpackMySQL(host, port, databaseName, user, password, ssl);
                 }
                 case "postgresql", "postgres" -> {
                     getLogger().info("Using PostgreSQL Database...");
-                    String host = getConfig().getString("db.postgresql.host", "localhost");
-                    String port = getConfig().getString("db.postgresql.port", "5432");
-                    String databaseName = getConfig().getString("db.postgresql.database", "mcbackpack");
-                    String user = getConfig().getString("db.postgresql.user", "postgres");
-                    String password = getConfig().getString("db.postgresql.password", "mcbackpack");
-                    boolean ssl = Boolean.parseBoolean(getConfig().getString("db.postgresql.ssl", "false"));
+                    String host = getConfig().getString("database.postgresql.host", "localhost");
+                    String port = String.valueOf(getConfig().get("database.postgresql.port", 5432));
+                    String databaseName = getConfig().getString("database.postgresql.database", "mcbackpack");
+                    String user = getConfig().getString("database.postgresql.username", "postgres");
+                    String password = getConfig().getString("database.postgresql.password", "mcbackpack");
+                    boolean ssl = getConfig().getBoolean("database.postgresql.ssl", false);
                     return new MCBackpackPostgreSQL(host, port, databaseName, user, password, ssl);
                 }
                 case "mongodb", "mongo" -> {
                     getLogger().info("Using MongoDB Database...");
-                    String uri = getConfig().getString("db.mongodb.uri", "mongodb://localhost:27017");
-                    String databaseName = getConfig().getString("db.mongodb.database", "mcbackpack");
+                    String uri = getConfig().getString("database.mongodb.uri", "mongodb://localhost:27017");
+                    String databaseName = getConfig().getString("database.mongodb.database", "mcbackpack");
                     return new MCBackpackMongoDB(uri, databaseName);
                 }
                 default -> {
                     getLogger().info("Using SQLite Database...");
-                    String sqlitePath = getConfig().getString("db.sqlite.path", getDataFolder().getPath());
-                    return new MCBackpackSQLite(sqlitePath);
+                    String fileName = getConfig().getString("database.sqlite.file", "mcbackpack.db");
+                    return new MCBackpackSQLite(getDataFolder().getPath(), fileName);
                 }
             }
         } catch (RuntimeException e) {

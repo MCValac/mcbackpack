@@ -5,7 +5,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 ## Features
 
 - **Multi-Platform Support**: Native builds for **PaperMC**, **SpigotMC**, and **FoliaMC** from a single codebase, sharing one platform-independent `bukkit` implementation via an `AbstractMCBackpackPlugin` bootstrap and a scheduler abstraction.
-- **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and a remote **API** backend for persistent storage of backpack data.
+- **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and a **Central** REST server backend for persistent storage of backpack data.
 - **Built-in Backpack Experience**: The `/bp` command (create, texture, model data, and password subcommands), interaction/GUI listeners, and password protection ship with the plugin.
 - **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations.
 - **MCIdentity Integration**: Soft-depends on [MCIdentity](https://github.com/MCOriax/mcidentity); when present, MCBackpack can read the player's active identity/profession. Works unchanged when MCIdentity is absent.
@@ -13,7 +13,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 ## Architecture
 
 - `api`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
-- `common`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, API) and the core `MCBackpackProvider`. Pure Java.
+- `common`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, Central) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit`: Shared Bukkit implementation (commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, and the platform scheduler abstraction). Compiles against the plain Spigot API only.
 - `platforms`: Platform-specific plugin entrypoints (`papermc`, `spigotmc`, `foliamc`), each extending `AbstractMCBackpackPlugin` with its scheduler and producing a shaded plugin jar.
 
@@ -21,33 +21,10 @@ Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platfor
 
 ## Configuration
 
-The plugin generates a `config.yml` to define your database settings:
-
-```yaml
-db:
-  type: sqlite # Options: sqlite, mysql, postgresql, mongodb, api
-  sqlite:
-    path: plugins/MCBackpack
-  mysql:
-    host: localhost
-    port: "3306"
-    database: mcbackpack
-    user: root
-    password: mcbackpack
-    ssl: "false"
-  postgresql:
-    host: localhost
-    port: "5432"
-    database: mcbackpack
-    user: postgres
-    password: mcbackpack
-    ssl: "false"
-  mongodb:
-    uri: "mongodb://localhost:27017"
-    database: mcbackpack
-```
-
-The SQLite and MySQL JDBC drivers ship with the server; the PostgreSQL driver and MongoDB client are declared in each platform's `plugin.yml` `libraries` block and downloaded at runtime.
+MCBackpack generates a `config.yml` with an `enable` flag (read first — the plugin stays
+inactive until it is `true`), a `database` backend selector (SQLite, MySQL, PostgreSQL,
+MongoDB, or Central), and a `central_server` block. See [`wiki/configuration.md`](wiki/configuration.md)
+for every option and the full default file.
 
 ## Developer API
 

@@ -9,7 +9,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 ## Project Structure
 
 - `api/`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
-- `common/`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, API) and the core `MCBackpackProvider`. Pure Java.
+- `common/`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB under `common.db.*`, and the Central REST client under `common.central`) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit/`: Shared, platform-independent Bukkit implementation — commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, the scheduler abstraction, and the optional MCIdentity integration. Compiles against the plain Spigot API.
 - `platforms/papermc/`: PaperMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a shaded plugin jar.
 - `platforms/spigotmc/`: SpigotMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a shaded plugin jar.
@@ -24,6 +24,7 @@ Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platfor
 - `INDEX.md`: This file — the central index of repository documentation.
 - `LICENSE`: Usage and distribution terms.
 - `wiki/api.md`: Developer API guide — dependency import, provider usage, Bukkit integration, and the MCIdentity soft-dependency guide.
+- `wiki/configuration.md`: `config.yml` reference — the `enable` flag, every storage backend, and the central server settings.
 - `.agents/README.md`: Routing hub for the specialized AI agent instructions listed below.
 - `.agents/architecture/structure.md`: MCBackpack project structure, submodule rules, and publishing.
 - `.agents/credentials/github.md`: Credentials and security environment variables.
