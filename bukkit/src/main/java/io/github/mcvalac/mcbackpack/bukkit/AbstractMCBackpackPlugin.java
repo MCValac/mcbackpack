@@ -11,6 +11,7 @@ import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleChangeModelData;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleChangeTexture;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleCreateBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
+import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
 import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
@@ -50,6 +51,9 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
     /** Underlying database implementation backing the provider. */
     private IMCBackpackDB database;
 
+    /** Polls a remote backend's health so opens can be gated while it is unreachable; null for local backends. */
+    private CentralServerMonitor centralServerMonitor;
+
     /** Listeners registered during enable, tracked so they can be torn down on disable. */
     private final List<Listener> registeredListeners = new ArrayList<>();
 
@@ -84,6 +88,14 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
         this.provider = new MCBackpackProvider(this.database);
 
+        // A remote backend (the central REST server) can be cold-booting or briefly
+        // unreachable. Poll its health every 10 seconds so backpack opens are blocked while
+        // it is down and resume automatically once it recovers. Local backends skip this.
+        if (this.database.isRemote()) {
+            this.centralServerMonitor = new CentralServerMonitor(this.database, getLogger());
+            this.centralServerMonitor.start();
+        }
+
         if (MCIdentityHook.isPresent()) {
             getLogger().info("MCIdentity detected. Identity-aware integration is available.");
         }
@@ -100,6 +112,11 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (this.centralServerMonitor != null) {
+            this.centralServerMonitor.stop();
+            this.centralServerMonitor = null;
+        }
+
         for (Listener listener : registeredListeners) {
             HandlerList.unregisterAll(listener);
         }
@@ -121,7 +138,7 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
     private void registerListeners(PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager) {
         registeredListeners.clear();
 
-        registeredListeners.add(new HandleInventoryOpen(this, provider, passwordManager, cooldownManager));
+        registeredListeners.add(new HandleInventoryOpen(this, provider, passwordManager, cooldownManager, centralServerMonitor));
         registeredListeners.add(new HandleInventoryClose(provider, cooldownManager));
         registeredListeners.add(new HandleChatInput(this, provider, passwordManager));
         registeredListeners.add(new HandleInventoryRestrict(this));

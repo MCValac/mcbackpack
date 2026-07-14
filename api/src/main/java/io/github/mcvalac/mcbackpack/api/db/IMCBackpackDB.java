@@ -110,6 +110,35 @@ public interface IMCBackpackDB {
     CompletableFuture<Void> setTexture(String uuid, String texture);
     
     /**
+     * Indicates whether this backend talks to a remote server that can be temporarily
+     * unreachable — for example the central REST server while it is still cold-booting.
+     * <p>
+     * Local backends (SQLite, MySQL, PostgreSQL, MongoDB) are reachable as soon as they are
+     * constructed and return {@code false}; only remote backends need liveness polling.
+     * </p>
+     *
+     * @return {@code true} if this backend should be liveness-polled, {@code false} otherwise.
+     */
+    default boolean isRemote() {
+        return false;
+    }
+
+    /**
+     * Performs a lightweight liveness probe against the backend.
+     * <p>
+     * Local backends are always considered reachable once constructed. Remote backends
+     * override this to ping their server so callers can detect an outage (such as a cold
+     * boot) before attempting real work.
+     * </p>
+     *
+     * @return a {@link CompletableFuture} resolving to {@code true} when the backend is
+     *         reachable, {@code false} otherwise. The future never completes exceptionally.
+     */
+    default CompletableFuture<Boolean> healthCheck() {
+        return CompletableFuture.completedFuture(true);
+    }
+
+    /**
      * Closes the database connection and releases associated resources.
      */
     void close();

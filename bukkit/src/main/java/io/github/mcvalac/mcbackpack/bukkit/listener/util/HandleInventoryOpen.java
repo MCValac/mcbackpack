@@ -2,6 +2,7 @@ package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
+import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
 import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
 import io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization;
@@ -31,12 +32,14 @@ public class HandleInventoryOpen implements Listener {
     private final MCBackpackProvider provider;
     private final PasswordInputManager passwordManager;
     private final BackpackCooldownManager cooldownManager;
+    private final CentralServerMonitor centralMonitor;
     private final NamespacedKey uuidKey;
 
-    public HandleInventoryOpen(Plugin plugin, MCBackpackProvider provider, PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager) {
+    public HandleInventoryOpen(Plugin plugin, MCBackpackProvider provider, PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager, CentralServerMonitor centralMonitor) {
         this.provider = provider;
         this.passwordManager = passwordManager;
         this.cooldownManager = cooldownManager;
+        this.centralMonitor = centralMonitor;
         this.uuidKey = new NamespacedKey(plugin, "backpack_uuid");
     }
 
@@ -64,6 +67,13 @@ public class HandleInventoryOpen implements Listener {
         }
 
         event.setCancelled(true);
+
+        // When the backend is a remote central server that is currently unreachable
+        // (e.g. still cold-booting), refuse to open the backpack until it recovers.
+        if (centralMonitor != null && !centralMonitor.isAvailable()) {
+            player.sendMessage(ChatColor.RED + "Cannot open backpack: the central server is unavailable. Please try again shortly.");
+            return;
+        }
 
         if (cooldownManager.isOnCooldown(player.getUniqueId())) {
             long remainingMs = cooldownManager.getRemainingMillis(player.getUniqueId());

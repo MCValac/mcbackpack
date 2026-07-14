@@ -45,6 +45,9 @@ public class MCBackpackCentral implements IMCBackpackDB {
     /** Default backpack size returned when the server omits it. */
     private static final int DEFAULT_SIZE = 27;
 
+    /** Unauthenticated liveness endpoint exposed by the central server. */
+    private static final String HEALTH_PATH = "/health";
+
     private final String baseUrl;
     private final String token;
     private final Duration requestTimeout;
@@ -250,6 +253,39 @@ public class MCBackpackCentral implements IMCBackpackDB {
         payload.addProperty("texture", texture);
         HttpRequest req = request("/v1/backpacks/" + uuid + "/texture").PUT(body(payload)).build();
         return sendForJson(req).thenAccept(r -> { });
+    }
+
+    /**
+     * The central backend is remote and therefore subject to cold boots and transient
+     * outages, so it must be liveness-polled before backpacks are served.
+     */
+    @Override
+    public boolean isRemote() {
+        return true;
+    }
+
+    /**
+     * Probes the central server's unauthenticated {@code /health} endpoint. Any 2xx response
+     * means the server is up; a connection error, timeout, or non-2xx status means it is not
+     * reachable yet (for example, still cold-booting). Never completes exceptionally.
+     */
+    @Override
+    public CompletableFuture<Boolean> healthCheck() {
+        if (!isConfigured()) {
+            return CompletableFuture.completedFuture(false);
+        }
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + HEALTH_PATH))
+                .timeout(requestTimeout)
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+        return httpClient.sendAsync(req, HttpResponse.BodyHandlers.discarding())
+                .thenApply(response -> {
+                    int status = response.statusCode();
+                    return status >= 200 && status < 300;
+                })
+                .exceptionally(ex -> false);
     }
 
     @Override
