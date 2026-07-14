@@ -139,6 +139,17 @@ central_server:
 - **`timeout_seconds`** — per-request HTTP timeout. Requests that exceed it fail safely
   without breaking gameplay.
 
+### Availability and cold-boot handling
+
+Because the central server can be cold-booting or briefly offline, MCBackpack continuously
+probes its unauthenticated `/health` endpoint. On startup — and whenever the server becomes
+unreachable — the plugin retries every **10 seconds** until the server responds again.
+
+While the central server is unreachable, players **cannot open their backpacks**; they are
+told the server is unavailable and to try again shortly. Opening resumes automatically as
+soon as the server is reachable again. This applies only to `database.type: central`; the
+local database backends are always available.
+
 See the central server's own documentation for deployment and API details:
 [environment variables](https://github.com/MCValac/server-expressjs/blob/master/wiki/environment.md)
 and the [REST API guide](https://github.com/MCValac/server-expressjs/blob/master/wiki/api.md).

@@ -33,6 +33,9 @@ public class HandleInventoryClose implements Listener {
         if (inventory.getHolder() instanceof BackpackHolder holder) {
             String uuid = holder.getUuid();
 
+            // Mirror the "Opening backpack..." feedback sent when the backpack is opened.
+            event.getPlayer().sendMessage(ChatColor.GRAY + "Closing backpack...");
+
             try {
                 String base64Content = toBase64(inventory);
 
