@@ -1,0 +1,171 @@
+# System Architecture
+
+[← Back to README](../README.md)
+
+This document describes how MCBackpack is structured internally: its Gradle multi module
+layout, the responsibilities of each layer, the data access model, the threading and scheduler
+abstraction, and the flow of a typical backpack operation. For the consumer facing API see
+[Developer API Usage](api.md); for runtime options see [Configuration](configuration.md).
+
+**Contents**
+
+1. [Architectural style](#1-architectural-style)
+2. [Module map](#2-module-map)
+3. [Module responsibilities](#3-module-responsibilities)
+4. [Data layer and backends](#4-data-layer-and-backends)
+5. [Provider lifecycle](#5-provider-lifecycle)
+6. [Threading and the scheduler abstraction](#6-threading-and-the-scheduler-abstraction)
+7. [Data flow: opening a backpack](#7-data-flow-opening-a-backpack)
+8. [Publishing model](#8-publishing-model)
+
+---
+
+## 1. Architectural style
+
+MCBackpack is a **layered Gradle multi module** project. A single codebase produces one plugin
+per supported platform by isolating platform independent logic from platform specific entry
+points:
+
+- The **contract** and **data** layers (`api`, `common`) are pure Java with no Bukkit
+  dependency.
+- The **shared implementation** layer (`bukkit`) compiles against the plain Spigot API only.
+- The **platform** layer (`platforms/*`) supplies the concrete plugin entry point and its
+  scheduler, and produces the shaded jar.
+
+This keeps the business logic testable and reusable, and confines platform differences to a
+thin scheduler seam.
+
+---
+
+## 2. Module map
+
+```mermaid
+graph TD
+    api["api<br/>(interfaces & models)"]
+    common["common<br/>(providers & DB backends)"]
+    bukkit["bukkit<br/>(shared Bukkit implementation)"]
+    paper["platforms/papermc"]
+    spigot["platforms/spigotmc"]
+    folia["platforms/foliamc"]
+
+    common --> api
+    bukkit --> common
+    bukkit --> api
+    paper --> bukkit
+    spigot --> bukkit
+    folia --> bukkit
+```
+
+Only `api`, `common`, and `bukkit` are published to GitHub Packages; the three `platforms`
+modules are distributed as shaded plugin jars.
+
+---
+
+## 3. Module responsibilities
+
+### api
+
+Core interfaces and data models only — `IMCBackpackProvider`, `IMCBackpackDB`, and the
+immutable `BackpackData` snapshot. Pure Java, no implementation. Every asynchronous operation
+is expressed as a `CompletableFuture`.
+
+### common
+
+Platform independent logic: the core `MCBackpackProvider` plus every database implementation
+under `common.db.*` (SQLite, MySQL, PostgreSQL, MongoDB) and the Central REST client under
+`common.central`. Pure Java, strictly responsible for getting and setting data.
+
+### bukkit
+
+The shared, platform independent Bukkit implementation: commands (the `/bp` command tree),
+listeners (interaction/GUI), managers, the tab completer, utilities
+(`InventorySerialization`, `SkullTextures`), the optional MCIdentity integration, the
+`AbstractMCBackpackPlugin` bootstrap, and the scheduler abstraction. It compiles against
+`compileOnly 'org.spigotmc:spigot-api'` and never references Paper or Folia specific APIs.
+
+### platforms
+
+`papermc`, `spigotmc`, and `foliamc` each extend `AbstractMCBackpackPlugin` with a concrete
+entry point and a platform `PlatformScheduler`, producing a shaded plugin jar. The FoliaMC
+module supplies a region aware scheduler.
+
+---
+
+## 4. Data layer and backends
+
+All persistence sits behind the `IMCBackpackDB` contract, so the active backend is an
+implementation detail selected at startup by `database.type` in `config.yml`:
+
+| `database.type` | Implementation | Location |
+|---|---|---|
+| `sqlite` | Local SQLite file | `common.db` |
+| `mysql` / `mariadb` | External MySQL/MariaDB | `common.db` |
+| `postgresql` | External PostgreSQL | `common.db` |
+| `mongodb` | External MongoDB | `common.db` |
+| `central` | Remote HTTP REST client | `common.central` |
+
+Each backend stores the same logical record: UUID, head texture, slot size, serialized
+contents, and a PBKDF2 password hash. Passwords are always hashed by the active backend; the
+raw value is never persisted, and remote backends never return the stored hash.
+
+---
+
+## 5. Provider lifecycle
+
+`MCBackpackProvider` is a singleton created by the plugin once its configured database comes
+up. Consumers retrieve it through the static `MCBackpackProvider.getProvider()` accessor,
+which returns `null` until the database is ready. `AbstractMCBackpackPlugin` wires the
+database, provider, listeners, and the `/bp` command at enable, and the provider's `close()`
+shuts down the underlying connection at disable.
+
+For the `central` backend the provider additionally probes the server's unauthenticated
+`/health` endpoint, retrying every 10 seconds while the server is unreachable. During an
+outage players cannot open backpacks and are told to try again shortly; opening resumes
+automatically once the server responds.
+
+---
+
+## 6. Threading and the scheduler abstraction
+
+Every provider operation returns a `CompletableFuture` and completes on an asynchronous
+thread. Thread confined Bukkit calls (inventories, entities) must be executed back on the
+server thread. To stay correct across platforms, shared code never touches the Bukkit
+scheduler directly — it goes through `bukkit.scheduler.Schedulers`
+(`runForEntity`, `runAsync`, `runAsyncAtFixedRate`), which each platform module backs with its
+own `PlatformScheduler`. On Folia this maps to the region/global schedulers; on Spigot and
+Paper it maps to the classic Bukkit scheduler.
+
+---
+
+## 7. Data flow: opening a backpack
+
+```mermaid
+sequenceDiagram
+    participant Player
+    participant Cmd as /bp (bukkit)
+    participant Provider as MCBackpackProvider (common)
+    participant DB as IMCBackpackDB backend
+    participant Sched as Schedulers
+
+    Player->>Cmd: run /bp or interact
+    Cmd->>Provider: open(uuid, playerUuid)
+    Provider->>DB: async read
+    DB-->>Provider: BackpackData (or null)
+    Provider-->>Cmd: CompletableFuture completes (async thread)
+    Cmd->>Sched: runForEntity(player, ...)
+    Sched-->>Player: open GUI on the server/region thread
+```
+
+Writes (`save`, `setTexture`, `setPwd`, `changePwd`, `deletePwd`) follow the same pattern: the
+provider performs the I/O asynchronously and the caller hops back to the server thread before
+touching any Bukkit API.
+
+---
+
+## 8. Publishing model
+
+Shared publishing configuration (group `io.github.mcvalac`, version, repositories,
+credentials, and POM) lives in the root `build.gradle` and is inherited by the three published
+modules. Consumers add the GitHub Packages registry for `MCValac/mcbackpack` and declare
+`api`, `common`, and `bukkit` as `compileOnly` dependencies — see
+[Developer API Usage](api.md) and [Environment Variables](environment.md).

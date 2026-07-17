@@ -25,6 +25,9 @@ Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platfor
 - `LICENSE`: Usage and distribution terms.
 - `wiki/api.md`: Developer API guide — dependency import, provider usage, Bukkit integration, and the MCIdentity soft-dependency guide.
 - `wiki/configuration.md`: `config.yml` reference — the `enable` flag, every storage backend, and the central server settings.
+- `wiki/environment.md`: Build and publishing environment — GitHub Packages credentials and `gradle.properties`.
+- `wiki/requirements.md`: Build, runtime, dependency, and functional requirements.
+- `wiki/system.md`: System architecture — module map, data layer, provider lifecycle, and threading model.
 - `.agents/README.md`: Routing hub for the specialized AI agent instructions listed below.
 - `.agents/architecture/structure.md`: MCBackpack project structure, submodule rules, and publishing.
 - `.agents/credentials/github.md`: Credentials and security environment variables.

@@ -1,5 +1,11 @@
 # MCBackpack - Minecraft Backpack Framework
 
+## Project Overview
+
+* **Platform:** [github.com](https://github.com)
+* **Organization:** [MCValac](https://github.com/MCValac)
+* **Repository:** [mcbackpack](https://github.com/MCValac/mcbackpack)
+
 MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, SpigotMC, FoliaMC). It provides persistent, password-protectable backpack storage backed by multiple database engines, and publishes its `api`/`common`/`bukkit` modules so other plugins can build features on top of the backpack provider.
 
 ## Features
