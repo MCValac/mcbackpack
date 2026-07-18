@@ -10,7 +10,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 
 ## Features
 
-- **Multi-Platform Support**: Native builds for **PaperMC**, **SpigotMC**, and **FoliaMC** from a single codebase, sharing one platform-independent `bukkit` implementation via an `AbstractMCBackpackPlugin` bootstrap and a scheduler abstraction.
+- **Multi-Platform Support**: A single universal jar runs on **PaperMC**, **SpigotMC**, and **FoliaMC**, detecting the server at enable time and installing the matching scheduler. Built from a single codebase sharing one platform-independent `bukkit` implementation via an `AbstractMCBackpackPlugin` bootstrap and a scheduler abstraction.
 - **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and a **Central** REST server backend for persistent storage of backpack data.
 - **Built-in Backpack Experience**: The `/bp` command (create, texture, model data, and password subcommands), interaction/GUI listeners, and password protection ship with the plugin.
 - **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations.
@@ -21,9 +21,9 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - `api`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
 - `common`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, Central) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit`: Shared Bukkit implementation (commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, and the platform scheduler abstraction). Compiles against the plain Spigot API only.
-- `platforms`: Platform-specific plugin entrypoints (`papermc`, `spigotmc`, `foliamc`), each extending `AbstractMCBackpackPlugin` with its scheduler and producing a shaded plugin jar.
+- `platforms`: Platform-specific plugin entrypoints (`papermc`, `spigotmc`, `foliamc`), each extending `AbstractMCBackpackPlugin` with its scheduler and producing a thin jar, plus `engine` — the universal "central loader" that detects the running server (SpigotMC, PaperMC, or Folia) at enable time, installs the matching scheduler, and bundles the thin platform jars into a single universal plugin jar.
 
-Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platform modules are distributed as plugin jars.
+Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platform modules build thin jars that the `engine` module bundles into the single universal plugin jar distributed to server owners.
 
 ## Configuration
 
