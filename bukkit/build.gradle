@@ -21,9 +21,9 @@ dependencies {
 
     // MCIdentity — a soft dependency. Provided by the server at runtime when installed
     // alongside MCBackpack, so it is compiled against but never shaded.
-    compileOnly 'io.github.mcoriax:api:1.0.0'
-    compileOnly 'io.github.mcoriax:common:1.0.0'
-    compileOnly 'io.github.mcoriax:bukkit:1.0.0'
+    compileOnly 'io.github.mcoriax:api:2.0.0'
+    compileOnly 'io.github.mcoriax:common:2.0.0'
+    compileOnly 'io.github.mcoriax:bukkit:2.0.0'
 }
 
 base {

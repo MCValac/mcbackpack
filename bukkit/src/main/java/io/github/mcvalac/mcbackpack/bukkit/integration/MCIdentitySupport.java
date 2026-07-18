@@ -1,6 +1,6 @@
 package io.github.mcvalac.mcbackpack.bukkit.integration;
 
-import io.github.mcoriax.common.MCIdentityProvider;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.entity.Player;
 
 import java.util.Optional;
