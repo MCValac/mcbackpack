@@ -266,9 +266,9 @@ MCIdentity is provided by the server at runtime, so it is `compileOnly` in the b
 
 ```groovy
 // bukkit/build.gradle
-compileOnly 'io.github.mcoriax:api:1.0.0'
-compileOnly 'io.github.mcoriax:common:1.0.0'
-compileOnly 'io.github.mcoriax:bukkit:1.0.0'
+compileOnly 'io.github.mcoriax:api:2.0.0'
+compileOnly 'io.github.mcoriax:common:2.0.0'
+compileOnly 'io.github.mcoriax:bukkit:2.0.0'
 ```
 
 ```yaml
