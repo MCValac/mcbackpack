@@ -1,0 +1,32 @@
+name: ${name}
+version: ${version}
+main: io.github.mcvalac.mcbackpack.engine.MCBackpackEnginePlugin
+api-version: '1.20'
+author: MCValac
+description: Universal MCBackpack plugin for SpigotMC, PaperMC, and FoliaMC.
+folia-supported: true
+softdepend: [MCIdentity]
+
+commands:
+  bp:
+    description: Manage backpacks (create, texture, model data, and password).
+    usage: /bp help
+    aliases: [backpack]
+
+permissions:
+  mcbackpack.create:
+    description: Create new backpack items.
+    default: op
+  mcbackpack.texture:
+    description: Get backpack texture applicators.
+    default: op
+  mcbackpack.get:
+    description: Get backpack model-data applicators.
+    default: op
+
+libraries:
+  - com.zaxxer:HikariCP:7.0.2
+  - com.google.code.gson:gson:2.14.0
+  - org.xerial:sqlite-jdbc:3.53.0.0
+  - org.postgresql:postgresql:42.7.11
+  - org.mongodb:mongodb-driver-sync:5.7.0

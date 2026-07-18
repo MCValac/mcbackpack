@@ -36,8 +36,8 @@ variables. The token needs the `read:packages` scope to resolve dependencies and
 
 | Requirement | Version | Notes |
 |---|---|---|
-| Server platform | SpigotMC, PaperMC, or FoliaMC | One shaded plugin jar per platform is distributed. |
-| Minecraft | `api-version: '1.20'` or newer | Declared in each platform `plugin.yml`. |
+| Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar (the `engine` central loader) runs on all three; it detects the server at enable time. |
+| Minecraft | `api-version: '1.20'` or newer | Declared in the engine `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 
 MCBackpack ships inactive: the `enable` flag in `config.yml` is read before anything else and

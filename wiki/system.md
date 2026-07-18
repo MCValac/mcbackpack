@@ -22,15 +22,18 @@ abstraction, and the flow of a typical backpack operation. For the consumer faci
 
 ## 1. Architectural style
 
-MCBackpack is a **layered Gradle multi module** project. A single codebase produces one plugin
-per supported platform by isolating platform independent logic from platform specific entry
-points:
+MCBackpack is a **layered Gradle multi module** project. A single codebase produces one
+universal plugin jar — the `engine` central loader — by isolating platform independent logic
+from platform specific entry points:
 
 - The **contract** and **data** layers (`api`, `common`) are pure Java with no Bukkit
   dependency.
 - The **shared implementation** layer (`bukkit`) compiles against the plain Spigot API only.
-- The **platform** layer (`platforms/*`) supplies the concrete plugin entry point and its
-  scheduler, and produces the shaded jar.
+- The **platform** layer (`platforms/{spigotmc,papermc,foliamc}`) supplies the concrete plugin
+  entry point and its scheduler, each producing a thin jar.
+- The **engine** layer (`platforms/engine`) shades the shared modules once, bundles the thin
+  platform jars, detects the running server at enable time, and installs the matching
+  scheduler. It builds the single universal jar — the only distributed artifact.
 
 This keeps the business logic testable and reusable, and confines platform differences to a
 thin scheduler seam.
@@ -47,6 +50,7 @@ graph TD
     paper["platforms/papermc"]
     spigot["platforms/spigotmc"]
     folia["platforms/foliamc"]
+    engine["platforms/engine<br/>(universal central loader)"]
 
     common --> api
     bukkit --> common
@@ -54,10 +58,14 @@ graph TD
     paper --> bukkit
     spigot --> bukkit
     folia --> bukkit
+    engine --> paper
+    engine --> spigot
+    engine --> folia
 ```
 
-Only `api`, `common`, and `bukkit` are published to GitHub Packages; the three `platforms`
-modules are distributed as shaded plugin jars.
+Only `api`, `common`, and `bukkit` are published to GitHub Packages. The three `platforms`
+platform modules build thin jars that the `engine` module shades and bundles into the single
+universal plugin jar — the only artifact distributed to server owners.
 
 ---
 
@@ -86,8 +94,17 @@ listeners (interaction/GUI), managers, the tab completer, utilities
 ### platforms
 
 `papermc`, `spigotmc`, and `foliamc` each extend `AbstractMCBackpackPlugin` with a concrete
-entry point and a platform `PlatformScheduler`, producing a shaded plugin jar. The FoliaMC
-module supplies a region aware scheduler.
+entry point and a platform `PlatformScheduler`, producing a thin jar (only their own classes).
+The FoliaMC module supplies a region aware scheduler.
+
+### engine
+
+`platforms/engine` is the universal "central loader". Its `MCBackpackEnginePlugin` extends
+`AbstractMCBackpackPlugin`, detects the running server at enable time via reflection
+(`FOLIA`/`PAPER`/`SPIGOT`), and installs the matching `PlatformScheduler`. It shades
+`api`/`common`/`bukkit` exactly once and bundles the thin platform jars, producing the single
+universal jar distributed to server owners. It compiles against the Folia API only — the
+superset that provides every Bukkit/Paper/Folia type the bundled schedulers reference.
 
 ---
 

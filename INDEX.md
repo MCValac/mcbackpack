@@ -11,11 +11,12 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - `api/`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
 - `common/`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB under `common.db.*`, and the Central REST client under `common.central`) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit/`: Shared, platform-independent Bukkit implementation — commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, the scheduler abstraction, and the optional MCIdentity integration. Compiles against the plain Spigot API.
-- `platforms/papermc/`: PaperMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a shaded plugin jar.
-- `platforms/spigotmc/`: SpigotMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a shaded plugin jar.
-- `platforms/foliamc/`: FoliaMC entrypoint (extends `AbstractMCBackpackPlugin`, region-aware scheduler) producing a shaded plugin jar.
+- `platforms/papermc/`: PaperMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a thin jar bundled into the engine.
+- `platforms/spigotmc/`: SpigotMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a thin jar bundled into the engine.
+- `platforms/foliamc/`: FoliaMC entrypoint (extends `AbstractMCBackpackPlugin`, region-aware scheduler) producing a thin jar bundled into the engine.
+- `platforms/engine/`: Universal "central loader" (extends `AbstractMCBackpackPlugin`) that detects SpigotMC, PaperMC, or Folia at enable time and installs the matching scheduler. Shades `api`/`common`/`bukkit` once and bundles the thin platform jars to build the single universal plugin jar — the only distributed artifact.
 
-Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platform modules are distributed as plugin jars.
+Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platform modules build thin jars that the `engine` module bundles into the single universal plugin jar distributed to server owners.
 
 ## File Index
 
