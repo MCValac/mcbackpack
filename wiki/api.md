@@ -61,18 +61,19 @@ bundle/shade it — use the `compileOnly` configuration. The published coordinat
 // build.gradle
 dependencies {
     // MCBackpack — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcvalac:api:1.0.0'      // interfaces & models
-    compileOnly 'io.github.mcvalac:common:1.0.0'   // MCBackpackProvider + data layer
-    compileOnly 'io.github.mcvalac:bukkit:1.0.0'   // shared Bukkit implementation
+    compileOnly 'io.github.mcvalac:mcbackpack-api:1.1.0'      // interfaces & models
+    compileOnly 'io.github.mcvalac:mcbackpack-common:1.1.0'   // MCBackpackProvider + data layer
+    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:1.1.0'   // shared Bukkit implementation
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
 }
 ```
 
-> The jar file names are `mcbackpack-api-1.0.0.jar`, `mcbackpack-common-1.0.0.jar`, and
-> `mcbackpack-bukkit-1.0.0.jar` (set via `archivesName`), but the resolvable **Maven
-> artifactIds** are `api`, `common`, and `bukkit` as shown above.
+> Each module sets `archivesName` to `mcbackpack-<module>`, and Gradle's `maven-publish`
+> plugin derives the published **artifactId** from it. So both the jar file names and the
+> resolvable Maven artifactIds are `mcbackpack-api`, `mcbackpack-common`, and
+> `mcbackpack-bukkit` — the bare module names `api`, `common`, and `bukkit` will not resolve.
 
 ### 1.3 Load order
 
@@ -266,9 +267,9 @@ MCIdentity is provided by the server at runtime, so it is `compileOnly` in the b
 
 ```groovy
 // bukkit/build.gradle
-compileOnly 'io.github.mcoriax:api:2.0.0'
-compileOnly 'io.github.mcoriax:common:2.0.0'
-compileOnly 'io.github.mcoriax:bukkit:2.0.0'
+compileOnly 'io.github.mcoriax:mcidentity-api:4.0.1'
+compileOnly 'io.github.mcoriax:mcidentity-common:4.0.1'
+compileOnly 'io.github.mcoriax:mcidentity-bukkit:4.0.1'
 ```
 
 ```yaml
