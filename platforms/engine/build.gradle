@@ -58,9 +58,12 @@ shadowJar {
     mergeServiceFiles()
     configurations = [project.configurations.runtimeClasspath]
 
-    // Keep only the engine's own plugin.yml; drop every copy bundled from a
-    // dependency jar so the universal jar has a single, authoritative descriptor.
-    filesMatching('plugin.yml') {
+    // Every bundled platform jar ships its own plugin.yml and config.yml. Keep only
+    // the engine's copies — the ones emitted into this module's own resources output
+    // — and drop every copy pulled in from a dependency jar, so the universal jar has
+    // a single authoritative descriptor and a single authoritative default config
+    // rather than whichever duplicate the copy happens to reach first.
+    filesMatching(['plugin.yml', 'config.yml']) {
         if (!it.file.absolutePath.startsWith(ownResourcesDir)) {
             it.exclude()
         }
