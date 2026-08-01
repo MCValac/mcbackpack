@@ -1,20 +1,23 @@
 package io.github.mcvalac.mcbackpack.bukkit.integration;
 
-import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Optional integration bridge to the <a href="https://github.com/MCOriax/mcidentity">MCIdentity</a>
  * plugin.
  * <p>
- * MCIdentity is declared {@code compileOnly} in the build and {@code softdepend} in each
- * platform's {@code plugin.yml}: it is supplied by the server at runtime only when installed.
- * Because this class references MCIdentity types directly, callers <strong>must</strong> confirm
- * {@link MCIdentityHook#isPresent()} before touching any method here — otherwise the referenced
- * classes will be missing and a {@link NoClassDefFoundError} is thrown.
+ * MCIdentity is a <strong>soft dependency</strong>: it is declared {@code softdepend} in the
+ * engine's {@code plugin.yml} and supplied by the server at runtime only when installed. This
+ * class references no MCIdentity type at compile time — every call is dispatched through
+ * {@link MCIdentityBridge}, which resolves MCIdentity reflectively through that plugin's own
+ * classloader. MCIdentity therefore does not appear in MCBackpack's build at all, and calling
+ * any method here is safe whether or not MCIdentity is installed.
  * </p>
  * <p>
  * The methods below only <em>read</em> MCIdentity state, so enabling the integration never
@@ -24,6 +27,12 @@ import java.util.UUID;
  */
 public final class MCIdentitySupport {
 
+    /** The resolved binding to MCIdentity, cached after the first successful lookup. */
+    private static volatile MCIdentityBridge bridge;
+
+    /** Set once binding has been attempted and failed, so the attempt is not repeated. */
+    private static volatile boolean bindingFailed;
+
     private MCIdentitySupport() {
     }
 
@@ -32,7 +41,8 @@ public final class MCIdentitySupport {
      *         to answer queries.
      */
     public static boolean isReady() {
-        return MCIdentityHook.isPresent() && MCIdentityProvider.hasDatabase();
+        MCIdentityBridge resolved = bridge();
+        return resolved != null && resolved.isReady();
     }
 
     /**
@@ -47,10 +57,11 @@ public final class MCIdentitySupport {
      * @return the active profession system code, lower-cased, or empty
      */
     public static Optional<String> activeProfession(Player player) {
-        if (!isReady()) {
+        MCIdentityBridge resolved = bridge();
+        if (player == null || resolved == null || !resolved.isReady()) {
             return Optional.empty();
         }
-        return MCIdentityProvider.instance.getActiveProfession(player.getUniqueId());
+        return resolved.activeProfession(player.getUniqueId());
     }
 
     /**
@@ -63,10 +74,43 @@ public final class MCIdentitySupport {
      * @param player the player to look up
      * @return a future of the active identity UUID, or empty when unavailable
      */
-    public static java.util.concurrent.CompletableFuture<Optional<UUID>> activeIdentity(Player player) {
-        if (!isReady()) {
-            return java.util.concurrent.CompletableFuture.completedFuture(Optional.empty());
+    public static CompletableFuture<Optional<UUID>> activeIdentity(Player player) {
+        MCIdentityBridge resolved = bridge();
+        if (player == null || resolved == null || !resolved.isReady()) {
+            return CompletableFuture.completedFuture(Optional.empty());
         }
-        return MCIdentityProvider.instance.getActiveIdentity(player.getUniqueId());
+        return resolved.activeIdentity(player.getUniqueId());
+    }
+
+    /**
+     * Returns the reflective binding to MCIdentity, resolving it on first use.
+     * <p>
+     * A missing plugin is not cached: MCIdentity may simply not be installed, and a later call
+     * re-checks cheaply. A binding that resolves and fails <em>is</em> cached as failed, so an
+     * incompatible MCIdentity release is reported once rather than probed on every lookup.
+     * </p>
+     *
+     * @return the bound bridge, or {@code null} when MCIdentity is unavailable.
+     */
+    private static MCIdentityBridge bridge() {
+        MCIdentityBridge current = bridge;
+        if (current != null || bindingFailed) {
+            return current;
+        }
+
+        synchronized (MCIdentitySupport.class) {
+            if (bridge != null || bindingFailed) {
+                return bridge;
+            }
+
+            Plugin corePlugin = Bukkit.getPluginManager().getPlugin(MCIdentityHook.PLUGIN_NAME);
+            if (corePlugin == null) {
+                return null;
+            }
+
+            bridge = MCIdentityBridge.resolve(corePlugin, Bukkit.getLogger()).orElse(null);
+            bindingFailed = bridge == null;
+            return bridge;
+        }
     }
 }

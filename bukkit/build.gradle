@@ -19,11 +19,9 @@ dependencies {
 
     compileOnly 'org.spigotmc:spigot-api:26.1.2-R0.1-SNAPSHOT'
 
-    // MCIdentity — a soft dependency. Provided by the server at runtime when installed
-    // alongside MCBackpack, so it is compiled against but never shaded.
-    compileOnly 'io.github.mcoriax:mcidentity-api:4.0.1'
-    compileOnly 'io.github.mcoriax:mcidentity-common:4.0.1'
-    compileOnly 'io.github.mcoriax:mcidentity-bukkit:4.0.1'
+    // MCIdentity is deliberately absent. It is a soft dependency resolved at runtime by
+    // MCIdentityBridge, through the MCIdentity plugin's own classloader, so there is no
+    // compileOnly coordinate to pin and no authenticated registry to resolve it from.
 }
 
 base {
