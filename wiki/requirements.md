@@ -24,11 +24,12 @@ see [Configuration](configuration.md); for build and publishing variables see
 |---|---|---|
 | JDK | 25 | The Gradle toolchain provisions it automatically. |
 | Gradle | 9.5.0 | Use the bundled wrapper (`./gradlew`); no local install needed. |
-| GitHub Packages access | — | Required to resolve the published `api`/`common`/`bukkit` artifacts and the MCIdentity soft dependency. See [Environment Variables](environment.md). |
+| GitHub Packages access | — | Needed only to **publish** the `api`/`common`/`bukkit` artifacts, not to build. See [Environment Variables](environment.md). |
 
-The build resolves GitHub credentials from the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment
-variables. The token needs the `read:packages` scope to resolve dependencies and
-`write:packages` to publish.
+Building requires no credentials: every compile dependency resolves from public repositories,
+and the MCIdentity soft dependency is bound reflectively at runtime rather than compiled
+against. Publishing reads the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables, and the
+token needs the `write:packages` scope.
 
 ---
 
@@ -49,8 +50,9 @@ must be set to `true` for the plugin to register its database, listeners, and co
 
 - **[MCIdentity](https://github.com/MCOriax/mcidentity)** — a soft dependency. When present,
   MCBackpack can read the player's active identity/profession; when absent, MCBackpack runs
-  unchanged. It is declared `softdepend` in every platform `plugin.yml` and `compileOnly` in
-  the build.
+  unchanged. It is declared `softdepend` in the engine `plugin.yml` and appears nowhere in the
+  build: `MCIdentityBridge` resolves it reflectively through the MCIdentity plugin's own
+  classloader, so MCBackpack is pinned to no MCIdentity version.
 
 ---
 

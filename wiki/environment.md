@@ -5,8 +5,11 @@
 MCBackpack is a Minecraft plugin, so its **runtime** behaviour is configured through
 `config.yml` rather than environment variables — see [Configuration](configuration.md) for
 every runtime option. This document covers the **build and publishing** environment: the
-variables and Gradle properties used to resolve the published artifacts, consume the
-MCIdentity soft dependency, and publish to GitHub Packages.
+variables and Gradle properties used to publish to GitHub Packages.
+
+> **Building MCBackpack requires no credentials.** Every compile dependency resolves from
+> public repositories, and the MCIdentity soft dependency is bound reflectively at runtime
+> rather than compiled against. `./gradlew build` works on a clean checkout with no token.
 
 Never hard code credentials in `build.gradle`. Read them from the environment or from your
 `~/.gradle/gradle.properties` (outside the project), and never commit real secrets.
@@ -23,9 +26,7 @@ Never hard code credentials in `build.gradle`. Read them from the environment or
 
 ## 1. Build and publishing variables
 
-The build resolves GitHub credentials from these two variables. Both consuming private
-packages (the MCIdentity soft dependency) and publishing to GitHub Packages read the same
-pair:
+Publishing resolves GitHub credentials from these two variables:
 
 ```bash
 GITHUB_ACTOR=your_github_username
@@ -34,8 +35,8 @@ GITHUB_TOKEN=your_github_token
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `GITHUB_ACTOR` | yes (for dependency resolution and publishing) | GitHub username used as the GitHub Packages Maven registry credential. |
-| `GITHUB_TOKEN` | yes (for dependency resolution and publishing) | Personal Access Token (classic). Needs `read:packages` to resolve dependencies and `write:packages` to publish. |
+| `GITHUB_ACTOR` | only to publish | GitHub username used as the GitHub Packages Maven registry credential. |
+| `GITHUB_TOKEN` | only to publish | Personal Access Token (classic). Needs `write:packages`. |
 
 ---
 

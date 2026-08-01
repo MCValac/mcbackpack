@@ -18,6 +18,13 @@ import io.github.mcvalac.mcbackpack.foliamc.scheduler.FoliaPlatformScheduler;
  * to compile against the Folia API — the superset of the Bukkit, Paper, and Folia types
  * the bundled schedulers reference.
  * </p>
+ * <p>
+ * {@link FoliaPlatformScheduler} is referenced directly even though the Folia types it
+ * touches are absent on Spigot and Paper. That is safe: the JVM resolves those types only
+ * when the class is first initialized, which happens exclusively inside the {@code FOLIA}
+ * branch of {@link #createScheduler()}. On a non-Folia server the branch is never taken and
+ * the class is never loaded.
+ * </p>
  */
 public class MCBackpackEnginePlugin extends AbstractMCBackpackPlugin {
 

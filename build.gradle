@@ -5,16 +5,10 @@ allprojects {
     repositories {
         mavenCentral()
 
-        // MCIdentity library modules (api/common/bukkit), consumed as a soft dependency.
-        // Published to GitHub Packages, which always requires authentication even for reads.
-        maven {
-            name = "MCIdentityGitHubPackages"
-            url = "https://maven.pkg.github.com/MCOriax/mcidentity"
-            credentials {
-                username = System.getenv('GITHUB_ACTOR')
-                password = System.getenv('GITHUB_TOKEN')
-            }
-        }
+        // No GitHub Packages repository is declared for dependency resolution. The MCIdentity
+        // soft dependency is bound reflectively at runtime rather than compiled against, so
+        // building MCBackpack needs no registry credentials. GITHUB_ACTOR / GITHUB_TOKEN are
+        // required only to publish, and are configured on the publishing repository below.
     }
 }
 

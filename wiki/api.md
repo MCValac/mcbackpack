@@ -61,18 +61,19 @@ bundle/shade it — use the `compileOnly` configuration. The published coordinat
 // build.gradle
 dependencies {
     // MCBackpack — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcvalac:api:1.0.0'      // interfaces & models
-    compileOnly 'io.github.mcvalac:common:1.0.0'   // MCBackpackProvider + data layer
-    compileOnly 'io.github.mcvalac:bukkit:1.0.0'   // shared Bukkit implementation
+    compileOnly 'io.github.mcvalac:mcbackpack-api:1.2.0'      // interfaces & models
+    compileOnly 'io.github.mcvalac:mcbackpack-common:1.2.0'   // MCBackpackProvider + data layer
+    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:1.2.0'   // shared Bukkit implementation
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
 }
 ```
 
-> The jar file names are `mcbackpack-api-1.0.0.jar`, `mcbackpack-common-1.0.0.jar`, and
-> `mcbackpack-bukkit-1.0.0.jar` (set via `archivesName`), but the resolvable **Maven
-> artifactIds** are `api`, `common`, and `bukkit` as shown above.
+> Each module sets `archivesName` to `mcbackpack-<module>`, and Gradle's `maven-publish`
+> plugin derives the published **artifactId** from it. So both the jar file names and the
+> resolvable Maven artifactIds are `mcbackpack-api`, `mcbackpack-common`, and
+> `mcbackpack-bukkit` — the bare module names `api`, `common`, and `bukkit` will not resolve.
 
 ### 1.3 Load order
 
@@ -261,33 +262,43 @@ absent, MCBackpack runs unchanged.
 
 ### 4.1 How the dependency is declared
 
-MCIdentity is provided by the server at runtime, so it is `compileOnly` in the build and
-`softdepend` in every platform `plugin.yml`:
-
-```groovy
-// bukkit/build.gradle
-compileOnly 'io.github.mcoriax:api:2.0.0'
-compileOnly 'io.github.mcoriax:common:2.0.0'
-compileOnly 'io.github.mcoriax:bukkit:2.0.0'
-```
+MCIdentity does not appear in MCBackpack's build at all. There is no `compileOnly` coordinate
+for it — the only declaration is `softdepend` in the engine's `plugin.yml`:
 
 ```yaml
-# platforms/*/src/main/resources/plugin.yml
+# platforms/engine/src/main/resources/plugin.yml
 softdepend: [MCIdentity]
 ```
 
-The MCIdentity library modules live in the GitHub Packages registry for `MCOriax/mcidentity`,
-which the root `build.gradle` adds using the same `GITHUB_ACTOR` / `GITHUB_TOKEN` credentials.
+The binding is resolved at runtime by `MCIdentityBridge`, which looks the provider up
+reflectively through the MCIdentity plugin's own classloader:
+
+```java
+ClassLoader loader = corePlugin.getClass().getClassLoader();
+Class<?> provider = Class.forName("io.github.mcoriax.mcidentity.common.MCIdentityProvider", false, loader);
+```
+
+`softdepend` guarantees MCIdentity is loaded first when it is installed, which makes its classes
+reachable from that classloader. Two consequences follow:
+
+- **No registry credentials are needed to build MCBackpack.** `GITHUB_ACTOR` / `GITHUB_TOKEN`
+  are required only to *publish*.
+- **No recompile is needed when MCIdentity publishes a new release.** MCBackpack is not pinned
+  to an MCIdentity version. If a future release removes or renames the members read here, the
+  bridge logs a single explanatory warning and the integration returns no data, rather than
+  failing the plugin.
 
 ### 4.2 Using the integration safely
 
-All access is guarded so the classes are only touched when MCIdentity is actually present:
+Every method is safe to call whether or not MCIdentity is installed — each returns empty when
+it is absent. `MCIdentityHook.isPresent()` remains available as a cheap up-front check when you
+want to skip the work altogether:
 
 ```java
 import io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentityHook;
 import io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentitySupport;
 
-// Cheap presence check — references no MCIdentity classes, always safe to call.
+// Optional: skip the block entirely when MCIdentity is not installed.
 if (MCIdentityHook.isPresent()) {
     // Synchronous, RAM-only: the profession the player is currently playing as.
     MCIdentitySupport.activeProfession(player).ifPresent(profession -> {
@@ -301,7 +312,7 @@ if (MCIdentityHook.isPresent()) {
 }
 ```
 
-> **Never call `MCIdentitySupport` without first confirming `MCIdentityHook.isPresent()`** —
-> it references MCIdentity types directly and will throw `NoClassDefFoundError` when MCIdentity
-> is not installed. See the MCIdentity [`wiki/api.md`](https://github.com/MCOriax/mcidentity/blob/master/wiki/api.md)
-> for the full identity contract.
+> `MCIdentitySupport` references no MCIdentity type at compile time, so it cannot throw
+> `NoClassDefFoundError` when MCIdentity is absent — it simply returns empty. See the MCIdentity
+> [`wiki/api.md`](https://github.com/MCOriax/mcidentity/blob/master/wiki/api.md) for the full
+> identity contract.

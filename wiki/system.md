@@ -90,6 +90,8 @@ listeners (interaction/GUI), managers, the tab completer, utilities
 (`InventorySerialization`, `SkullTextures`), the optional MCIdentity integration, the
 `AbstractMCBackpackPlugin` bootstrap, and the scheduler abstraction. It compiles against
 `compileOnly 'org.spigotmc:spigot-api'` and never references Paper or Folia specific APIs.
+The MCIdentity integration is likewise reflective (`MCIdentityBridge`), so this module has no
+compile dependency on MCIdentity either.
 
 ### platforms
 
@@ -184,5 +186,5 @@ touching any Bukkit API.
 Shared publishing configuration (group `io.github.mcvalac`, version, repositories,
 credentials, and POM) lives in the root `build.gradle` and is inherited by the three published
 modules. Consumers add the GitHub Packages registry for `MCValac/mcbackpack` and declare
-`api`, `common`, and `bukkit` as `compileOnly` dependencies — see
+`mcbackpack-api`, `mcbackpack-common`, and `mcbackpack-bukkit` as `compileOnly` dependencies — see
 [Developer API Usage](api.md) and [Environment Variables](environment.md).
