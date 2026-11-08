@@ -91,3 +91,9 @@ caller-own-data, filed under the `mcbackpack` category. `MCAgentsToolAdapter`,
 proxy). `bukkit.agents.MCAgentsBridge` registers them on enable; `BukkitBackpackToolPort`
 decodes items on the player's thread and hides locked contents. `softdepend` is now
 `[MCIdentity, MCAgents]` in all four `plugin.yml` files. Documented in `wiki/tools.md`.
+
+### Task 6 — release/1.3.0
+
+`project-version` 1.2.0 → 1.3.0 (minor: new owner columns, tools and API default
+methods, nothing removed); `wiki/logs/1/3/0/CHANGELOG.md` written; API guide
+coordinates moved to 1.3.0. Ships when this branch's PR merges into `master`.
