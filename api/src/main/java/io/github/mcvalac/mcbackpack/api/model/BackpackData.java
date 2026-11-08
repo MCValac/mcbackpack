@@ -1,5 +1,7 @@
 package io.github.mcvalac.mcbackpack.api.model;
 
+import java.util.Optional;
+
 /**
  * Represents the immutable state of a backpack retrieved from storage.
  * <p>
@@ -35,7 +37,13 @@ public class BackpackData {
     private final String content;
 
     /**
-     * Constructs a new BackpackData instance.
+     * The account the backpack belongs to; null for a backpack created before accounts
+     * were recorded and not opened since.
+     */
+    private final Account owner;
+
+    /**
+     * Constructs a new BackpackData instance with no recorded owner.
      *
      * @param uuid    The unique identifier.
      * @param texture The visual texture string.
@@ -44,11 +52,26 @@ public class BackpackData {
      * @param content The serialized content string (nullable).
      */
     public BackpackData(String uuid, String texture, String pwdHash, int size, String content) {
+        this(uuid, texture, pwdHash, size, content, null);
+    }
+
+    /**
+     * Constructs a new BackpackData instance.
+     *
+     * @param uuid    The unique identifier.
+     * @param texture The visual texture string.
+     * @param pwdHash The password hash (nullable).
+     * @param size    The size of the inventory.
+     * @param content The serialized content string (nullable).
+     * @param owner   The account the backpack belongs to (nullable).
+     */
+    public BackpackData(String uuid, String texture, String pwdHash, int size, String content, Account owner) {
         this.uuid = uuid;
         this.texture = texture;
         this.pwdHash = pwdHash;
         this.size = size;
         this.content = content;
+        this.owner = owner;
     }
 
     /**
@@ -92,4 +115,11 @@ public class BackpackData {
      * @return {@code true} if a password hash exists and is not empty; {@code false} otherwise.
      */
     public boolean isLocked() { return pwdHash != null && !pwdHash.isEmpty(); }
+
+    /**
+     * Gets the account the backpack belongs to.
+     *
+     * @return The owner, or empty for a backpack no account has claimed yet.
+     */
+    public Optional<Account> getOwner() { return Optional.ofNullable(owner); }
 }
