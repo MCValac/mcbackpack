@@ -4,7 +4,7 @@ main: io.github.mcvalac.mcbackpack.papermc.MCBackpackPlugin
 api-version: '1.20'
 author: MCValac
 description: PaperMC platform plugin for the MCBackpack ecosystem.
-softdepend: [MCIdentity]
+softdepend: [MCIdentity, MCAgents]
 
 commands:
   bp:

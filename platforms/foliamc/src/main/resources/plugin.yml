@@ -5,7 +5,7 @@ api-version: '1.20'
 author: MCValac
 description: FoliaMC platform plugin for the MCBackpack ecosystem.
 folia-supported: true
-softdepend: [MCIdentity]
+softdepend: [MCIdentity, MCAgents]
 
 commands:
   bp:

@@ -1,6 +1,8 @@
 package io.github.mcvalac.mcbackpack.bukkit;
 
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
+import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
+import io.github.mcvalac.mcbackpack.bukkit.agents.MCAgentsBridge;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
 import io.github.mcvalac.mcbackpack.bukkit.integration.AccountBinding;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleChatInput;
@@ -23,6 +25,7 @@ import io.github.mcvalac.mcbackpack.common.db.mongodb.MCBackpackMongoDB;
 import io.github.mcvalac.mcbackpack.common.db.mysql.MCBackpackMySQL;
 import io.github.mcvalac.mcbackpack.common.db.postgresql.MCBackpackPostgreSQL;
 import io.github.mcvalac.mcbackpack.common.db.sqlite.MCBackpackSQLite;
+import io.github.mcvalac.mcbackpack.tools.BackpackTools;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -108,6 +111,10 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
         registerListeners(passwordManager, cooldownManager);
         registerCommand(commandManager);
+
+        // MCAgents is a soft dependency: when it is running, register the read-only AI
+        // tools that let a player's agent list and inspect that player's own backpacks.
+        MCAgentsBridge.register(this, BackpackTools.all(new BukkitBackpackToolPort(this, provider, accounts)));
 
         getLogger().info("MCBackpack has been enabled!");
     }

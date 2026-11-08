@@ -16,6 +16,9 @@ dependencies {
     implementation project(':api')
     implementation project(':common')
     implementation project(':bukkit')
+    // The MCAgents tool definitions that bukkit compiles against but does not
+    // re-expose, bundled so the universal jar can register them.
+    implementation project(':tools')
     implementation project(':platforms:spigotmc')
     implementation project(':platforms:papermc')
     implementation project(':platforms:foliamc')
