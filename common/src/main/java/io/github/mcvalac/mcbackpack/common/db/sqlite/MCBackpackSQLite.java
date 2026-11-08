@@ -3,7 +3,9 @@ package io.github.mcvalac.mcbackpack.common.db.sqlite;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
+import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import io.github.mcvalac.mcbackpack.common.db.sql.BackpackAccountColumns;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Base64;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -33,6 +36,10 @@ public class MCBackpackSQLite implements IMCBackpackDB {
     private static final String PBKDF2_PREFIX = "pbkdf2$";
     private static final int PBKDF2_ITERATIONS = 120_000;
     private static final int PBKDF2_KEY_LENGTH = 256;
+
+    /** Inserts a backpack together with the account that owns it. */
+    private static final String CREATE_OWNED_SQL =
+            "INSERT OR IGNORE INTO mcbackpacks (backpack_uuid, texture_value, size, account_type, account_uuid) VALUES (?, ?, ?, ?, ?)";
 
     /** The connection pool data source. */
     private final HikariDataSource dataSource;
@@ -83,6 +90,7 @@ public class MCBackpackSQLite implements IMCBackpackDB {
 
         try {
             createTable();
+            BackpackAccountColumns.migrate(dataSource);
             createUpdateTrigger();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -142,6 +150,56 @@ public class MCBackpackSQLite implements IMCBackpackDB {
     }
 
     @Override
+    public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
+        if (owner == null) {
+            return create(uuid, texture, size);
+        }
+        return CompletableFuture.runAsync(() -> {
+            try (Connection conn = dataSource.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(CREATE_OWNED_SQL)) {
+                ps.setString(1, uuid);
+                ps.setString(2, texture);
+                ps.setInt(3, size);
+                ps.setString(4, owner.type());
+                ps.setString(5, owner.uuid());
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> claim(String uuid, Account owner) {
+        if (owner == null) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return BackpackAccountColumns.claim(dataSource, uuid, owner);
+            } catch (SQLException e) {
+                e.printStackTrace();
+                return false;
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<List<BackpackData>> listByAccount(Account owner, int limit) {
+        if (owner == null) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return BackpackAccountColumns.list(dataSource, owner, limit);
+            } catch (SQLException e) {
+                e.printStackTrace();
+                return List.of();
+            }
+        });
+    }
+
+    @Override
     public CompletableFuture<BackpackData> open(String uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try (Connection c = dataSource.getConnection();
@@ -149,13 +207,7 @@ public class MCBackpackSQLite implements IMCBackpackDB {
                 ps.setString(1, uuid);
                 ResultSet rs = ps.executeQuery();
                 if (rs.next()) {
-                    return new BackpackData(
-                            rs.getString("backpack_uuid"),
-                            rs.getString("texture_value"),
-                            rs.getString("pwd_hash"),
-                            rs.getInt("size"),
-                            rs.getString("content")
-                    );
+                    return BackpackAccountColumns.read(rs);
                 }
                 return null;
             } catch (SQLException e) {
