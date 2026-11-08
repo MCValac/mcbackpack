@@ -61,3 +61,10 @@ resolved through `settings.gradle` `pluginManagement` from
 1.2.0 POM values. Shadow is applied without a version. Spigot, Paper and Folia APIs move
 from 26.1.2 to 26.3. POM names become `mcbackpack-{module}`, matching the artifactIds.
 The engine jar still builds with the same 80 entries.
+
+### Task 3 — ci/release-workflows
+
+`.github/workflows/publish.yml` and `release.yml` added, the same thin callers of
+`MCEngine/actions/.github/workflows/{publish,release}.yml@master` that MCAgents uses.
+Publish runs only when a `release/{version}` PR merges; Release follows it and attaches
+`MCBackpack-{version}.jar`. Documented in `wiki/environment.md` §2.
