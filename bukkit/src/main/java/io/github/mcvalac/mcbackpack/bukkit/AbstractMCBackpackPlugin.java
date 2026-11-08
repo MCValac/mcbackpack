@@ -2,7 +2,7 @@ package io.github.mcvalac.mcbackpack.bukkit;
 
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
-import io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentityHook;
+import io.github.mcvalac.mcbackpack.bukkit.integration.AccountBinding;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleChatInput;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryClose;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryOpen;
@@ -17,6 +17,7 @@ import io.github.mcvalac.mcbackpack.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
 import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
+import io.github.mcvalac.mcbackpack.common.account.PlayerAccounts;
 import io.github.mcvalac.mcbackpack.common.central.MCBackpackCentral;
 import io.github.mcvalac.mcbackpack.common.db.mongodb.MCBackpackMongoDB;
 import io.github.mcvalac.mcbackpack.common.db.mysql.MCBackpackMySQL;
@@ -47,6 +48,9 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
     /** Provider serving as the central API and entry point for backpack operations. */
     private MCBackpackProvider provider;
+
+    /** Resolves the account (identity or player) a player's backpacks belong to. */
+    private PlayerAccounts accounts;
 
     /** Underlying database implementation backing the provider. */
     private IMCBackpackDB database;
@@ -96,9 +100,7 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
             this.centralServerMonitor.start();
         }
 
-        if (MCIdentityHook.isPresent()) {
-            getLogger().info("MCIdentity detected. Identity-aware integration is available.");
-        }
+        this.accounts = AccountBinding.bind(this);
 
         PasswordInputManager passwordManager = new PasswordInputManager();
         BackpackCooldownManager cooldownManager = new BackpackCooldownManager(REOPEN_COOLDOWN);
@@ -138,13 +140,13 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
     private void registerListeners(PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager) {
         registeredListeners.clear();
 
-        registeredListeners.add(new HandleInventoryOpen(this, provider, passwordManager, cooldownManager, centralServerMonitor));
+        registeredListeners.add(new HandleInventoryOpen(this, provider, accounts, passwordManager, cooldownManager, centralServerMonitor));
         registeredListeners.add(new HandleInventoryClose(provider, cooldownManager));
         registeredListeners.add(new HandleChatInput(this, provider, passwordManager));
         registeredListeners.add(new HandleInventoryRestrict(this));
         registeredListeners.add(new LHandleChangeTexture(this, provider));
         registeredListeners.add(new LHandleChangeModelData(this));
-        registeredListeners.add(new LHandleCreateBackpack(this, provider));
+        registeredListeners.add(new LHandleCreateBackpack(this, provider, accounts));
 
         for (Listener listener : registeredListeners) {
             getServer().getPluginManager().registerEvents(listener, this);
@@ -231,5 +233,14 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
      */
     public MCBackpackProvider getProvider() {
         return this.provider;
+    }
+
+    /**
+     * Gets the resolver that turns a player into the account their backpacks belong to.
+     *
+     * @return the account resolver, or {@code null} if not initialized.
+     */
+    public PlayerAccounts getAccounts() {
+        return this.accounts;
     }
 }
