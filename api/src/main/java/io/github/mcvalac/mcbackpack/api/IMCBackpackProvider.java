@@ -1,6 +1,8 @@
 package io.github.mcvalac.mcbackpack.api;
 
+import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -22,6 +24,48 @@ public interface IMCBackpackProvider {
      * @return A {@link CompletableFuture} that completes when the creation is finished.
      */
     CompletableFuture<Void> create(String uuid, String texture, int size);
+
+    /**
+     * Creates a new backpack record owned by an account.
+     * <p>
+     * The default ignores the owner and delegates to {@link #create(String, String, int)},
+     * so a backend written before accounts were recorded keeps working.
+     * </p>
+     *
+     * @param uuid    The unique identifier for the backpack.
+     * @param texture The Base64 encoded texture string for the backpack's item icon.
+     * @param size    The size of the backpack (number of slots).
+     * @param owner   The account the backpack belongs to.
+     * @return A {@link CompletableFuture} that completes when the record is written.
+     */
+    default CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
+        return create(uuid, texture, size);
+    }
+
+    /**
+     * Records an owner on a backpack that has none yet, which is how a backpack created
+     * before accounts were recorded is migrated. A backpack that already has an owner is
+     * left as it is.
+     *
+     * @param uuid  The unique identifier of the backpack.
+     * @param owner The account to record.
+     * @return A {@link CompletableFuture} holding {@code true} when the owner was recorded;
+     *         the default records nothing and holds {@code false}.
+     */
+    default CompletableFuture<Boolean> claim(String uuid, Account owner) {
+        return CompletableFuture.completedFuture(false);
+    }
+
+    /**
+     * Lists the backpacks an account owns, oldest first.
+     *
+     * @param owner The account.
+     * @param limit The most backpacks to return.
+     * @return A {@link CompletableFuture} holding the backpacks; the default holds none.
+     */
+    default CompletableFuture<List<BackpackData>> listByAccount(Account owner, int limit) {
+        return CompletableFuture.completedFuture(List.of());
+    }
 
     /**
      * Retrieves the data for an existing backpack.
