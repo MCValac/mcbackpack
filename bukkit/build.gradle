@@ -17,11 +17,18 @@ dependencies {
     api project(':api')
     api project(':common')
 
+    // The MCAgents tool definitions. compileOnly so the published bukkit library
+    // does not drag the tools module into its consumers; the engine bundles them.
+    compileOnly project(':tools')
+
     compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
 
-    // MCIdentity is deliberately absent. It is a soft dependency resolved at runtime by
-    // MCIdentityBridge, through the MCIdentity plugin's own classloader, so there is no
-    // compileOnly coordinate to pin and no authenticated registry to resolve it from.
+    testImplementation project(':tools')
+
+    // MCIdentity and MCAgents are deliberately absent. Both are soft dependencies resolved
+    // at runtime by MCIdentityBridge and MCAgentsBridge, through each plugin's own
+    // classloader, so there is no compileOnly coordinate to pin and no other organization's
+    // registry to resolve them from.
 }
 
 base {
