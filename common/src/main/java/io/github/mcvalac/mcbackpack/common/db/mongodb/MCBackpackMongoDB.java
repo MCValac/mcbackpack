@@ -6,9 +6,12 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.IndexOptions;
+import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
+import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import org.bson.Document;
 
@@ -16,7 +19,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.spec.KeySpec;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -45,6 +50,8 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     private static final String FIELD_PWD_HASH = "pwd_hash";
     private static final String FIELD_SIZE = "size";
     private static final String FIELD_CONTENT = "content";
+    private static final String FIELD_ACCOUNT_TYPE = "account_type";
+    private static final String FIELD_ACCOUNT_UUID = "account_uuid";
 
     /** The client owning the connection pool. */
     private final MongoClient mongoClient;
@@ -68,6 +75,9 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
         this.executor = createExecutor();
 
         this.collection.createIndex(new Document(FIELD_UUID, 1), new IndexOptions().unique(true));
+        // Documents written before accounts were recorded simply lack the two owner
+        // fields; claim() fills them in place the next time an account opens one.
+        this.collection.createIndex(Indexes.ascending(FIELD_ACCOUNT_TYPE, FIELD_ACCOUNT_UUID));
     }
 
     /**
@@ -103,14 +113,74 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
             if (doc == null) {
                 return null;
             }
-            return new BackpackData(
-                    doc.getString(FIELD_UUID),
-                    doc.getString(FIELD_TEXTURE),
-                    doc.getString(FIELD_PWD_HASH),
-                    doc.get(FIELD_SIZE) instanceof Number number ? number.intValue() : 27,
-                    doc.getString(FIELD_CONTENT)
-            );
+            return read(doc);
         });
+    }
+
+    @Override
+    public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
+        if (owner == null) {
+            return create(uuid, texture, size);
+        }
+        return runAsync(() -> collection.updateOne(
+                Filters.eq(FIELD_UUID, uuid),
+                Updates.combine(
+                        Updates.setOnInsert(FIELD_UUID, uuid),
+                        Updates.setOnInsert(FIELD_TEXTURE, texture),
+                        Updates.setOnInsert(FIELD_SIZE, size),
+                        Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
+                        Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid())
+                ),
+                new UpdateOptions().upsert(true)));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> claim(String uuid, Account owner) {
+        if (owner == null) {
+            return CompletableFuture.completedFuture(false);
+        }
+        // Filters.eq(field, null) also matches a document that lacks the field.
+        return supplyAsync(false, () -> collection.updateOne(
+                Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_ACCOUNT_TYPE, null)),
+                Updates.combine(
+                        Updates.set(FIELD_ACCOUNT_TYPE, owner.type()),
+                        Updates.set(FIELD_ACCOUNT_UUID, owner.uuid())
+                )).getModifiedCount() > 0);
+    }
+
+    @Override
+    public CompletableFuture<List<BackpackData>> listByAccount(Account owner, int limit) {
+        if (owner == null) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+        return supplyAsync(List.of(), () -> {
+            List<BackpackData> found = new ArrayList<>();
+            for (Document doc : collection
+                    .find(Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()),
+                            Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid())))
+                    .sort(Sorts.ascending("_id"))
+                    .limit(Math.max(1, limit))) {
+                found.add(read(doc));
+            }
+            return found;
+        });
+    }
+
+    /**
+     * Reads a backpack document, owner included.
+     *
+     * @param doc The document.
+     * @return The backpack.
+     */
+    private static BackpackData read(Document doc) {
+        return new BackpackData(
+                doc.getString(FIELD_UUID),
+                doc.getString(FIELD_TEXTURE),
+                doc.getString(FIELD_PWD_HASH),
+                doc.get(FIELD_SIZE) instanceof Number number ? number.intValue() : 27,
+                doc.getString(FIELD_CONTENT),
+                Account.ofNullable(doc.getString(FIELD_ACCOUNT_TYPE), doc.getString(FIELD_ACCOUNT_UUID))
+        );
     }
 
     @Override

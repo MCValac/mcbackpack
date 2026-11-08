@@ -2,7 +2,9 @@ package io.github.mcvalac.mcbackpack.common;
 
 import io.github.mcvalac.mcbackpack.api.IMCBackpackProvider;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
+import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -42,6 +44,21 @@ public class MCBackpackProvider implements IMCBackpackProvider {
     @Override
     public CompletableFuture<Void> create(String uuid, String texture, int size) {
         return database.create(uuid, texture, size);
+    }
+
+    @Override
+    public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
+        return database.create(uuid, texture, size, owner);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> claim(String uuid, Account owner) {
+        return database.claim(uuid, owner);
+    }
+
+    @Override
+    public CompletableFuture<List<BackpackData>> listByAccount(Account owner, int limit) {
+        return database.listByAccount(owner, limit);
     }
 
     /**

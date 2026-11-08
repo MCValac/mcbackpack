@@ -1,17 +1,22 @@
 package io.github.mcvalac.mcbackpack.common.central;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
+import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -178,15 +183,91 @@ public class MCBackpackCentral implements IMCBackpackDB {
             if (r == null || !r.has("uuid")) {
                 return null;
             }
-            boolean hasPassword = flag(r, "hasPassword");
-            return new BackpackData(
-                    r.get("uuid").getAsString(),
-                    string(r, "textureValue", ""),
-                    hasPassword ? REMOTE_PWD_SENTINEL : null,
-                    integer(r, "size", DEFAULT_SIZE),
-                    string(r, "contents", null)
-            );
+            return read(r);
         });
+    }
+
+    /**
+     * Creates the backpack with its owner as {@code accountType} and {@code accountUuid};
+     * a central server that does not know the two fields ignores them.
+     */
+    @Override
+    public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
+        if (!isConfigured()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        JsonObject payload = new JsonObject();
+        payload.addProperty("uuid", uuid);
+        payload.addProperty("texture", texture);
+        payload.addProperty("size", size);
+        if (owner != null) {
+            payload.addProperty("accountType", owner.type());
+            payload.addProperty("accountUuid", owner.uuid());
+        }
+        HttpRequest req = request("/v1/backpacks").POST(body(payload)).build();
+        return sendForJson(req).thenAccept(r -> { });
+    }
+
+    /**
+     * Calls {@code PUT /v1/backpacks/{uuid}/owner}, which records the owner only when the
+     * backpack has none. A server without the route answers 404, read as "not claimed".
+     */
+    @Override
+    public CompletableFuture<Boolean> claim(String uuid, Account owner) {
+        if (!isConfigured() || owner == null) {
+            return CompletableFuture.completedFuture(false);
+        }
+        JsonObject payload = new JsonObject();
+        payload.addProperty("accountType", owner.type());
+        payload.addProperty("accountUuid", owner.uuid());
+        HttpRequest req = request("/v1/backpacks/" + uuid + "/owner").PUT(body(payload)).build();
+        return sendForJson(req).thenApply(r -> flag(r, "claimed"));
+    }
+
+    /**
+     * Calls {@code GET /v1/accounts/{type}/{uuid}/backpacks?limit=}, which answers
+     * {@code {"backpacks":[...]}} in the shape {@code GET /v1/backpacks/{uuid}} uses. A server
+     * without the route answers 404, read as no backpacks.
+     */
+    @Override
+    public CompletableFuture<List<BackpackData>> listByAccount(Account owner, int limit) {
+        if (!isConfigured() || owner == null) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+        String path = "/v1/accounts/" + encode(owner.type()) + "/" + encode(owner.uuid())
+                + "/backpacks?limit=" + Math.max(1, limit);
+        HttpRequest req = request(path).GET().build();
+        return sendForJson(req).thenApply(r -> {
+            List<BackpackData> found = new ArrayList<>();
+            if (r != null && r.has("backpacks") && r.get("backpacks").isJsonArray()) {
+                JsonArray items = r.getAsJsonArray("backpacks");
+                for (JsonElement item : items) {
+                    if (item.isJsonObject() && item.getAsJsonObject().has("uuid")) {
+                        found.add(read(item.getAsJsonObject()));
+                    }
+                }
+            }
+            return found;
+        });
+    }
+
+    /**
+     * Maps one backpack object from the server, which never carries the password hash.
+     */
+    private static BackpackData read(JsonObject r) {
+        boolean hasPassword = flag(r, "hasPassword");
+        return new BackpackData(
+                r.get("uuid").getAsString(),
+                string(r, "textureValue", ""),
+                hasPassword ? REMOTE_PWD_SENTINEL : null,
+                integer(r, "size", DEFAULT_SIZE),
+                string(r, "contents", null),
+                Account.ofNullable(string(r, "accountType", null), string(r, "accountUuid", null))
+        );
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     @Override
