@@ -1,0 +1,54 @@
+---
+name: mcbackpack-modernize
+description: Bring MCBackpack up to the MCAgents baseline (Minecraft 26.3, shared Gradle convention plugin, MCEngine/actions workflows), add MCAgents tools, and key backpacks by account with MCIdentity optional.
+---
+
+# MCBackpack modernization
+
+## Goal
+
+MCBackpack builds, ships and integrates the same way as the rest of the plugin family,
+so it can be released from a `release/{version}` branch and used by MCAgents and
+MCIdentity without either being required.
+
+## Objective
+
+* The build applies `io.github.mcengine.build-logic` 0.1.0 and compiles against
+  Minecraft 26.3 (Spigot, Paper, Folia), Java 25, like `MCPaimon/mcagents`.
+* `.github/workflows/publish.yml` and `release.yml` call `MCEngine/actions`.
+* A `tools` module registers read-only MCAgents tools by reflection when MCAgents is
+  installed (`softdepend`).
+* Every backpack records the account that owns it as `account_type` + `account_uuid`,
+  the key `MCClauneck/mceconomy` uses: `identity` + the active identity when MCIdentity
+  is bound, `player` + the player UUID otherwise. Existing tables gain the columns in
+  place; existing rows are claimed by the next account that opens them.
+* The release ships as 1.3.0, with Publish and Release green.
+
+## Detail
+
+* Access to a backpack does not change: the owner is recorded, never enforced, so an
+  item handed to another player still opens for them.
+* The `IMCBackpackDB` and `IMCBackpackProvider` additions are default methods, so a
+  third-party backend written against 1.2.0 still compiles.
+* MCIdentity and MCAgents stay out of the build: both are bound through their own
+  class loaders.
+
+## Tasks
+
+| # | Title | Scope | Branch |
+|---|---|---|---|
+| 1 | Task record | This file, `.agents/plans/` ignored | `plan/mcbackpack-modernize` |
+| 2 | Shared build | Convention plugin, Minecraft 26.3, JUnit | `build/gradle-plugin` |
+| 3 | Workflows | Publish and Release callers of MCEngine/actions | `ci/release-workflows` |
+| 4 | Account keys | `account_type`/`account_uuid` on every backend, MCIdentity or player | `feat/account-owner` |
+| 5 | MCAgents tools | `tools` module, reflective bridge, softdepend | `feat/mcagents-tools` |
+| 6 | Release | Version 1.3.0 and its changelog | `release/1.3.0` |
+
+Task 4 comes before task 5 because the tools list the caller's own backpacks by
+account.
+
+## Progress
+
+### Task 1 — plan/mcbackpack-modernize
+
+Record written; `.agents/plans/` added to `.gitignore`.
