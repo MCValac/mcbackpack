@@ -81,3 +81,13 @@ calls `PUT /v1/backpacks/{uuid}/owner` and `GET /v1/accounts/{type}/{uuid}/backp
 MCIdentity is bound, `player` otherwise or on any failure; `bukkit.integration.AccountBinding`
 picks it on enable. Creation records the owner; opening an unowned backpack claims it.
 SQLite migration and resolver tests pass. Task 5 uses `getAccounts()` and `listByAccount`.
+
+### Task 5 — feat/mcagents-tools
+
+New pure-Java `tools` module (published as `mcbackpack-tools`) with
+`mcbackpack_list_my_backpacks` and `mcbackpack_get_held_backpack`, read-only and
+caller-own-data, filed under the `mcbackpack` category. `MCAgentsToolAdapter`,
+`PluginTool`, `ToolCaller` follow the MCStory/MCAgents convention (reflective `AITool`
+proxy). `bukkit.agents.MCAgentsBridge` registers them on enable; `BukkitBackpackToolPort`
+decodes items on the player's thread and hides locked contents. `softdepend` is now
+`[MCIdentity, MCAgents]` in all four `plugin.yml` files. Documented in `wiki/tools.md`.

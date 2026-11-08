@@ -46,6 +46,7 @@ thin scheduler seam.
 graph TD
     api["api<br/>(interfaces & models)"]
     common["common<br/>(providers & DB backends)"]
+    tools["tools<br/>(MCAgents AI tools)"]
     bukkit["bukkit<br/>(shared Bukkit implementation)"]
     paper["platforms/papermc"]
     spigot["platforms/spigotmc"]
@@ -55,15 +56,17 @@ graph TD
     common --> api
     bukkit --> common
     bukkit --> api
+    bukkit --> tools
     paper --> bukkit
     spigot --> bukkit
     folia --> bukkit
     engine --> paper
     engine --> spigot
     engine --> folia
+    engine --> tools
 ```
 
-Only `api`, `common`, and `bukkit` are published to GitHub Packages. The three `platforms`
+Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. The three `platforms`
 platform modules build thin jars that the `engine` module shades and bundles into the single
 universal plugin jar — the only artifact distributed to server owners.
 
@@ -83,6 +86,13 @@ Platform independent logic: the core `MCBackpackProvider` plus every database im
 under `common.db.*` (SQLite, MySQL, PostgreSQL, MongoDB) and the Central REST client under
 `common.central`. Pure Java, strictly responsible for getting and setting data.
 
+### tools
+
+The MCAgents AI tools (`mcbackpack_list_my_backpacks`, `mcbackpack_get_held_backpack`) and
+the reflective `MCAgentsToolAdapter` that exposes them as MCAgents `AITool`s. Pure Java: it
+reads backpacks through `BackpackToolPort`, which `bukkit` implements. See
+[MCAgents AI Tools](tools.md).
+
 ### bukkit
 
 The shared, platform independent Bukkit implementation: commands (the `/bp` command tree),
@@ -90,8 +100,9 @@ listeners (interaction/GUI), managers, the tab completer, utilities
 (`InventorySerialization`, `SkullTextures`), the optional MCIdentity integration, the
 `AbstractMCBackpackPlugin` bootstrap, and the scheduler abstraction. It compiles against
 `compileOnly 'org.spigotmc:spigot-api'` and never references Paper or Folia specific APIs.
-The MCIdentity integration is likewise reflective (`MCIdentityBridge`), so this module has no
-compile dependency on MCIdentity either.
+The MCIdentity and MCAgents integrations are likewise reflective (`MCIdentityBridge`,
+`agents.MCAgentsBridge`), so this module has no compile dependency on either plugin. It
+takes `tools` as `compileOnly`; the engine bundles it.
 
 ### platforms
 
@@ -104,7 +115,7 @@ The FoliaMC module supplies a region aware scheduler.
 `platforms/engine` is the universal "central loader". Its `MCBackpackEnginePlugin` extends
 `AbstractMCBackpackPlugin`, detects the running server at enable time via reflection
 (`FOLIA`/`PAPER`/`SPIGOT`), and installs the matching `PlatformScheduler`. It shades
-`api`/`common`/`bukkit` exactly once and bundles the thin platform jars, producing the single
+`api`/`common`/`tools`/`bukkit` exactly once and bundles the thin platform jars, producing the single
 universal jar distributed to server owners. It compiles against the Folia API only — the
 superset that provides every Bukkit/Paper/Folia type the bundled schedulers reference.
 
