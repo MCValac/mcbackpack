@@ -30,6 +30,7 @@ rootProject.name = 'mcbackpack'
 
 include 'api'
 include 'common'
+include 'tools'
 include 'bukkit'
 include 'platforms:papermc'
 include 'platforms:spigotmc'
