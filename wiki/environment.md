@@ -50,6 +50,14 @@ manual configuration is needed there. The Publish and Release workflows are thin
 the shared [`MCEngine/actions`](https://github.com/MCEngine/actions) workflows, which pass
 the injected token to Gradle.
 
+| Workflow | Runs when | What it does |
+|---|---|---|
+| `publish.yml` | A pull request from `release/{version}` merges into `master`, or by hand on `master` | Checks `{version}` is the merged `project-version`, builds, tests, publishes `mcbackpack-api`, `mcbackpack-common` and `mcbackpack-bukkit`, then tags `v{version}`. |
+| `release.yml` | A Publish run finishes successfully, or by hand with a tag | Builds `MCBackpack-{version}.jar` from `platforms/engine` and attaches it to the GitHub release for `v{version}`, with `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` as the notes. |
+
+An ordinary merge into `master` publishes nothing: a version ships only by merging its
+`release/{version}` pull request.
+
 ---
 
 ## 3. Local builds
