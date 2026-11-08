@@ -1,0 +1,75 @@
+package io.github.mcvalac.mcbackpack.tools;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class BackpackToolsTest {
+
+    private final FakePort port = new FakePort();
+    private final UUID player = UUID.randomUUID();
+    private final ToolCaller caller = new ToolCaller(ToolCaller.PLAYER_TYPE, player.toString());
+
+    @Test
+    void everyToolRefusesCallersThatAreNotOnlinePlayers() {
+        for (PluginTool tool : BackpackTools.all(port)) {
+            assertEquals(BackpackTools.NOT_A_PLAYER, tool.execute(Map.of(), ToolCaller.UNKNOWN).join());
+            assertEquals(BackpackTools.NOT_A_PLAYER,
+                    tool.execute(Map.of(), new ToolCaller(ToolCaller.SERVER_TYPE, "x")).join());
+            assertEquals(BackpackTools.NOT_A_PLAYER, tool.execute(Map.of(), caller).join());
+            assertEquals(List.of(BackpackTools.CATEGORY_ID), tool.getCategories());
+            assertTrue(tool.getName().startsWith("mcbackpack_"));
+        }
+    }
+
+    @Test
+    void listingShowsUnlockedContentsAndHidesLockedOnes() {
+        port.online.add(player);
+        port.owned.add(new BackpackSummary("a", 27, false, 2, List.of("12 x diamond", "1 x bow")));
+        port.owned.add(BackpackSummary.locked("b", 54));
+
+        String answer = new MyBackpacksTool(port).execute(Map.of("limit", 99), caller).join();
+
+        assertEquals(MyBackpacksTool.MAX_LIMIT, port.lastLimit);
+        assertTrue(answer.startsWith("Your backpacks (2):"));
+        assertTrue(answer.contains("a: 27 slots, 2 used"));
+        assertTrue(answer.contains("12 x diamond"));
+        assertTrue(answer.contains("b: 54 slots, locked with a password (contents hidden)"));
+    }
+
+    @Test
+    void anEmptyListingSaysSo() {
+        port.online.add(player);
+        String answer = new MyBackpacksTool(port).execute(Map.of(), caller).join();
+        assertEquals(10, port.lastLimit);
+        assertTrue(answer.startsWith("You own no backpacks yet."));
+    }
+
+    @Test
+    void theHeldBackpackIsDescribed() {
+        port.online.add(player);
+        HeldBackpackTool tool = new HeldBackpackTool(port);
+        assertEquals("You are not holding a backpack in your main hand.", tool.execute(Map.of(), caller).join());
+
+        port.held = Optional.of(new BackpackSummary("c", 9, false, 0, List.of()));
+        assertEquals("The backpack in your hand: c: 9 slots, 0 used", tool.execute(Map.of(), caller).join());
+    }
+
+    @Test
+    void aFailingServerAnswersWithAnError() {
+        port.online.add(player);
+        port.failing = true;
+        for (PluginTool tool : BackpackTools.all(port)) {
+            String answer = tool.execute(Map.of(), caller).join();
+            assertTrue(answer.startsWith("Error:"), answer);
+            assertFalse(answer.contains("down"));
+        }
+    }
+}
