@@ -17,7 +17,7 @@ dependencies {
     api project(':api')
     api project(':common')
 
-    compileOnly 'org.spigotmc:spigot-api:26.1.2-R0.1-SNAPSHOT'
+    compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
 
     // MCIdentity is deliberately absent. It is a soft dependency resolved at runtime by
     // MCIdentityBridge, through the MCIdentity plugin's own classloader, so there is no
@@ -34,7 +34,7 @@ publishing {
             from components.java
 
             pom {
-                name = project.name
+                name = "${rootProject.name}-${project.name}"
                 description = "MCBackpack Plugin Bukkit"
             }
         }

@@ -52,3 +52,12 @@ account.
 ### Task 1 — plan/mcbackpack-modernize
 
 Record written; `.agents/plans/` added to `.gitignore`.
+
+### Task 2 — build/gradle-plugin
+
+The root `build.gradle` is now the `io.github.mcengine.build-logic` 0.1.0 plugin block,
+resolved through `settings.gradle` `pluginManagement` from
+`maven.pkg.github.com/MCEngine/gradle-plugin`; `pomUrl` and `developerUrl` keep the
+1.2.0 POM values. Shadow is applied without a version. Spigot, Paper and Folia APIs move
+from 26.1.2 to 26.3. POM names become `mcbackpack-{module}`, matching the artifactIds.
+The engine jar still builds with the same 80 entries.

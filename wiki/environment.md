@@ -7,9 +7,12 @@ MCBackpack is a Minecraft plugin, so its **runtime** behaviour is configured thr
 every runtime option. This document covers the **build and publishing** environment: the
 variables and Gradle properties used to publish to GitHub Packages.
 
-> **Building MCBackpack requires no credentials.** Every compile dependency resolves from
-> public repositories, and the MCIdentity soft dependency is bound reflectively at runtime
-> rather than compiled against. `./gradlew build` works on a clean checkout with no token.
+> **Building MCBackpack needs a GitHub token.** The root `build.gradle` applies the shared
+> [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) convention
+> plugin, which `settings.gradle` resolves from GitHub Packages, and GitHub Packages asks
+> for credentials even for a public package. Every other compile dependency resolves from
+> public repositories, and the MCIdentity and MCAgents soft dependencies are bound
+> reflectively at runtime rather than compiled against.
 
 Never hard code credentials in `build.gradle`. Read them from the environment or from your
 `~/.gradle/gradle.properties` (outside the project), and never commit real secrets.
@@ -35,22 +38,17 @@ GITHUB_TOKEN=your_github_token
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `GITHUB_ACTOR` | only to publish | GitHub username used as the GitHub Packages Maven registry credential. |
-| `GITHUB_TOKEN` | only to publish | Personal Access Token (classic). Needs `write:packages`. |
+| `GITHUB_ACTOR` | yes | GitHub username used as the GitHub Packages Maven registry credential. |
+| `GITHUB_TOKEN` | yes | Personal Access Token (classic). `read:packages` resolves the convention plugin; publishing also needs `write:packages`. |
 
 ---
 
 ## 2. CI environment (GitHub Actions)
 
 `GITHUB_ACTOR` and `GITHUB_TOKEN` are provided automatically inside GitHub Actions, so no
-manual configuration is needed there. A publishing workflow can rely on the injected token:
-
-```yaml
-# .github/workflows (illustrative)
-env:
-  GITHUB_ACTOR: ${{ github.actor }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-```
+manual configuration is needed there. The Publish and Release workflows are thin callers of
+the shared [`MCEngine/actions`](https://github.com/MCEngine/actions) workflows, which pass
+the injected token to Gradle.
 
 ---
 
@@ -66,13 +64,8 @@ export GITHUB_TOKEN=your_github_token
 ./gradlew build
 ```
 
-The `build.gradle` credential block falls back to these environment variables when the
-matching Gradle properties are not set:
-
-```groovy
-username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
-password = project.findProperty("gpr.key")  ?: System.getenv("GITHUB_TOKEN")
-```
+Both the plugin repository in `settings.gradle` and the publishing repository the convention
+plugin adds read these two environment variables.
 
 ---
 
