@@ -21,7 +21,7 @@ publishing {
             from components.java
 
             pom {
-                name = project.name
+                name = "${rootProject.name}-${project.name}"
                 description = "MCBackpack Plugin Common"
             }
         }

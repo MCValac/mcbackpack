@@ -1,5 +1,5 @@
 plugins {
-    id 'com.gradleup.shadow' version '9.4.1'
+    id 'com.gradleup.shadow'
 }
 
 repositories {
@@ -29,7 +29,7 @@ dependencies {
     compileOnly 'org.postgresql:postgresql:42.7.11'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.7.0'
 
-    compileOnly 'dev.folia:folia-api:26.1.2.build.8-stable'
+    compileOnly 'dev.folia:folia-api:26.3.build.5-alpha'
 }
 
 jar {

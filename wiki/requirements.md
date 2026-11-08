@@ -24,12 +24,14 @@ see [Configuration](configuration.md); for build and publishing variables see
 |---|---|---|
 | JDK | 25 | The Gradle toolchain provisions it automatically. |
 | Gradle | 9.5.0 | Use the bundled wrapper (`./gradlew`); no local install needed. |
-| GitHub Packages access | — | Needed only to **publish** the `api`/`common`/`bukkit` artifacts, not to build. See [Environment Variables](environment.md). |
+| GitHub Packages access | — | Needed to resolve the shared `io.github.mcengine.build-logic` convention plugin, and to **publish** the library artifacts. See [Environment Variables](environment.md). |
 
-Building requires no credentials: every compile dependency resolves from public repositories,
-and the MCIdentity soft dependency is bound reflectively at runtime rather than compiled
-against. Publishing reads the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables, and the
-token needs the `write:packages` scope.
+The build compiles against Minecraft 26.3: `spigot-api` 26.3, `paper-api` 26.3 and
+`folia-api` 26.3, the same API line as MCAgents. The shared build logic (Java 25
+toolchain, UTF-8, GitHub Packages publishing, Shadow) comes from the
+[`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.1.0
+convention plugin. Building and publishing read the `GITHUB_ACTOR` and `GITHUB_TOKEN`
+environment variables; the token needs `read:packages`, and `write:packages` to publish.
 
 ---
 
