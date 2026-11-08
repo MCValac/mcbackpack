@@ -9,6 +9,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 ## Project Structure
 
 - `api/`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
+- `tools/`: The MCAgents AI tools and the reflective adapter that registers them. Pure Java.
 - `common/`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB under `common.db.*`, and the Central REST client under `common.central`) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit/`: Shared, platform-independent Bukkit implementation — commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, the scheduler abstraction, and the optional MCIdentity integration. Compiles against the plain Spigot API.
 - `platforms/papermc/`: PaperMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a thin jar bundled into the engine.
@@ -16,7 +17,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - `platforms/foliamc/`: FoliaMC entrypoint (extends `AbstractMCBackpackPlugin`, region-aware scheduler) producing a thin jar bundled into the engine.
 - `platforms/engine/`: Universal "central loader" (extends `AbstractMCBackpackPlugin`) that detects SpigotMC, PaperMC, or Folia at enable time and installs the matching scheduler. Shades `api`/`common`/`bukkit` once and bundles the thin platform jars to build the single universal plugin jar — the only distributed artifact.
 
-Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platform modules build thin jars that the `engine` module bundles into the single universal plugin jar distributed to server owners.
+Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages; the platform modules build thin jars that the `engine` module bundles into the single universal plugin jar distributed to server owners.
 
 ## File Index
 
@@ -28,6 +29,7 @@ Only `api`, `common`, and `bukkit` are published to GitHub Packages; the platfor
 - `wiki/configuration.md`: `config.yml` reference — the `enable` flag, every storage backend, and the central server settings.
 - `wiki/environment.md`: Build and publishing environment — GitHub Packages credentials and `gradle.properties`.
 - `wiki/requirements.md`: Build, runtime, dependency, and functional requirements.
+- `wiki/tools.md`: MCAgents AI tools — what each tool answers, who may call it, and how it is bound by reflection.
 - `wiki/system.md`: System architecture — module map, data layer, provider lifecycle, and threading model.
 - `.agents/README.md`: Routing hub for the specialized AI agent instructions listed below.
 - `.agents/architecture/structure.md`: MCBackpack project structure, submodule rules, and publishing.
