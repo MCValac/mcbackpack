@@ -161,6 +161,30 @@ provider.deletePwd(backpackUuid, rawInput)                  // remove; pass null
 provider.setTexture(backpackUuid, newBase64Texture);
 ```
 
+### 2.5 Owner accounts
+
+Every backpack records the account that owns it, as an `Account(type, uuid)` from
+`io.github.mcvalac.mcbackpack.api.model`: `identity` + the active identity UUID when
+MCIdentity is bound, otherwise `player` + the player UUID.
+
+```java
+import io.github.mcvalac.mcbackpack.api.model.Account;
+
+Account owner = Account.player(player.getUniqueId());
+
+// Create a backpack owned by an account.
+provider.create(backpackUuid, base64Texture, 27, owner);
+
+// List an account's backpacks, oldest first.
+provider.listByAccount(owner, 50).thenAccept(backpacks -> { /* BackpackData list */ });
+
+// Record an owner on a backpack that has none yet (one created before 1.3.0).
+provider.claim(backpackUuid, owner).thenAccept(claimed -> { /* true when recorded */ });
+```
+
+Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns the
+`PlayerAccounts` resolver that picks the right account for a player.
+
 <details>
 <summary><strong>Full <code>IMCBackpackProvider</code> method reference</strong></summary>
 
@@ -169,6 +193,27 @@ provider.setTexture(backpackUuid, newBase64Texture);
 
 - **Description**: Creates a new backpack record.
 - **Return Type**: `CompletableFuture<Void>`
+</details>
+
+<details>
+<summary><code>create(String uuid, String texture, int size, Account owner)</code></summary>
+
+- **Description**: Creates a new backpack record owned by an account. The default implementation ignores the owner, so a backend written for 1.2.0 still compiles.
+- **Return Type**: `CompletableFuture<Void>`
+</details>
+
+<details>
+<summary><code>claim(String uuid, Account owner)</code></summary>
+
+- **Description**: Records the owner on a backpack that has none; a backpack that already has an owner is left as it is.
+- **Return Type**: `CompletableFuture<Boolean>` (true when the owner was recorded)
+</details>
+
+<details>
+<summary><code>listByAccount(Account owner, int limit)</code></summary>
+
+- **Description**: Lists up to `limit` backpacks the account owns, oldest first.
+- **Return Type**: `CompletableFuture<List<BackpackData>>`
 </details>
 
 <details>
@@ -230,7 +275,8 @@ provider.setTexture(backpackUuid, newBase64Texture);
 </details>
 
 `BackpackData` (package `io.github.mcvalac.mcbackpack.api.model`) is an immutable snapshot with
-`getUuid()`, `getTexture()`, `getPwdHash()`, `getSize()`, `getContent()`, and `isLocked()`.
+`getUuid()`, `getTexture()`, `getPwdHash()`, `getSize()`, `getContent()`, `isLocked()`, and
+`getOwner()` (an `Optional<Account>`, empty until a backpack created before 1.3.0 is claimed).
 
 ---
 
@@ -257,8 +303,11 @@ provider, listeners, and the `/bp` command; a platform module only supplies its
 ## 4. MCIdentity Integration
 
 MCBackpack **soft-depends** on [MCIdentity](https://github.com/MCOriax/mcidentity). When
-MCIdentity is installed, MCBackpack can read the player's active identity/profession; when it is
-absent, MCBackpack runs unchanged.
+MCIdentity is installed, a new backpack belongs to its creator's active identity
+(`account_type = identity`) and MCBackpack can read the player's active profession; when it is
+absent, backpacks belong to player accounts (`account_type = player`) and everything else runs
+unchanged. If MCIdentity is installed but cannot answer (not ready, no identity equipped, an
+incompatible release), the player account is used.
 
 ### 4.1 How the dependency is declared
 
@@ -281,8 +330,8 @@ Class<?> provider = Class.forName("io.github.mcoriax.mcidentity.common.MCIdentit
 `softdepend` guarantees MCIdentity is loaded first when it is installed, which makes its classes
 reachable from that classloader. Two consequences follow:
 
-- **No registry credentials are needed to build MCBackpack.** `GITHUB_ACTOR` / `GITHUB_TOKEN`
-  are required only to *publish*.
+- **MCIdentity's registry is never read.** The build resolves nothing from MCOriax's
+  packages.
 - **No recompile is needed when MCIdentity publishes a new release.** MCBackpack is not pinned
   to an MCIdentity version. If a future release removes or renames the members read here, the
   bridge logs a single explanatory warning and the integration returns no data, rather than

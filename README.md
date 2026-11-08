@@ -14,7 +14,8 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and a **Central** REST server backend for persistent storage of backpack data.
 - **Built-in Backpack Experience**: The `/bp` command (create, texture, model data, and password subcommands), interaction/GUI listeners, and password protection ship with the plugin.
 - **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations.
-- **MCIdentity Integration**: Soft-depends on [MCIdentity](https://github.com/MCOriax/mcidentity); when present, MCBackpack can read the player's active identity/profession. Works unchanged when MCIdentity is absent.
+- **Account Owners**: Every backpack records its owner as `account_type` + `account_uuid`, the key MCEconomy uses. Tables from earlier releases are migrated in place.
+- **MCIdentity Integration**: Soft-depends on [MCIdentity](https://github.com/MCOriax/mcidentity); when present, backpacks belong to the creator's active identity, and when absent, to the player.
 
 ## Architecture
 

@@ -124,8 +124,34 @@ implementation detail selected at startup by `database.type` in `config.yml`:
 | `central` | Remote HTTP REST client | `common.central` |
 
 Each backend stores the same logical record: UUID, head texture, slot size, serialized
-contents, and a PBKDF2 password hash. Passwords are always hashed by the active backend; the
-raw value is never persisted, and remote backends never return the stored hash.
+contents, a PBKDF2 password hash, and the owning account as `account_type` +
+`account_uuid` — the key MCEconomy uses. Passwords are always hashed by the active backend;
+the raw value is never persisted, and remote backends never return the stored hash.
+
+### 4.1 Owner accounts
+
+The owner is the account of the player who initialized the backpack: `identity` + their
+active identity UUID when MCIdentity is bound, otherwise `player` + the player UUID (see
+`common.account.PlayerAccounts`). It is recorded, never enforced: a backpack still opens for
+whoever holds the item.
+
+| Backend | Columns or fields | Index |
+|---|---|---|
+| SQLite, MySQL, PostgreSQL | `account_type VARCHAR(50)`, `account_uuid VARCHAR(36)`, both nullable | `idx_mcbackpacks_account (account_type, account_uuid)` |
+| MongoDB | `account_type`, `account_uuid` | ascending compound index |
+| Central | `accountType`, `accountUuid` in the JSON body | the server's own |
+
+**Migration.** A table created by MCBackpack 1.2.0 or earlier is altered in place on the
+first 1.3.0 start: `common.db.sql.BackpackAccountColumns` reads the table through JDBC
+metadata, adds the two columns and the index only when missing, and leaves every existing
+value untouched. Existing rows start with a `NULL` owner; the first account that opens one
+claims it (`claim` sets the owner only while it is still `NULL`). Nothing has to be run by
+hand, and downgrading to 1.2.0 still works because 1.2.0 ignores the extra columns.
+
+The central backend sends the owner on `POST /v1/backpacks`, claims with
+`PUT /v1/backpacks/{uuid}/owner`, and lists with
+`GET /v1/accounts/{type}/{uuid}/backpacks?limit=`. A central server without those routes
+answers 404, which MCBackpack reads as "nothing claimed" and "no backpacks".
 
 ---
 
