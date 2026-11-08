@@ -68,3 +68,16 @@ The engine jar still builds with the same 80 entries.
 `MCEngine/actions/.github/workflows/{publish,release}.yml@master` that MCAgents uses.
 Publish runs only when a `release/{version}` PR merges; Release follows it and attaches
 `MCBackpack-{version}.jar`. Documented in `wiki/environment.md` §2.
+
+### Task 4 — feat/account-owner
+
+`api.model.Account(type, uuid)` and default `create(..., Account)`, `claim`,
+`listByAccount` on `IMCBackpackDB` and `IMCBackpackProvider`; `BackpackData#getOwner()`.
+SQLite, MySQL and PostgreSQL share `common.db.sql.BackpackAccountColumns`, which adds
+`account_type VARCHAR(50)`, `account_uuid VARCHAR(36)` and `idx_mcbackpacks_account` in
+place through JDBC metadata. MongoDB stores the same two fields; Central sends them and
+calls `PUT /v1/backpacks/{uuid}/owner` and `GET /v1/accounts/{type}/{uuid}/backpacks`
+(404 reads as nothing). `common.account.PlayerAccounts` resolves `identity` when
+MCIdentity is bound, `player` otherwise or on any failure; `bukkit.integration.AccountBinding`
+picks it on enable. Creation records the owner; opening an unowned backpack claims it.
+SQLite migration and resolver tests pass. Task 5 uses `getAccounts()` and `listByAccount`.
