@@ -83,6 +83,20 @@ public final class MCIdentitySupport {
     }
 
     /**
+     * Resolves the UUID of the identity a player, named by UUID, is currently playing as.
+     *
+     * @param playerUuid the player to look up
+     * @return a future of the active identity UUID, or empty when unavailable
+     */
+    public static CompletableFuture<Optional<UUID>> activeIdentity(UUID playerUuid) {
+        MCIdentityBridge resolved = bridge();
+        if (playerUuid == null || resolved == null || !resolved.isReady()) {
+            return CompletableFuture.completedFuture(Optional.empty());
+        }
+        return resolved.activeIdentity(playerUuid);
+    }
+
+    /**
      * Returns the reflective binding to MCIdentity, resolving it on first use.
      * <p>
      * A missing plugin is not cached: MCIdentity may simply not be installed, and a later call

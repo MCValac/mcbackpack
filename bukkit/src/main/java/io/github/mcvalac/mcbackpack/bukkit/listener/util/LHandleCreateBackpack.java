@@ -2,6 +2,7 @@ package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
+import io.github.mcvalac.mcbackpack.common.account.PlayerAccounts;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -36,6 +37,9 @@ public class LHandleCreateBackpack implements Listener {
     /** The backend provider for creating records. */
     private final MCBackpackProvider provider;
 
+    /** Resolves the account a new backpack belongs to. */
+    private final PlayerAccounts accounts;
+
     /** Key for the unique backpack ID. */
     private final NamespacedKey uuidKey;
 
@@ -51,10 +55,12 @@ public class LHandleCreateBackpack implements Listener {
      *
      * @param plugin   The main plugin instance.
      * @param provider The backend provider instance.
+     * @param accounts The resolver for the account a new backpack belongs to.
      */
-    public LHandleCreateBackpack(Plugin plugin, MCBackpackProvider provider) {
+    public LHandleCreateBackpack(Plugin plugin, MCBackpackProvider provider, PlayerAccounts accounts) {
         this.plugin = plugin;
         this.provider = provider;
+        this.accounts = accounts;
         this.uuidKey = new NamespacedKey(plugin, "backpack_uuid");
         this.sizeKey = new NamespacedKey(plugin, "backpack_size");
         this.textureKey = new NamespacedKey(plugin, "backpack_texture");
@@ -111,8 +117,11 @@ public class LHandleCreateBackpack implements Listener {
         String texture = meta.getPersistentDataContainer().getOrDefault(textureKey, PersistentDataType.STRING, "");
         String modelData = meta.getPersistentDataContainer().get(modelDataKey, PersistentDataType.STRING);
 
-        // 1. Create Database Record (Async)
-        provider.create(newUuid, texture, size).thenAccept(v -> {
+        // 1. Create Database Record (Async), owned by the creator's account: their active
+        // MCIdentity identity when MCIdentity is bound, otherwise the player.
+        accounts.of(player.getUniqueId())
+                .thenCompose(owner -> provider.create(newUuid, texture, size, owner))
+                .thenAccept(v -> {
             // 2. Transform Item (must run on the player's owning thread: the main
             // thread on Spigot/Paper, the entity's region thread on Folia).
             Schedulers.runForEntity(player, () -> {

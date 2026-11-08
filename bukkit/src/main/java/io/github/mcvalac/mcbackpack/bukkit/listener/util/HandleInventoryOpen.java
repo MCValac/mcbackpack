@@ -1,6 +1,7 @@
 package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
+import io.github.mcvalac.mcbackpack.common.account.PlayerAccounts;
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
 import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
 import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
@@ -30,13 +31,15 @@ import java.util.Base64;
 public class HandleInventoryOpen implements Listener {
 
     private final MCBackpackProvider provider;
+    private final PlayerAccounts accounts;
     private final PasswordInputManager passwordManager;
     private final BackpackCooldownManager cooldownManager;
     private final CentralServerMonitor centralMonitor;
     private final NamespacedKey uuidKey;
 
-    public HandleInventoryOpen(Plugin plugin, MCBackpackProvider provider, PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager, CentralServerMonitor centralMonitor) {
+    public HandleInventoryOpen(Plugin plugin, MCBackpackProvider provider, PlayerAccounts accounts, PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager, CentralServerMonitor centralMonitor) {
         this.provider = provider;
+        this.accounts = accounts;
         this.passwordManager = passwordManager;
         this.cooldownManager = cooldownManager;
         this.centralMonitor = centralMonitor;
@@ -91,6 +94,12 @@ public class HandleInventoryOpen implements Listener {
 
         // CHANGED: Pass player UUID to provider
         provider.open(backpackUuid, player.getUniqueId().toString()).thenAccept(data -> {
+            // A backpack created before accounts were recorded has no owner yet: the
+            // account that opens it first claims it, which migrates the row in place.
+            if (data != null && data.getOwner().isEmpty()) {
+                accounts.of(player.getUniqueId()).thenCompose(owner -> provider.claim(backpackUuid, owner));
+            }
+
             // Hop back onto the player's owning thread (main thread on Spigot/Paper,
             // the entity's region thread on Folia) before touching inventory API.
             Schedulers.runForEntity(player, () -> {
