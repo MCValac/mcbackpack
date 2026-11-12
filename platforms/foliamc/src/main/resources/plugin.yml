@@ -14,6 +14,18 @@ commands:
     aliases: [backpack]
 
 permissions:
+  mcbackpack.tool.*:
+    description: Every MCBackpack AI tool every player may use. MCAgents only offers a player the tools they are OP for or hold the node of.
+    default: true
+    children:
+      mcbackpack.tool.mcbackpack_list_my_backpacks: true
+      mcbackpack.tool.mcbackpack_get_held_backpack: true
+  mcbackpack.tool.mcbackpack_list_my_backpacks:
+    description: Let the AI list your backpacks.
+    default: true
+  mcbackpack.tool.mcbackpack_get_held_backpack:
+    description: Let the AI read the backpack you hold.
+    default: true
   mcbackpack.create:
     description: Create new backpack items.
     default: op
