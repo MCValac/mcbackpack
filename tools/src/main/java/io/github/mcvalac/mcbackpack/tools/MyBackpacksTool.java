@@ -34,7 +34,7 @@ public final class MyBackpacksTool implements PluginTool {
 
     @Override
     public String getDescription() {
-        return "List the backpacks the calling player owns (their active identity when MCIdentity is installed), "
+        return "List the backpacks the calling player owns, "
                 + "oldest first, with each one's size and, unless it is password-locked, what it holds. "
                 + "Only ever reads the caller's own backpacks.";
     }

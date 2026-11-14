@@ -6,15 +6,14 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Reflective binding to the live MCIdentity plugin.
  * <p>
- * MCBackpack reads two values from MCIdentity's in-memory session cache — the active identity
- * UUID and its profession code — and nothing else. It never touches MCIdentity's database,
+ * MCBackpack reads whether MCIdentity is ready and the profession a player wears, from its
+ * in-memory session cache, and nothing else. It never touches MCIdentity's database,
  * config, or item formats.
  * </p>
  * <p>
@@ -26,7 +25,7 @@ import java.util.logging.Logger;
  * </p>
  * <p>
  * Every failure path returns empty, so a missing or incompatible MCIdentity degrades to "no
- * identity information" instead of breaking backpack behaviour.
+ * profession information" instead of breaking backpack behaviour.
  * </p>
  */
 final class MCIdentityBridge {
@@ -38,7 +37,6 @@ final class MCIdentityBridge {
     private final Field providerInstance;
     private final Method hasDatabase;
     private final Method getActiveProfession;
-    private final Method getActiveIdentity;
 
     /**
      * Whether a lookup failure has already been logged, so a persistent problem does not flood
@@ -47,12 +45,11 @@ final class MCIdentityBridge {
     private volatile boolean lookupFailureLogged;
 
     private MCIdentityBridge(Logger logger, Field providerInstance, Method hasDatabase,
-                             Method getActiveProfession, Method getActiveIdentity) {
+                             Method getActiveProfession) {
         this.logger = logger;
         this.providerInstance = providerInstance;
         this.hasDatabase = hasDatabase;
         this.getActiveProfession = getActiveProfession;
-        this.getActiveIdentity = getActiveIdentity;
     }
 
     /**
@@ -74,12 +71,11 @@ final class MCIdentityBridge {
                     logger,
                     provider.getField("instance"),
                     provider.getMethod("hasDatabase"),
-                    provider.getMethod("getActiveProfession", UUID.class),
-                    provider.getMethod("getActiveIdentity", UUID.class)));
+                    provider.getMethod("getActiveProfession", UUID.class)));
         } catch (ReflectiveOperationException | RuntimeException e) {
             logger.severe("MCBackpack could not bind to the MCIdentity provider ("
                     + e.getClass().getSimpleName() + ": " + e.getMessage()
-                    + "). The installed MCIdentity version may be incompatible; identity-aware"
+                    + "). The installed MCIdentity version may be incompatible; profession-aware"
                     + " integration stays disabled.");
             return Optional.empty();
         }
@@ -124,45 +120,6 @@ final class MCIdentityBridge {
     }
 
     /**
-     * Reads the UUID of the identity the player is currently playing as.
-     *
-     * @param playerUuid the player to look up.
-     * @return a future of the active identity UUID, or empty when unavailable.
-     */
-    CompletableFuture<Optional<UUID>> activeIdentity(UUID playerUuid) {
-        try {
-            Object provider = providerInstance.get(null);
-            if (provider == null) {
-                return CompletableFuture.completedFuture(Optional.empty());
-            }
-
-            Object result = getActiveIdentity.invoke(provider, playerUuid);
-            if (!(result instanceof CompletableFuture<?> future)) {
-                return CompletableFuture.completedFuture(Optional.empty());
-            }
-            return future.thenApply(MCIdentityBridge::asIdentityUuid);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            logLookupFailureOnce(e);
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-    }
-
-    /**
-     * Narrows the reflective {@code Optional<UUID>} result to a typed optional.
-     *
-     * @param value the value MCIdentity's future completed with.
-     * @return the identity UUID, or empty when the value is not a present UUID.
-     */
-    private static Optional<UUID> asIdentityUuid(Object value) {
-        if (value instanceof Optional<?> optional
-                && optional.isPresent()
-                && optional.get() instanceof UUID identityUuid) {
-            return Optional.of(identityUuid);
-        }
-        return Optional.empty();
-    }
-
-    /**
      * Logs the first lookup failure at warning level and stays quiet afterwards.
      *
      * @param error the failure to report.
@@ -172,8 +129,8 @@ final class MCIdentityBridge {
             return;
         }
         lookupFailureLogged = true;
-        logger.log(Level.WARNING, "MCBackpack failed to read identity state from MCIdentity."
-                + " Identity-aware integration returns no data until this is resolved."
+        logger.log(Level.WARNING, "MCBackpack failed to read profession state from MCIdentity."
+                + " Profession-aware integration returns no data until this is resolved."
                 + " This message is logged once.", error);
     }
 }

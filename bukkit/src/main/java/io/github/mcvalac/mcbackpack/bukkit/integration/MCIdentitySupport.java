@@ -5,8 +5,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Optional integration bridge to the <a href="https://github.com/MCOriax/mcidentity">MCIdentity</a>
@@ -21,8 +19,9 @@ import java.util.concurrent.CompletableFuture;
  * </p>
  * <p>
  * The methods below only <em>read</em> MCIdentity state, so enabling the integration never
- * mutates a player's identity. A backpack plugin can use the active identity UUID to scope
- * backpacks per identity, or the active profession to gate who may create or open backpacks.
+ * mutates a player's profession. A server can use the active profession to gate who may
+ * create or open backpacks. Backpacks themselves belong to the player account, whatever
+ * profession is worn.
  * </p>
  */
 public final class MCIdentitySupport {
@@ -50,7 +49,7 @@ public final class MCIdentitySupport {
      * <p>
      * Synchronous and RAM-only (it reads MCIdentity's active-session cache), so it is safe to
      * call on hot paths such as a command or interaction check. Returns an empty optional when
-     * MCIdentity is not ready or the player has no active identity cached.
+     * MCIdentity is not ready or the player wears no profession.
      * </p>
      *
      * @param player the player to look up
@@ -62,38 +61,6 @@ public final class MCIdentitySupport {
             return Optional.empty();
         }
         return resolved.activeProfession(player.getUniqueId());
-    }
-
-    /**
-     * Resolves the UUID of the identity the player is currently playing as.
-     * <p>
-     * Backends key their per-identity data by this UUID (see the MCIdentity API guide: each
-     * identity is a separate account). Asynchronous, matching MCIdentity's storage contract.
-     * </p>
-     *
-     * @param player the player to look up
-     * @return a future of the active identity UUID, or empty when unavailable
-     */
-    public static CompletableFuture<Optional<UUID>> activeIdentity(Player player) {
-        MCIdentityBridge resolved = bridge();
-        if (player == null || resolved == null || !resolved.isReady()) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        return resolved.activeIdentity(player.getUniqueId());
-    }
-
-    /**
-     * Resolves the UUID of the identity a player, named by UUID, is currently playing as.
-     *
-     * @param playerUuid the player to look up
-     * @return a future of the active identity UUID, or empty when unavailable
-     */
-    public static CompletableFuture<Optional<UUID>> activeIdentity(UUID playerUuid) {
-        MCIdentityBridge resolved = bridge();
-        if (playerUuid == null || resolved == null || !resolved.isReady()) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        return resolved.activeIdentity(playerUuid);
     }
 
     /**

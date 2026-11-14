@@ -26,7 +26,7 @@ dependencies {
     testImplementation project(':tools')
 
     // MCIdentity and MCAgents are deliberately absent. Both are soft dependencies resolved
-    // at runtime by MCIdentityBridge and MCAgentsBridge, through each plugin's own
+    // at runtime by MCIdentityBridge (the worn profession) and MCAgentsBridge, through each plugin's own
     // classloader, so there is no compileOnly coordinate to pin and no other organization's
     // registry to resolve them from.
 }

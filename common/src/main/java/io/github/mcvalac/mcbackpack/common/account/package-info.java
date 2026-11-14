@@ -1,5 +1,4 @@
 /**
- * Which account a player's backpacks belong to: the player themselves, or their active
- * MCIdentity identity when MCIdentity is bound.
+ * Which account a player's backpacks belong to: the player themselves.
  */
 package io.github.mcvalac.mcbackpack.common.account;
