@@ -5,9 +5,9 @@ description: Task record for MCBackpack 2.0.0, every backpack owned by the playe
 
 # Profession wearing
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 1.4.0.*
+*Opened on project version 1.4.0; closed on 2.0.0.*
 
 ## Goal
 
@@ -40,9 +40,9 @@ ready, and the profession a player wears.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/profession-wearing` | |
-| 2 | Own backpacks by the player | `refactor/profession-wearing` | |
-| 3 | Release | `release/2.0.0` | |
+| 1 | Task record | `plan/profession-wearing` | #20 |
+| 2 | Own backpacks by the player | `refactor/profession-wearing` | #21 |
+| 3 | Release | `release/2.0.0` | #22 |
 
 ## Progress
 
@@ -61,3 +61,7 @@ ready, and the profession a player wears.
   `wiki/api.md` describe backpacks owned by the player account.
 * Local checks: `common` and `tools` tests pass.
 * Next: task 3 cuts `2.0.0`.
+
+### Task 3, release/2.0.0
+
+* Set `project-version` to `2.0.0` and added `wiki/logs/2/0/0/CHANGELOG.md`.
