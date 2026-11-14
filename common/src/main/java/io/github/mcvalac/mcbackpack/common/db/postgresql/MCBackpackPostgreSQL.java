@@ -6,6 +6,7 @@ import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.db.sql.BackpackAccountColumns;
+import io.github.mcvalac.mcbackpack.common.db.sql.SharedAccounts;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -15,7 +16,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -55,7 +55,10 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
      */
     public MCBackpackPostgreSQL(String host, String port, String database, String user, String password, boolean useSsl) {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:postgresql://" + host + ":" + port + "/" + database + "?sslmode=" + (useSsl ? "require" : "disable"));
+        // stringtype=unspecified lets the server type bound strings, so account_uuid binds
+        // into the UUID columns of the shared accounts table like any other string.
+        config.setJdbcUrl("jdbc:postgresql://" + host + ":" + port + "/" + database + "?sslmode=" + (useSsl ? "require" : "disable")
+                + "&stringtype=unspecified");
         config.setDriverClassName("org.postgresql.Driver");
         config.setUsername(user);
         config.setPassword(password);
@@ -69,7 +72,6 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
 
         try {
             createTable();
-            BackpackAccountColumns.migrate(dataSource);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -81,19 +83,14 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
      * @throws SQLException If a database access error occurs.
      */
     private void createTable() throws SQLException {
-        String sql = "CREATE TABLE IF NOT EXISTS mcbackpacks (" +
-                "backpack_uuid VARCHAR(36) NOT NULL PRIMARY KEY, " +
+        String columns = "backpack_uuid VARCHAR(36) NOT NULL PRIMARY KEY, " +
                 "texture_value TEXT NOT NULL, " +
                 "pwd_hash VARCHAR(255) DEFAULT NULL, " +
                 "size INT DEFAULT 27, " +
                 "content TEXT, " +
                 "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
-                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP" +
-                ");";
-        try (Connection conn = dataSource.getConnection();
-             Statement stmt = conn.createStatement()) {
-            stmt.execute(sql);
-        }
+                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP";
+        BackpackAccountColumns.createTables(dataSource, SharedAccounts.Dialect.POSTGRESQL, columns);
     }
 
     @Override
@@ -119,14 +116,9 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
             return create(uuid, texture, size);
         }
         return CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(CREATE_OWNED_SQL)) {
-                ps.setString(1, uuid);
-                ps.setString(2, texture);
-                ps.setInt(3, size);
-                ps.setString(4, owner.type());
-                ps.setString(5, owner.uuid());
-                ps.executeUpdate();
+            try {
+                BackpackAccountColumns.createOwned(dataSource, SharedAccounts.Dialect.POSTGRESQL, CREATE_OWNED_SQL,
+                        uuid, texture, size, owner);
             } catch (SQLException e) {
                 e.printStackTrace();
             }
@@ -140,7 +132,7 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
         }
         return CompletableFuture.supplyAsync(() -> {
             try {
-                return BackpackAccountColumns.claim(dataSource, uuid, owner);
+                return BackpackAccountColumns.claim(dataSource, SharedAccounts.Dialect.POSTGRESQL, uuid, owner);
             } catch (SQLException e) {
                 e.printStackTrace();
                 return false;
