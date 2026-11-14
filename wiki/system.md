@@ -149,16 +149,42 @@ whoever holds the item.
 
 | Backend | Columns or fields | Index |
 |---|---|---|
-| SQLite, MySQL, PostgreSQL | `account_type VARCHAR(50)`, `account_uuid VARCHAR(36)`, both nullable | `idx_mcbackpacks_account (account_type, account_uuid)` |
+| SQLite | `account_type TEXT`, `account_uuid TEXT`, both nullable | `idx_mcbackpacks_account (account_type, account_uuid)` |
+| MySQL | `account_type VARCHAR(50)`, `account_uuid VARCHAR(36)`, both nullable | the foreign key's own index |
+| PostgreSQL | `account_type VARCHAR(50)`, `account_uuid UUID`, both nullable | `idx_mcbackpacks_account (account_type, account_uuid)` |
 | MongoDB | `account_type`, `account_uuid` | ascending compound index |
 | Central | `accountType`, `accountUuid` in the JSON body | the server's own |
 
-**Migration.** A table created by MCBackpack 1.2.0 or earlier is altered in place on the
-first 1.3.0 start: `common.db.sql.BackpackAccountColumns` reads the table through JDBC
-metadata, adds the two columns and the index only when missing, and leaves every existing
-value untouched. Existing rows start with a `NULL` owner; the first account that opens one
-claims it (`claim` sets the owner only while it is still `NULL`). Nothing has to be run by
-hand, and downgrading to 1.2.0 still works because 1.2.0 ignores the extra columns.
+A backpack created without an owner keeps a `NULL` owner until the first account that opens
+it claims it (`claim` sets the owner only while it is still `NULL`).
+
+### 4.2 The shared `accounts` table
+
+Every owner is registered in `accounts`, the table MCBackpack shares with MCMultiverse,
+MCRealm and every other plugin keyed by `account_type` + `account_uuid`:
+
+| Column | SQLite | MySQL | PostgreSQL |
+|---|---|---|---|
+| `account_type` | `TEXT NOT NULL` | `VARCHAR(50) NOT NULL` | `VARCHAR(50) NOT NULL` |
+| `account_uuid` | `TEXT NOT NULL` | `VARCHAR(36) NOT NULL` | `UUID NOT NULL` |
+| `created_at` | `TIMESTAMP` | `TIMESTAMP` | `TIMESTAMPTZ` |
+| `updated_at` | `TIMESTAMP` | `TIMESTAMP`, `ON UPDATE CURRENT_TIMESTAMP` | `TIMESTAMPTZ` |
+
+The primary key is `(account_type, account_uuid)`. The `CREATE TABLE IF NOT EXISTS`
+statement of each dialect is `common/src/main/resources/schema/accounts/{dialect}.sql`,
+byte-identical to the copy in every plugin that shares the table, and
+`SharedAccountsTest` pins its SHA-256. Whichever plugin starts first creates the table;
+`plugin.yml` soft depends on MCMultiverse and MCRealm so that, when installed, they start
+first.
+
+`mcbackpacks` declares `FOREIGN KEY (account_type, account_uuid) REFERENCES accounts
+(account_type, account_uuid)`, and `common.db.sql.BackpackAccountColumns` inserts the owner
+into `accounts` if it is missing, in the same connection, before it creates or claims a
+backpack for it. SQLite connections turn `PRAGMA foreign_keys` on, and the PostgreSQL URL
+sets `stringtype=unspecified` so a bound account UUID string fills a `UUID` column. MongoDB
+registers owners the same way in an `accounts` collection with the same four fields and a
+unique index over the pair. The central backend leaves accounts to the server.
+MCBackpack never creates `account_property`, which belongs to MCMultiverse and MCRealm.
 
 The central backend sends the owner on `POST /v1/backpacks`, claims with
 `PUT /v1/backpacks/{uuid}/owner`, and lists with
