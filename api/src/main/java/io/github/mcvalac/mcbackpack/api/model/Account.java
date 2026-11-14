@@ -7,9 +7,8 @@ import java.util.UUID;
  * The account a backpack belongs to, stored as the {@code account_type} and
  * {@code account_uuid} pair MCEconomy keys its tables by.
  * <p>
- * Without MCIdentity a player is their own account: {@code player} + the player UUID.
- * With MCIdentity bound, the account is the identity the player has equipped:
- * {@code identity} + the identity UUID.
+ * A player is their own account: {@code player} + the player UUID, whatever profession
+ * they wear in MCIdentity.
  * </p>
  *
  * @param type The account type: a lowercase letter, then up to 49 lowercase letters,
@@ -20,9 +19,6 @@ public record Account(String type, String uuid) {
 
     /** The account type of a player who is their own account. */
     public static final String PLAYER = "player";
-
-    /** The account type of an MCIdentity identity. */
-    public static final String IDENTITY = "identity";
 
     /** The longest account type the {@code account_type} column holds. */
     public static final int MAX_TYPE_LENGTH = 50;
@@ -54,16 +50,6 @@ public record Account(String type, String uuid) {
      */
     public static Account player(UUID playerUuid) {
         return new Account(PLAYER, playerUuid.toString());
-    }
-
-    /**
-     * Builds the account of an MCIdentity identity.
-     *
-     * @param identityUuid The identity.
-     * @return The {@code identity} account.
-     */
-    public static Account identity(UUID identityUuid) {
-        return new Account(IDENTITY, identityUuid.toString());
     }
 
     /**

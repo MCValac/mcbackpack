@@ -117,8 +117,7 @@ public class LHandleCreateBackpack implements Listener {
         String texture = meta.getPersistentDataContainer().getOrDefault(textureKey, PersistentDataType.STRING, "");
         String modelData = meta.getPersistentDataContainer().get(modelDataKey, PersistentDataType.STRING);
 
-        // 1. Create Database Record (Async), owned by the creator's account: their active
-        // MCIdentity identity when MCIdentity is bound, otherwise the player.
+        // 1. Create Database Record (Async), owned by the creator's player account.
         accounts.of(player.getUniqueId())
                 .thenCompose(owner -> provider.create(newUuid, texture, size, owner))
                 .thenAccept(v -> {

@@ -52,7 +52,7 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
     /** Provider serving as the central API and entry point for backpack operations. */
     private MCBackpackProvider provider;
 
-    /** Resolves the account (identity or player) a player's backpacks belong to. */
+    /** Resolves the player account a player's backpacks belong to. */
     private PlayerAccounts accounts;
 
     /** Underlying database implementation backing the provider. */

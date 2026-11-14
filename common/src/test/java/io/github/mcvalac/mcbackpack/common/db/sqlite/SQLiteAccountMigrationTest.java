@@ -45,7 +45,7 @@ class SQLiteAccountMigrationTest {
             assertTrue(before.getOwner().isEmpty());
 
             Account first = Account.player(UUID.randomUUID());
-            Account second = Account.identity(UUID.randomUUID());
+            Account second = new Account("clan", UUID.randomUUID().toString());
             assertTrue(db.claim(legacy, first).join());
             assertFalse(db.claim(legacy, second).join());
             assertEquals(first, db.open(legacy).join().getOwner().orElseThrow());
@@ -69,7 +69,7 @@ class SQLiteAccountMigrationTest {
     void createdBackpacksAreListedByTheirAccount() {
         MCBackpackSQLite db = new MCBackpackSQLite(folder.toString());
         try {
-            Account owner = Account.identity(UUID.randomUUID());
+            Account owner = new Account("clan", UUID.randomUUID().toString());
             Account other = Account.player(UUID.randomUUID());
             String a = UUID.randomUUID().toString();
             String b = UUID.randomUUID().toString();
