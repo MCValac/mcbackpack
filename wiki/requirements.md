@@ -51,8 +51,8 @@ must be set to `true` for the plugin to register its database, listeners, and co
 ## 3. Optional dependencies
 
 - **[MCIdentity](https://github.com/MCOriax/mcidentity)** — a soft dependency. When present,
-  a new backpack belongs to its creator's active identity (`account_type = identity`); when
-  absent, it belongs to the player (`account_type = player`). It is declared `softdepend` in the engine `plugin.yml` and appears nowhere in the
+  MCBackpack can read the profession a player is wearing; backpacks belong to the player
+  (`account_type = player`) either way. It is declared `softdepend` in the engine `plugin.yml` and appears nowhere in the
   build: `MCIdentityBridge` resolves it reflectively through the MCIdentity plugin's own
   classloader, so MCBackpack is pinned to no MCIdentity version.
 - **[MCAgents](https://github.com/MCPaimon/mcagents)** — a soft dependency. When present,

@@ -26,8 +26,8 @@ Both tools are filed under the MCAgents category `mcbackpack` and are read-only.
 | `mcbackpack_get_held_backpack` | none | The same description of the backpack in the caller's main hand. |
 
 The caller's account is the one their backpacks are recorded under (see
-[System Architecture §4.1](system.md#41-owner-accounts)): their active identity when
-MCIdentity is installed, otherwise the player. A backpack locked with a password is listed
+[System Architecture §4.1](system.md#41-owner-accounts)): always the player account
+(`player` + the player UUID), whatever profession they wear. A backpack locked with a password is listed
 with its size only; its contents stay hidden.
 
 ---

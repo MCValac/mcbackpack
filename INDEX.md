@@ -11,7 +11,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - `api/`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
 - `tools/`: The MCAgents AI tools and the reflective adapter that registers them. Pure Java.
 - `common/`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB under `common.db.*`, and the Central REST client under `common.central`) and the core `MCBackpackProvider`. Pure Java.
-- `bukkit/`: Shared, platform-independent Bukkit implementation — commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, the scheduler abstraction, and the optional MCIdentity integration. Compiles against the plain Spigot API.
+- `bukkit/`: Shared, platform-independent Bukkit implementation — commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, the scheduler abstraction, and the optional MCIdentity profession helper. Compiles against the plain Spigot API.
 - `platforms/papermc/`: PaperMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a thin jar bundled into the engine.
 - `platforms/spigotmc/`: SpigotMC entrypoint (extends `AbstractMCBackpackPlugin`) producing a thin jar bundled into the engine.
 - `platforms/foliamc/`: FoliaMC entrypoint (extends `AbstractMCBackpackPlugin`, region-aware scheduler) producing a thin jar bundled into the engine.
@@ -25,7 +25,7 @@ Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages; th
 - `AGENTS.md`: Primary instruction set and entry point for AI agents working in this repository.
 - `INDEX.md`: This file — the central index of repository documentation.
 - `LICENSE`: Usage and distribution terms.
-- `wiki/api.md`: Developer API guide — dependency import, provider usage, Bukkit integration, and the MCIdentity soft-dependency guide.
+- `wiki/api.md`: Developer API guide — dependency import, provider usage, Bukkit integration, and the MCIdentity profession guide.
 - `wiki/configuration.md`: `config.yml` reference — the `enable` flag, every storage backend, and the central server settings.
 - `wiki/environment.md`: Build and publishing environment — GitHub Packages credentials and `gradle.properties`.
 - `wiki/requirements.md`: Build, runtime, dependency, and functional requirements.
@@ -45,5 +45,5 @@ Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages; th
 
 ## Related Repositories
 
-- [`MCOriax/mcidentity`](https://github.com/MCOriax/mcidentity): Identity/profession plugin that MCBackpack soft-depends on for optional identity-aware integration.
+- [`MCOriax/mcidentity`](https://github.com/MCOriax/mcidentity): Identity/profession plugin that MCBackpack soft-depends on to read the profession a player is wearing.
 - [`MCValac/mcvalac.github.io`](https://github.com/MCValac/mcvalac.github.io): Project website and documentation pages.

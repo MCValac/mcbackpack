@@ -97,7 +97,7 @@ reads backpacks through `BackpackToolPort`, which `bukkit` implements. See
 
 The shared, platform independent Bukkit implementation: commands (the `/bp` command tree),
 listeners (interaction/GUI), managers, the tab completer, utilities
-(`InventorySerialization`, `SkullTextures`), the optional MCIdentity integration, the
+(`InventorySerialization`, `SkullTextures`), the optional MCIdentity profession helper, the
 `AbstractMCBackpackPlugin` bootstrap, and the scheduler abstraction. It compiles against
 `compileOnly 'org.spigotmc:spigot-api'` and never references Paper or Folia specific APIs.
 The MCIdentity and MCAgents integrations are likewise reflective (`MCIdentityBridge`,
@@ -141,9 +141,10 @@ the raw value is never persisted, and remote backends never return the stored ha
 
 ### 4.1 Owner accounts
 
-The owner is the account of the player who initialized the backpack: `identity` + their
-active identity UUID when MCIdentity is bound, otherwise `player` + the player UUID (see
-`common.account.PlayerAccounts`). It is recorded, never enforced: a backpack still opens for
+The owner is the account of the player who initialized the backpack: always `player` + the
+player UUID (see `common.account.PlayerAccounts`). MCIdentity gives each player one
+character that wears one profession at a time, so the profession worn never changes the
+owner. It is recorded, never enforced: a backpack still opens for
 whoever holds the item.
 
 | Backend | Columns or fields | Index |
