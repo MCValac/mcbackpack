@@ -47,7 +47,7 @@ MCBackpack never compiles against MCAgents. The `tools` module holds the tool de
 and `MCAgentsToolAdapter`, which builds a `java.lang.reflect.Proxy` of
 `io.github.mcpaimon.mcagents.tools.AITool` from the MCAgents plugin's class loader. On enable,
 `bukkit.agents.MCAgentsBridge` calls MCAgents' `registerCategory` (when the installed version
-has it) and `registerTool` for each tool. `softdepend: [MCIdentity, MCAgents]` in `plugin.yml`
+has it) and `registerTool` for each tool. `softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]` in `plugin.yml`
 makes MCAgents enable first. Item stacks are read and decoded on the player's own thread, so
 the tools are safe on Folia.
 

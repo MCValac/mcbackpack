@@ -318,7 +318,7 @@ for it — the only declaration is `softdepend` in the engine's `plugin.yml`:
 
 ```yaml
 # platforms/engine/src/main/resources/plugin.yml
-softdepend: [MCIdentity, MCAgents]
+softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]
 ```
 
 The binding is resolved at runtime by `MCIdentityBridge`, which looks the provider up

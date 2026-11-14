@@ -59,6 +59,9 @@ must be set to `true` for the plugin to register its database, listeners, and co
   MCBackpack registers its read-only AI tools (see [MCAgents AI Tools](tools.md)); when absent,
   it registers nothing. Like MCIdentity it is bound by reflection and appears nowhere in the
   build.
+- **MCMultiverse** and **MCRealm** — soft dependencies with no code binding. Each creates the
+  shared `accounts` table, so when either is installed it loads first and MCBackpack finds the
+  table there; when neither is, MCBackpack creates the table itself.
 
 ---
 
