@@ -5,9 +5,9 @@ description: Task record for MCBackpack 2.1.0, the shared accounts table every b
 
 # Shared accounts
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 2.0.0.*
+*Opened on project version 2.0.0; closed on 2.1.0.*
 
 ## Goal
 
@@ -43,10 +43,10 @@ MCRealm, so when either is installed it loads first and creates the table.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/shared-accounts` | |
-| 2 | Shared accounts table | `feat/shared-accounts` | |
-| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | |
-| 4 | Release | `release/2.1.0` | |
+| 1 | Task record | `plan/shared-accounts` | #23 |
+| 2 | Shared accounts table | `feat/shared-accounts` | #24 |
+| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | #25 |
+| 4 | Release | `release/2.1.0` | #26 |
 
 ## Progress
 
@@ -74,3 +74,7 @@ MCRealm, so when either is installed it loads first and creates the table.
 * Every `plugin.yml` soft depends on `[MCIdentity, MCAgents, MCMultiverse, MCRealm]`.
 * `wiki/api.md`, `wiki/tools.md` and `wiki/requirements.md` show the new list.
 * Next: task 4 cuts `2.1.0`.
+
+### Task 4, release/2.1.0
+
+* Set `project-version` to `2.1.0` and added `wiki/logs/2/1/0/CHANGELOG.md`.
