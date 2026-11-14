@@ -21,6 +21,7 @@ import java.security.SecureRandom;
 import java.security.spec.KeySpec;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -53,11 +54,19 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     private static final String FIELD_ACCOUNT_TYPE = "account_type";
     private static final String FIELD_ACCOUNT_UUID = "account_uuid";
 
+    /** The shared collection every owner is registered in, as the SQL backends' accounts table. */
+    private static final String ACCOUNTS_COLLECTION = "accounts";
+    private static final String FIELD_CREATED_AT = "created_at";
+    private static final String FIELD_UPDATED_AT = "updated_at";
+
     /** The client owning the connection pool. */
     private final MongoClient mongoClient;
 
     /** The collection holding every backpack document. */
     private final MongoCollection<Document> collection;
+
+    /** The shared accounts collection. */
+    private final MongoCollection<Document> accounts;
 
     /** Dedicated executor running every database operation off the game thread. */
     private final ExecutorService executor;
@@ -72,12 +81,15 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
         this.mongoClient = MongoClients.create(uri);
         MongoDatabase database = this.mongoClient.getDatabase(dbName);
         this.collection = database.getCollection(COLLECTION);
+        this.accounts = database.getCollection(ACCOUNTS_COLLECTION);
         this.executor = createExecutor();
 
         this.collection.createIndex(new Document(FIELD_UUID, 1), new IndexOptions().unique(true));
-        // Documents written before accounts were recorded simply lack the two owner
-        // fields; claim() fills them in place the next time an account opens one.
+        // A backpack created without an owner lacks the two owner fields; claim() fills
+        // them in place the next time an account opens it.
         this.collection.createIndex(Indexes.ascending(FIELD_ACCOUNT_TYPE, FIELD_ACCOUNT_UUID));
+        this.accounts.createIndex(Indexes.ascending(FIELD_ACCOUNT_TYPE, FIELD_ACCOUNT_UUID),
+                new IndexOptions().unique(true));
     }
 
     /**
@@ -122,16 +134,19 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
         if (owner == null) {
             return create(uuid, texture, size);
         }
-        return runAsync(() -> collection.updateOne(
-                Filters.eq(FIELD_UUID, uuid),
-                Updates.combine(
-                        Updates.setOnInsert(FIELD_UUID, uuid),
-                        Updates.setOnInsert(FIELD_TEXTURE, texture),
-                        Updates.setOnInsert(FIELD_SIZE, size),
-                        Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
-                        Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid())
-                ),
-                new UpdateOptions().upsert(true)));
+        return runAsync(() -> {
+            ensureAccount(owner);
+            collection.updateOne(
+                    Filters.eq(FIELD_UUID, uuid),
+                    Updates.combine(
+                            Updates.setOnInsert(FIELD_UUID, uuid),
+                            Updates.setOnInsert(FIELD_TEXTURE, texture),
+                            Updates.setOnInsert(FIELD_SIZE, size),
+                            Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
+                            Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid())
+                    ),
+                    new UpdateOptions().upsert(true));
+        });
     }
 
     @Override
@@ -140,12 +155,34 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
             return CompletableFuture.completedFuture(false);
         }
         // Filters.eq(field, null) also matches a document that lacks the field.
-        return supplyAsync(false, () -> collection.updateOne(
-                Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_ACCOUNT_TYPE, null)),
+        return supplyAsync(false, () -> {
+            ensureAccount(owner);
+            return collection.updateOne(
+                    Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_ACCOUNT_TYPE, null)),
+                    Updates.combine(
+                            Updates.set(FIELD_ACCOUNT_TYPE, owner.type()),
+                            Updates.set(FIELD_ACCOUNT_UUID, owner.uuid())
+                    )).getModifiedCount() > 0;
+        });
+    }
+
+    /**
+     * Registers an account in the shared {@code accounts} collection when it is missing,
+     * with the same fields as the SQL backends' {@code accounts} table.
+     *
+     * @param owner The account.
+     */
+    private void ensureAccount(Account owner) {
+        Date now = new Date();
+        accounts.updateOne(
+                Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()), Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid())),
                 Updates.combine(
-                        Updates.set(FIELD_ACCOUNT_TYPE, owner.type()),
-                        Updates.set(FIELD_ACCOUNT_UUID, owner.uuid())
-                )).getModifiedCount() > 0);
+                        Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
+                        Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid()),
+                        Updates.setOnInsert(FIELD_CREATED_AT, now),
+                        Updates.setOnInsert(FIELD_UPDATED_AT, now)
+                ),
+                new UpdateOptions().upsert(true));
     }
 
     @Override

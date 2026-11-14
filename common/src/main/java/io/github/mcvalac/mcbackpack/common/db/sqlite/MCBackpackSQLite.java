@@ -6,6 +6,7 @@ import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.db.sql.BackpackAccountColumns;
+import io.github.mcvalac.mcbackpack.common.db.sql.SharedAccounts;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -80,6 +81,8 @@ public class MCBackpackSQLite implements IMCBackpackDB {
         // A pool size > 1 will cause "[SQLITE_BUSY] database is locked" errors.
         config.setMaximumPoolSize(1);
         config.setConnectionTestQuery("SELECT 1");
+        // SQLite checks foreign keys only on connections that ask for it.
+        config.setConnectionInitSql("PRAGMA foreign_keys = ON");
 
         // Optimizations for SQLite performance
         config.addDataSourceProperty("date_string_format", "yyyy-MM-dd HH:mm:ss");
@@ -90,7 +93,6 @@ public class MCBackpackSQLite implements IMCBackpackDB {
 
         try {
             createTable();
-            BackpackAccountColumns.migrate(dataSource);
             createUpdateTrigger();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -98,23 +100,19 @@ public class MCBackpackSQLite implements IMCBackpackDB {
     }
 
     /**
-     * Creates the necessary tables in the SQLite database if they do not already exist.
+     * Creates the shared {@code accounts} table and {@code mcbackpacks} if they do not already exist.
      *
      * @throws SQLException If a database access error occurs.
      */
     private void createTable() throws SQLException {
-        String sql = "CREATE TABLE IF NOT EXISTS mcbackpacks (" +
-                "backpack_uuid CHAR(36) NOT NULL PRIMARY KEY," +
+        String columns = "backpack_uuid CHAR(36) NOT NULL PRIMARY KEY," +
                 "texture_value TEXT NOT NULL," +
                 "pwd_hash VARCHAR(255) DEFAULT NULL," +
                 "size INT DEFAULT 27," +
                 "content LONGTEXT," +
                 "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
-                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP" + 
-                ");";
-        try (Connection c = dataSource.getConnection(); Statement stmt = c.createStatement()) {
-            stmt.execute(sql);
-        }
+                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP";
+        BackpackAccountColumns.createTables(dataSource, SharedAccounts.Dialect.SQLITE, columns);
     }
 
     /**
@@ -155,14 +153,9 @@ public class MCBackpackSQLite implements IMCBackpackDB {
             return create(uuid, texture, size);
         }
         return CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(CREATE_OWNED_SQL)) {
-                ps.setString(1, uuid);
-                ps.setString(2, texture);
-                ps.setInt(3, size);
-                ps.setString(4, owner.type());
-                ps.setString(5, owner.uuid());
-                ps.executeUpdate();
+            try {
+                BackpackAccountColumns.createOwned(dataSource, SharedAccounts.Dialect.SQLITE, CREATE_OWNED_SQL,
+                        uuid, texture, size, owner);
             } catch (SQLException e) {
                 e.printStackTrace();
             }
@@ -176,7 +169,7 @@ public class MCBackpackSQLite implements IMCBackpackDB {
         }
         return CompletableFuture.supplyAsync(() -> {
             try {
-                return BackpackAccountColumns.claim(dataSource, uuid, owner);
+                return BackpackAccountColumns.claim(dataSource, SharedAccounts.Dialect.SQLITE, uuid, owner);
             } catch (SQLException e) {
                 e.printStackTrace();
                 return false;

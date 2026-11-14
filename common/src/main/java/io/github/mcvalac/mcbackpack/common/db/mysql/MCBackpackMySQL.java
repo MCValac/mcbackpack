@@ -6,6 +6,7 @@ import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.db.sql.BackpackAccountColumns;
+import io.github.mcvalac.mcbackpack.common.db.sql.SharedAccounts;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -70,7 +71,6 @@ public class MCBackpackMySQL implements IMCBackpackDB {
 
         try {
             createTable();
-            BackpackAccountColumns.migrate(dataSource);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -82,19 +82,14 @@ public class MCBackpackMySQL implements IMCBackpackDB {
      * @throws SQLException If a database access error occurs.
      */
     private void createTable() throws SQLException {
-        String sql = "CREATE TABLE IF NOT EXISTS mcbackpacks (" +
-                "backpack_uuid CHAR(36) NOT NULL PRIMARY KEY, " +
+        String columns = "backpack_uuid CHAR(36) NOT NULL PRIMARY KEY, " +
                 "texture_value TEXT NOT NULL, " +
                 "pwd_hash VARCHAR(255) DEFAULT NULL, " +
                 "size INT DEFAULT 27, " +
                 "content LONGTEXT, " +
                 "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
-                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" +
-                ");";
-        try (Connection conn = dataSource.getConnection(); 
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.execute();
-        }
+                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP";
+        BackpackAccountColumns.createTables(dataSource, SharedAccounts.Dialect.MYSQL, columns);
     }
 
     @Override
@@ -119,14 +114,9 @@ public class MCBackpackMySQL implements IMCBackpackDB {
             return create(uuid, texture, size);
         }
         return CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(CREATE_OWNED_SQL)) {
-                ps.setString(1, uuid);
-                ps.setString(2, texture);
-                ps.setInt(3, size);
-                ps.setString(4, owner.type());
-                ps.setString(5, owner.uuid());
-                ps.executeUpdate();
+            try {
+                BackpackAccountColumns.createOwned(dataSource, SharedAccounts.Dialect.MYSQL, CREATE_OWNED_SQL,
+                        uuid, texture, size, owner);
             } catch (SQLException e) {
                 e.printStackTrace();
             }
@@ -140,7 +130,7 @@ public class MCBackpackMySQL implements IMCBackpackDB {
         }
         return CompletableFuture.supplyAsync(() -> {
             try {
-                return BackpackAccountColumns.claim(dataSource, uuid, owner);
+                return BackpackAccountColumns.claim(dataSource, SharedAccounts.Dialect.MYSQL, uuid, owner);
             } catch (SQLException e) {
                 e.printStackTrace();
                 return false;
