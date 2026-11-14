@@ -54,3 +54,17 @@ MCRealm, so when either is installed it loads first and creates the table.
 
 * Added this record.
 * Next: task 2 creates the shared table.
+
+### Task 2, feat/shared-accounts
+
+* `schema/accounts/{sqlite,mysql,postgresql}.sql` hold the shared statement byte for byte;
+  `SharedAccountsTest` pins their SHA-256.
+* `SharedAccounts` creates the table and inserts an owner if missing;
+  `BackpackAccountColumns` creates `mcbackpacks` with the owner columns and the foreign
+  key, and registers the owner before `createOwned` and `claim`. The in-place column
+  migration and its test are gone.
+* MongoDB registers owners in an `accounts` collection with a unique index.
+* `README.md` and `wiki/system.md` describe the shared table.
+* Local checks: the build passes; the PostgreSQL backend was also run against a local
+  PostgreSQL 16. MySQL had no local server.
+* Next: task 3 adds the soft depends.
