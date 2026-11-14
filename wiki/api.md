@@ -164,8 +164,9 @@ provider.setTexture(backpackUuid, newBase64Texture);
 ### 2.5 Owner accounts
 
 Every backpack records the account that owns it, as an `Account(type, uuid)` from
-`io.github.mcvalac.mcbackpack.api.model`: `identity` + the active identity UUID when
-MCIdentity is bound, otherwise `player` + the player UUID.
+`io.github.mcvalac.mcbackpack.api.model`: always `player` + the player UUID. The
+`(account_type, account_uuid)` pair stays in every contract, so other account types can
+still be passed to the provider.
 
 ```java
 import io.github.mcvalac.mcbackpack.api.model.Account;
@@ -303,11 +304,12 @@ provider, listeners, and the `/bp` command; a platform module only supplies its
 ## 4. MCIdentity Integration
 
 MCBackpack **soft-depends** on [MCIdentity](https://github.com/MCOriax/mcidentity). When
-MCIdentity is installed, a new backpack belongs to its creator's active identity
-(`account_type = identity`) and MCBackpack can read the player's active profession; when it is
-absent, backpacks belong to player accounts (`account_type = player`) and everything else runs
-unchanged. If MCIdentity is installed but cannot answer (not ready, no identity equipped, an
-incompatible release), the player account is used.
+MCIdentity is installed, MCBackpack can read the profession the player is wearing; when it is
+absent, everything runs unchanged. MCIdentity gives each player one character that wears one
+profession at a time, so backpacks always belong to the player account
+(`account_type = player`, the player UUID) whatever profession is worn. If MCIdentity is
+installed but cannot answer (not ready, no profession worn, an incompatible release), the
+helper returns empty.
 
 ### 4.1 How the dependency is declared
 
@@ -349,19 +351,14 @@ import io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentitySupport;
 
 // Optional: skip the block entirely when MCIdentity is not installed.
 if (MCIdentityHook.isPresent()) {
-    // Synchronous, RAM-only: the profession the player is currently playing as.
+    // Synchronous, RAM-only: the profession the player is currently wearing.
     MCIdentitySupport.activeProfession(player).ifPresent(profession -> {
-        // e.g. only let "merchant" identities create trade backpacks
+        // e.g. only let players wearing "merchant" create trade backpacks
     });
-
-    // Asynchronous: the active identity UUID (see the MCIdentity API — each identity is a
-    // separate account, so scope per-identity data by this UUID, never the player UUID).
-    MCIdentitySupport.activeIdentity(player).thenAccept(optIdentity ->
-        optIdentity.ifPresent(identityUuid -> { /* scope backpacks per identity */ }));
 }
 ```
 
 > `MCIdentitySupport` references no MCIdentity type at compile time, so it cannot throw
 > `NoClassDefFoundError` when MCIdentity is absent — it simply returns empty. See the MCIdentity
 > [`wiki/api.md`](https://github.com/MCOriax/mcidentity/blob/master/wiki/api.md) for the full
-> identity contract.
+> profession contract.

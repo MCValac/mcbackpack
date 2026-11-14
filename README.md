@@ -16,7 +16,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations.
 - **Account Owners**: Every backpack records its owner as `account_type` + `account_uuid`, the key MCEconomy uses. Tables from earlier releases are migrated in place.
 - **MCAgents Tools**: Soft-depends on [MCAgents](https://github.com/MCPaimon/mcagents); when present, a player's agent can list their own backpacks and read the one in their hand. See [`wiki/tools.md`](wiki/tools.md).
-- **MCIdentity Integration**: Soft-depends on [MCIdentity](https://github.com/MCOriax/mcidentity); when present, backpacks belong to the creator's active identity, and when absent, to the player.
+- **MCIdentity Integration**: Soft-depends on [MCIdentity](https://github.com/MCOriax/mcidentity) to read the profession a player is wearing. Backpacks always belong to the player account, whatever profession is worn.
 
 ## Architecture
 
@@ -37,13 +37,13 @@ for every option and the full default file.
 
 ## Developer API
 
-MCBackpack exposes its provider and data layer to other plugins through the published `api`, `common`, and `bukkit` artifacts. See [`wiki/api.md`](wiki/api.md) for dependency import, provider usage, and the MCIdentity integration guide.
+MCBackpack exposes its provider and data layer to other plugins through the published `api`, `common`, and `bukkit` artifacts. See [`wiki/api.md`](wiki/api.md) for dependency import, provider usage, and the MCIdentity profession guide.
 
 ## Requirements
 
 - **Build**: JDK 25 (the Gradle toolchain provisions it), Gradle (the bundled wrapper targets 9.5.0), and a GitHub token with `read:packages` to resolve the shared [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) convention plugin. The build compiles against Minecraft 26.3.
 - **Runtime**: A SpigotMC, PaperMC, or FoliaMC server on a compatible Minecraft version (`api-version: '1.20'` or newer).
-- **Optional**: [MCIdentity](https://github.com/MCOriax/mcidentity) installed alongside MCBackpack to own backpacks by identity, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
+- **Optional**: [MCIdentity](https://github.com/MCOriax/mcidentity) installed alongside MCBackpack to read the worn profession, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
 - **External database (optional)**: A reachable MySQL, PostgreSQL, or MongoDB deployment when using those backends; SQLite requires no setup.
 
 ## License

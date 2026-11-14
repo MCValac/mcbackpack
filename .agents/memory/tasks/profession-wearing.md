@@ -50,3 +50,14 @@ ready, and the profession a player wears.
 
 * Added this record.
 * Next: task 2 removes the identity account.
+
+### Task 2, refactor/profession-wearing
+
+* `AccountBinding` always binds `PlayerAccounts.players()`; `IdentitySource`,
+  `PlayerAccounts.identities`, `Account.IDENTITY` and `Account.identity(UUID)` are gone.
+* `MCIdentityBridge` binds `hasDatabase` and `getActiveProfession(UUID)` only, and
+  `MCIdentitySupport.activeIdentity` is removed.
+* README, INDEX.md, `wiki/system.md`, `wiki/tools.md`, `wiki/requirements.md` and
+  `wiki/api.md` describe backpacks owned by the player account.
+* Local checks: `common` and `tools` tests pass.
+* Next: task 3 cuts `2.0.0`.
