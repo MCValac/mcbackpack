@@ -68,3 +68,9 @@ MCRealm, so when either is installed it loads first and creates the table.
 * Local checks: the build passes; the PostgreSQL backend was also run against a local
   PostgreSQL 16. MySQL had no local server.
 * Next: task 3 adds the soft depends.
+
+### Task 3, chore/softdepend-universe
+
+* Every `plugin.yml` soft depends on `[MCIdentity, MCAgents, MCMultiverse, MCRealm]`.
+* `wiki/api.md`, `wiki/tools.md` and `wiki/requirements.md` show the new list.
+* Next: task 4 cuts `2.1.0`.
