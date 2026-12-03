@@ -1,6 +1,6 @@
 ---
-name: profession-wearing
-description: Task record for MCBackpack 2.0.0, every backpack owned by the player account and the MCIdentity bridge reading only the worn profession.
+name: Profession Wearing
+description: Task record for MCBackpack 2.0.0, every backpack owned by the player account and the MCIdentity bridge reading only the worn profession
 ---
 
 # Profession wearing

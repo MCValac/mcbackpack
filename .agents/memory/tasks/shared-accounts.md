@@ -1,6 +1,6 @@
 ---
-name: shared-accounts
-description: Task record for MCBackpack 2.1.0, the shared accounts table every backpack owner is registered in, and the MCMultiverse and MCRealm soft depends.
+name: Shared Accounts
+description: Task record for MCBackpack 2.1.0, the shared accounts table every backpack owner is registered in, and the MCMultiverse and MCRealm soft depends
 ---
 
 # Shared accounts

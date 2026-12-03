@@ -1,9 +1,11 @@
 ---
-name: mcbackpack-modernize
-description: Bring MCBackpack up to the MCAgents baseline (Minecraft 26.3, shared Gradle convention plugin, MCEngine/actions workflows), add MCAgents tools, and key backpacks by account with MCIdentity optional.
+name: MCBackpack Modernization
+description: Task record for bringing MCBackpack up to the MCAgents baseline with MCAgents tools and account keys, released as 1.3.0
 ---
 
 # MCBackpack modernization
+
+**Status:** done
 
 ## Goal
 
