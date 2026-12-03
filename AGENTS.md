@@ -39,4 +39,5 @@ conventions and are not restated in this repository.
 | Build identity and version | [.agents/gradle/properties.md](.agents/gradle/properties.md) |
 | GitHub Packages credentials | [.agents/credentials/github.md](.agents/credentials/github.md) |
 | Code style | [.agents/rule/style.md](.agents/rule/style.md) |
+| Repeatable tasks (backend, AI tool, subcommand) | [.agents/index/skills-index.md](.agents/index/skills-index.md) |
 | Past task records | [.agents/index/memory-index.md](.agents/index/memory-index.md) |
