@@ -10,6 +10,7 @@ description: Lists every mcbackpack agent file about the repository itself, outs
 | [README](../README.md) | Pointer to the root index. |
 | [Repository Map](../wiki/context/repository-map.md) | Layout, root files, wiki pages, commands, tests and related repositories. |
 | [Module Structure and Boundaries](../architecture/structure.md) | The eight modules, what each may depend on, and publishing. |
+| [Plugin Integrations](../architecture/integrations.md) | Runtime binding to MCIdentity and MCAgents, and the soft depends. |
 | [GitHub Credentials](../credentials/github.md) | The two environment variables used for GitHub Packages. |
 | [Gradle Properties](../gradle/properties.md) | Project identity keys and the version carrier. |
 | [PaperMC Concurrency](../platforms/papermc/concurrency.md) | Which scheduler the PaperMC and SpigotMC modules install. |
