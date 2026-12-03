@@ -1,5 +1,16 @@
-# FoliaMC Concurrency & Regions
+---
+name: FoliaMC Concurrency
+description: Which scheduler the mcbackpack FoliaMC module installs and how it runs work on Folia
+---
 
-- Strictly utilize concurrent programming and respect Region constraints.
-- Use Global Threading Entity Schedules for all entity-related tasks.
-- ALWAYS use `Component.translatable()` for player messages (similar to PaperMC).
+# FoliaMC Concurrency
+
+- Folia has no single main thread and no Bukkit scheduler.
+- The FoliaMC entry point, and the engine on a Folia server, return
+  `FoliaPlatformScheduler` from `createScheduler()`.
+- `FoliaPlatformScheduler` runs entity work on the entity's own scheduler
+  (`entity.getScheduler().run`) and async work on the global async scheduler.
+- Code in `bukkit` that touches a player or an inventory goes through
+  `Schedulers.runForEntity`, so it runs on the right region on Folia.
+- Player messages are sent from the shared `bukkit` module with `ChatColor`, so this
+  module sends none of its own.

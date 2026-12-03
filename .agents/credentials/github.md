@@ -1,24 +1,25 @@
-# Credentials & Security
+---
+name: GitHub Credentials
+description: The two environment variables mcbackpack uses to authenticate with GitHub Packages
+---
 
-Publishing to GitHub Packages resolves credentials from the standard CI environment variables
-only.
+# GitHub Credentials
 
-Building requires no credentials. Do NOT add an authenticated repository for dependency
-resolution: soft dependencies on other plugins (such as MCIdentity) are bound reflectively at
-runtime through the target plugin's own classloader, never declared as `compileOnly`
-coordinates. That keeps a clean checkout buildable without a token.
+GitHub Packages access uses exactly two environment variables, which GitHub Actions
+provides:
 
-### Credential Structure
+| Variable | Used as |
+|---|---|
+| `GITHUB_ACTOR` | Username. |
+| `GITHUB_TOKEN` | Password or token. Publishing needs the `write:packages` scope. |
 
-#### Username
-```groovy
-USERNAME = System.getenv('GITHUB_ACTOR')
-```
+They are read in two places:
 
-#### Password / Token
-```groovy
-PASSWORD = System.getenv('GITHUB_TOKEN')
-```
+- `settings.gradle`, to resolve the MCEngine convention plugin from
+  `https://maven.pkg.github.com/MCEngine/gradle-plugin`.
+- The convention plugin's publishing setup, to publish the library modules to the
+  `MCValac/mcbackpack` package repository.
 
-`GITHUB_ACTOR` and `GITHUB_TOKEN` are provided automatically inside GitHub Actions. When
-publishing locally, export them yourself. The token needs the `write:packages` scope.
+Do not add another authenticated repository for a plugin dependency. Plugins are
+bound at runtime instead; see [Plugin Integrations](../architecture/integrations.md).
+To build or publish locally, export both variables yourself.
