@@ -1,9 +1,15 @@
 ---
-name: Shared Accounts
+name: 2026-11-14 Shared Accounts
 description: Task record for MCBackpack 2.1.0, the shared accounts table every backpack owner is registered in, and the MCMultiverse and MCRealm soft depends
+tags:
+  - agents/history
+  - area/backpack
+date: 2026-11-14
+related:
+  - "[[host-bridges]]"
 ---
 
-# Shared accounts
+# 2026-11-14 Shared Accounts
 
 **Status:** done
 

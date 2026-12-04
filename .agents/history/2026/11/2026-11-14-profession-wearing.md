@@ -1,9 +1,15 @@
 ---
-name: Profession Wearing
+name: 2026-11-14 Profession Wearing
 description: Task record for MCBackpack 2.0.0, every backpack owned by the player account and the MCIdentity bridge reading only the worn profession
+tags:
+  - agents/history
+  - area/backpack
+date: 2026-11-14
+related:
+  - "[[host-bridges]]"
 ---
 
-# Profession wearing
+# 2026-11-14 Profession Wearing
 
 **Status:** done
 
