@@ -1,6 +1,15 @@
 ---
 name: FoliaMC Concurrency
-description: Which scheduler the mcbackpack FoliaMC module installs and how it runs work on Folia
+description: Which scheduler the FoliaMC module installs and how it runs work on Folia.
+tags:
+  - agents/domain
+  - area/platforms
+related:
+  - "[[papermc-concurrency]]"
+  - "[[module-layout]]"
+source-paths:
+  - platforms/foliamc/
+updated: 2026-12-04
 ---
 
 # FoliaMC Concurrency

@@ -39,5 +39,7 @@ out/
 Thumbs.db
 
 # --- [ Agents ] ---
-# Working plans are scratch; the task record under .agents/memory/ is tracked.
+# Working plans are local scratch, never committed.
 .agents/plans/
+# The build docs folders are tracked despite the build/ patterns above.
+!.agents/**/build/

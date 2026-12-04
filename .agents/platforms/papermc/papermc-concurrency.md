@@ -1,6 +1,16 @@
 ---
 name: PaperMC Concurrency
-description: Which scheduler the mcbackpack PaperMC and SpigotMC modules install and how it runs work
+description: Which scheduler the PaperMC and SpigotMC modules install and how it runs work.
+tags:
+  - agents/domain
+  - area/platforms
+related:
+  - "[[foliamc-concurrency]]"
+  - "[[module-layout]]"
+source-paths:
+  - platforms/papermc/
+  - platforms/spigotmc/
+updated: 2026-12-04
 ---
 
 # PaperMC Concurrency
