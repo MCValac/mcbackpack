@@ -1,11 +1,23 @@
 ---
 name: Add an AI Tool
-description: Add a read-only MCAgents AI tool to the tools module with its port method and permission node.
+description: Add a read-only MCAgents AI tool to the tools module with its port method and permission node. Use when a new MCAgents tool is added.
+tags:
+  - agents/skill
+  - area/tools
+related:
+  - "[[host-bridges]]"
+  - "[[module-layout]]"
+  - "[[plugin-descriptors]]"
+updated: 2026-12-04
 ---
 
 # Add an AI Tool
 
-How the tools reach MCAgents is in [Plugin Integrations](../../architecture/integrations.md).
+How the tools reach MCAgents is in [[host-bridges|Host Bridges]].
+
+## When to Use
+
+- A new MCAgents tool is added to `tools`.
 
 ## Steps
 
@@ -23,4 +35,8 @@ How the tools reach MCAgents is in [Plugin Integrations](../../architecture/inte
    `plugin.yml` files.
 5. **Test.** Add cases to `BackpackToolsTest`, including the not-a-player refusal.
 6. **Docs.** Add the tool to the tool and permission tables in `wiki/tools.md`, and to
-   the `tools` row in [Module Structure and Boundaries](../../architecture/structure.md).
+   the `tools` row in [[module-layout|Module Layout and Boundaries]].
+
+## Verification
+
+- Run the build from [[build-and-test]] and confirm it passes.

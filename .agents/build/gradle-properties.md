@@ -1,6 +1,15 @@
 ---
 name: Gradle Properties
-description: The project identity keys and the single version carrier declared in gradle.properties
+description: The project identity keys and the single version carrier declared in gradle.properties.
+tags:
+  - agents/domain
+  - area/build
+related:
+  - "[[release-workflows]]"
+  - "[[gradle-build]]"
+source-paths:
+  - gradle.properties
+updated: 2026-12-04
 ---
 
 # Gradle Properties

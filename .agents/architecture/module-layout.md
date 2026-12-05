@@ -1,9 +1,23 @@
 ---
-name: Module Structure and Boundaries
-description: The eight mcbackpack modules, what each may contain and depend on, and which ones publish
+name: Module Layout and Boundaries
+description: The eight mcbackpack Gradle modules, what each holds and may depend on, and which ones publish.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[host-bridges]]"
+  - "[[gradle-build]]"
+  - "[[plugin-descriptors]]"
+source-paths:
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+updated: 2026-12-04
 ---
 
-# Module Structure and Boundaries
+# Module Layout and Boundaries
 
 All modules share the group `io.github.mcvalac`, the base package
 `io.github.mcvalac.mcbackpack` and the single `project-version`. Sibling modules are
@@ -33,14 +47,14 @@ wired with `project(':name')` references, never with published coordinates.
 - Bukkit code schedules through `bukkit.scheduler.Schedulers`, never through a
   platform scheduler directly.
 - Other plugins are bound at runtime, never declared in a `build.gradle`. See
-  [Plugin Integrations](integrations.md).
+  [[host-bridges|Host Bridges]].
 
 ## Build and publishing
 
 - The root build applies the MCEngine convention plugin
   `io.github.mcengine.build-logic`, resolved from GitHub Packages in
   `settings.gradle`. That is the only authenticated repository; see
-  [GitHub Credentials](../credentials/github.md).
+  [[github-credentials|GitHub Credentials]].
 - The convention plugin publishes `api`, `common` and `bukkit` to the
   `MCValac/mcbackpack` GitHub Packages repository; `tools` is added through
   `publishedModules` in the root `build.gradle`.

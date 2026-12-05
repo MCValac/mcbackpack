@@ -1,13 +1,25 @@
 ---
 name: Add a Database Backend
-description: Add an IMCBackpackDB storage backend with its database.type case, driver, config block and docs.
+description: Add an IMCBackpackDB storage backend with its database.type case, driver, config block and docs. Use when a new database.type is needed.
+tags:
+  - agents/skill
+  - area/storage
+related:
+  - "[[module-layout]]"
+  - "[[host-bridges]]"
+  - "[[plugin-descriptors]]"
+updated: 2026-12-04
 ---
 
 # Add a Database Backend
 
-Module rules for `common` are in [Module Structure and Boundaries](../../architecture/structure.md);
+Module rules for `common` are in [[module-layout|Module Layout and Boundaries]];
 the shared `accounts` table is described under MCMultiverse and MCRealm in
-[Plugin Integrations](../../architecture/integrations.md).
+[[host-bridges|Host Bridges]].
+
+## When to Use
+
+- A new `database.type` backend must implement `IMCBackpackDB`.
 
 ## Steps
 
@@ -32,3 +44,7 @@ the shared `accounts` table is described under MCMultiverse and MCRealm in
    `SQLiteSharedAccountsTest`, and extend `SharedAccountsTest` for a new dialect.
 6. **Docs.** Add a section and the full default block to `wiki/configuration.md`, and
    update "Data layer and backends" in `wiki/system.md`.
+
+## Verification
+
+- Run the build from [[build-and-test]] and confirm it passes.

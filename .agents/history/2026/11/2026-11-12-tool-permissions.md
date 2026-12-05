@@ -1,9 +1,15 @@
 ---
-name: Tool Permissions
+name: 2026-11-12 Tool Permissions
 description: Task record for giving every MCBackpack AI tool a permission node that MCAgents 6.9.0 filters a player's tool list by, released as 1.4.0
+tags:
+  - agents/history
+  - area/backpack
+date: 2026-11-12
+related:
+  - "[[host-bridges]]"
 ---
 
-# Tool permissions
+# 2026-11-12 Tool Permissions
 
 **Status:** done
 

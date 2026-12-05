@@ -1,6 +1,15 @@
 ---
 name: GitHub Credentials
-description: The two environment variables mcbackpack uses to authenticate with GitHub Packages
+description: The two environment variables mcbackpack uses to authenticate with GitHub Packages.
+tags:
+  - agents/domain
+  - area/build
+related:
+  - "[[gradle-build]]"
+  - "[[host-bridges]]"
+source-paths:
+  - settings.gradle
+updated: 2026-12-04
 ---
 
 # GitHub Credentials
@@ -21,5 +30,5 @@ They are read in two places:
   `MCValac/mcbackpack` package repository.
 
 Do not add another authenticated repository for a plugin dependency. Plugins are
-bound at runtime instead; see [Plugin Integrations](../architecture/integrations.md).
+bound at runtime instead; see [[host-bridges|Host Bridges]].
 To build or publish locally, export both variables yourself.

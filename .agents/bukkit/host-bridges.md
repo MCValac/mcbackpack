@@ -1,9 +1,19 @@
 ---
-name: Plugin Integrations
-description: How mcbackpack binds to MCIdentity and MCAgents at runtime without a build dependency
+name: Host Bridges
+description: How the bukkit module binds to MCIdentity and MCAgents at runtime and why MCMultiverse and MCRealm are soft dependencies.
+tags:
+  - agents/domain
+  - area/bukkit
+related:
+  - "[[module-layout]]"
+  - "[[plugin-descriptors]]"
+source-paths:
+  - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/integration/
+  - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/agents/
+updated: 2026-12-04
 ---
 
-# Plugin Integrations
+# Host Bridges
 
 `plugin.yml` lists `MCIdentity`, `MCAgents`, `MCMultiverse` and `MCRealm` under
 `softdepend`. None of them is required, and none appears in any `build.gradle`.

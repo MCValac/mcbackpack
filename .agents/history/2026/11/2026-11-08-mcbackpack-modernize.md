@@ -1,9 +1,16 @@
 ---
-name: MCBackpack Modernization
+name: 2026-11-08 MCBackpack Modernization
 description: Task record for bringing MCBackpack up to the MCAgents baseline with MCAgents tools and account keys, released as 1.3.0
+tags:
+  - agents/history
+  - area/backpack
+date: 2026-11-08
+related:
+  - "[[gradle-build]]"
+  - "[[release-workflows]]"
 ---
 
-# MCBackpack modernization
+# 2026-11-08 MCBackpack Modernization
 
 **Status:** done
 
