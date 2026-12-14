@@ -30,7 +30,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcbackpack.
 | `.agents/conventions/` | Code style. |
 | `.agents/platforms/` | Plugin descriptors and per-platform concurrency. |
 | `.agents/wiki/` | Rules for syncing `wiki/` and `README.md`. |
-| `.agents/skills/` | Procedures, one per file. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |
