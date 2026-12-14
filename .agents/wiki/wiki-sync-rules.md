@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/wiki
 related:
-  - "[[cut-a-release]]"
+  - "[Cut a Release](../skills/cut-a-release/SKILL.md)"
 source-paths:
   - wiki/
   - README.md
@@ -26,7 +26,7 @@ updated: 2026-12-04
 | `wiki/requirements.md` | Build, runtime, dependency and functional requirements | requirements or the `/bp` subcommand list change |
 | `wiki/tools.md` | MCAgents AI tools, who may call them and how they are bound | a tool or permission node changes |
 | `wiki/system.md` | Module map, data layer, provider lifecycle and threading model | modules, backends or threading change |
-| `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` | Release notes per version | a release is cut, see [[cut-a-release]] |
+| `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` | Release notes per version | a release is cut, see [Cut a Release](../skills/cut-a-release/SKILL.md) |
 
 ^wiki-pages
 

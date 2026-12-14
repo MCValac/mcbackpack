@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the agent docs of mcbackpack are organized and how to keep them current after every task in this repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[project-status]]"
-  - "[[open-work]]"
-  - "[[history-index]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "project-status open-work history-index"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs
@@ -34,7 +30,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcbackpack.
 | `.agents/conventions/` | Code style. |
 | `.agents/platforms/` | Plugin descriptors and per-platform concurrency. |
 | `.agents/wiki/` | Rules for syncing `wiki/` and `README.md`. |
-| `.agents/skills/` | Procedures, one per file. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |

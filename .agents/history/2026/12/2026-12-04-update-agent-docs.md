@@ -6,7 +6,7 @@ tags:
   - area/agent-docs
 date: 2026-12-04
 related:
-  - "[[maintain-agent-docs]]"
+  - "[Maintain Agent Docs](../../../skills/maintain-agent-docs/SKILL.md)"
 ---
 
 # 2026-12-04 Update Agent Docs
@@ -33,5 +33,5 @@ The agent docs moved from `index/`, `rule/`, `credentials/`, `gradle/`, `wiki/co
 
 ## Agent Docs Updated
 
-- [[maintain-agent-docs]]: created.
+- [Maintain Agent Docs](../../../skills/maintain-agent-docs/SKILL.md): created.
 - [[project-status]]: created.

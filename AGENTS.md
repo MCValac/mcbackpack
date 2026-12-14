@@ -68,12 +68,12 @@ updated: 2026-12-04
 
 ## Skills
 
-- [Build and Test](.agents/skills/build/build-and-test.md): before committing code or resources
-- [Cut a Release](.agents/skills/release/cut-a-release.md): publish a new version
-- [Add a Backpack Subcommand](.agents/skills/commands/add-subcommand.md): new command branch
-- [Add a Database Backend](.agents/skills/storage/add-database-backend.md): new storage backend
-- [Add an AI Tool](.agents/skills/tools/add-ai-tool.md): new MCAgents tool
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+- [Build and Test](.agents/skills/build-and-test/SKILL.md): before committing code or resources
+- [Cut a Release](.agents/skills/cut-a-release/SKILL.md): publish a new version
+- [Add a Backpack Subcommand](.agents/skills/add-subcommand/SKILL.md): new command branch
+- [Add a Database Backend](.agents/skills/add-database-backend/SKILL.md): new storage backend
+- [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 
 ## State and History
 
@@ -86,4 +86,4 @@ updated: 2026-12-04
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).

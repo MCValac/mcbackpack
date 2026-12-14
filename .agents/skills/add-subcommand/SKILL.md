@@ -1,14 +1,10 @@
 ---
-name: Add a Backpack Subcommand
+name: add-subcommand
 description: Add a /bp subcommand as an IBackpackCommandHandle registered in MCBackpackCommandManager. Use when /bp gains a subcommand.
-tags:
-  - agents/skill
-  - area/commands
-related:
-  - "[[module-layout]]"
-  - "[[code-style]]"
-  - "[[plugin-descriptors]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/commands
+  related: "module-layout code-style plugin-descriptors"
+  updated: "2026-12-14"
 ---
 
 # Add a Backpack Subcommand
@@ -40,4 +36,4 @@ appears in both.
 
 ## Verification
 
-- Run the build from [[build-and-test]] and confirm it passes.
+- Run the build from [Build and Test](../build-and-test/SKILL.md) and confirm it passes.

@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/build
 related:
-  - "[[build-and-test]]"
+  - "[Build and Test](../skills/build-and-test/SKILL.md)"
   - "[[gradle-properties]]"
   - "[[github-credentials]]"
 source-paths:
@@ -47,4 +47,4 @@ The root `build.gradle` applies the `io.github.mcengine.build-logic` convention 
 
 ## Related
 
-- [[build-and-test|Build and Test]]: the commands.
+- [Build and Test](../skills/build-and-test/SKILL.md): the commands.
