@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the agent docs of mcbackpack are organized and how to keep them current after every task in this repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[project-status]]"
-  - "[[open-work]]"
-  - "[[history-index]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "project-status open-work history-index"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs

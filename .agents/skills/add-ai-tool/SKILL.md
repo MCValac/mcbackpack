@@ -1,14 +1,10 @@
 ---
-name: Add an AI Tool
+name: add-ai-tool
 description: Add a read-only MCAgents AI tool to the tools module with its port method and permission node. Use when a new MCAgents tool is added.
-tags:
-  - agents/skill
-  - area/tools
-related:
-  - "[[host-bridges]]"
-  - "[[module-layout]]"
-  - "[[plugin-descriptors]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/tools
+  related: "host-bridges module-layout plugin-descriptors"
+  updated: "2026-12-14"
 ---
 
 # Add an AI Tool
@@ -39,4 +35,4 @@ How the tools reach MCAgents is in [[host-bridges|Host Bridges]].
 
 ## Verification
 
-- Run the build from [[build-and-test]] and confirm it passes.
+- Run the build from [Build and Test](../build-and-test/SKILL.md) and confirm it passes.

@@ -1,13 +1,10 @@
 ---
-name: Build and Test
+name: build-and-test
 description: Build mcbackpack, run its unit tests and produce the universal jar. Use to verify any change before committing.
-tags:
-  - agents/skill
-  - area/build
-related:
-  - "[[gradle-build]]"
-  - "[[github-credentials]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/build
+  related: "gradle-build github-credentials"
+  updated: "2026-12-14"
 ---
 
 # Build and Test

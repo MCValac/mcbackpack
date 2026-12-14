@@ -1,14 +1,10 @@
 ---
-name: Add a Database Backend
+name: add-database-backend
 description: Add an IMCBackpackDB storage backend with its database.type case, driver, config block and docs. Use when a new database.type is needed.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[module-layout]]"
-  - "[[host-bridges]]"
-  - "[[plugin-descriptors]]"
-updated: 2026-12-04
+metadata:
+  tags: agents/skill area/storage
+  related: "module-layout host-bridges plugin-descriptors"
+  updated: "2026-12-14"
 ---
 
 # Add a Database Backend
@@ -47,4 +43,4 @@ the shared `accounts` table is described under MCMultiverse and MCRealm in
 
 ## Verification
 
-- Run the build from [[build-and-test]] and confirm it passes.
+- Run the build from [Build and Test](../build-and-test/SKILL.md) and confirm it passes.
