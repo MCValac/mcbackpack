@@ -7,7 +7,7 @@ date: 2026-11-14
 status: accepted
 related:
   - "[[host-bridges]]"
-  - "[[add-database-backend]]"
+  - "[Add a Database Backend](../skills/add-database-backend/SKILL.md)"
 ---
 
 # 0004 Reference the Shared Accounts Table
