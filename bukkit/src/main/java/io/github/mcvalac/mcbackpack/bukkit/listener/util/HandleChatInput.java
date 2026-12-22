@@ -11,6 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.IOException;
 
@@ -62,13 +63,26 @@ public class HandleChatInput implements Listener {
                 .thenAccept(valid -> scheduler.runForEntity(player, () -> answer(player, data, valid)));
     }
 
+    /**
+     * Drops the prompt of a player who leaves, so their first message after coming back is
+     * chat again.
+     *
+     * @param event The quit.
+     */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        passwordManager.removePending(event.getPlayer().getUniqueId());
+    }
+
     private void answer(Player player, BackpackData data, boolean valid) {
         if (!valid) {
             // The player stays pending so they can try again.
             player.sendMessage(ChatColor.RED + "Incorrect password " + ChatColor.RED + "Please try again");
             return;
         }
-        passwordManager.removePending(player.getUniqueId());
+        if (!passwordManager.removePending(player.getUniqueId())) {
+            return;
+        }
         player.sendMessage(ChatColor.GREEN + "Password correct");
         try {
             player.openInventory(BackpackHolder.render(data));
