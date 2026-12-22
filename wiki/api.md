@@ -118,6 +118,11 @@ if (provider == null) {
 > server thread (Bukkit scheduler, or the region/global scheduler on Folia) before calling any
 > thread-confined Bukkit API such as inventories or entities.
 
+> **Failures.** A future of a change (`create`, `setPwd`, `changePwd`, `save`, `setTexture`)
+> completes exceptionally when the change was not stored. Handle that before you remove items
+> or tell a player it worked. The other calls answer `null`, `false` or an empty list when the
+> database cannot be read.
+
 ### 2.1 Create and open a backpack
 
 ```java
@@ -144,7 +149,10 @@ provider.open(backpackUuid).thenAccept(data -> {
 ```java
 // contentBase64 is a Base64-serialized ItemStack[] (see InventorySerialization in the
 // bukkit module).
-provider.save(backpackUuid, contentBase64);
+provider.save(backpackUuid, contentBase64).exceptionally(error -> {
+    // Not stored: keep the items.
+    return null;
+});
 ```
 
 ### 2.3 Password protection

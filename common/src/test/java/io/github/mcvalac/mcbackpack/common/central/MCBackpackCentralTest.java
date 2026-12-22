@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -95,6 +96,17 @@ class MCBackpackCentralTest {
         assertEquals("POST /v1/backpacks/" + ID + "/password/verify {\"rawPassword\":\"secret\"}", request);
         assertTrue(central.deletePwd(ID, null).join());
         assertEquals("DELETE /v1/backpacks/" + ID + "/password {\"force\":true}", request);
+    }
+
+    @Test
+    void aRefusedChangeFails() {
+        for (int refused : new int[] {404, 500}) {
+            status = refused;
+            assertThrows(CompletionException.class, () -> central.create(ID, "tex", 9, OWNER).join());
+            assertThrows(CompletionException.class, () -> central.save(ID, "abc").join());
+            assertThrows(CompletionException.class, () -> central.setPwd(ID, "secret").join());
+            assertThrows(CompletionException.class, () -> central.setTexture(ID, "tex").join());
+        }
     }
 
     @Test

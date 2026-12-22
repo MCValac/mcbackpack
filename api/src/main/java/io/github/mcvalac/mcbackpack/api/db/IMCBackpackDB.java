@@ -11,6 +11,12 @@ import java.util.concurrent.CompletableFuture;
  * Implementations should handle the low-level data persistence (SQL, Flatfile, etc.)
  * efficiently, utilizing asynchronous patterns where appropriate.
  * </p>
+ * <p>
+ * A future of a change ({@code create}, {@code setPwd}, {@code changePwd}, {@code save},
+ * {@code setTexture}) completes exceptionally when the change was not stored, so handle the
+ * failure before you treat items or a password as saved. Every other future answers null,
+ * false or an empty list when the backend cannot be read.
+ * </p>
  */
 public interface IMCBackpackDB {
 

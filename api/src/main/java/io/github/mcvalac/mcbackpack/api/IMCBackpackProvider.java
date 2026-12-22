@@ -12,6 +12,12 @@ import java.util.concurrent.CompletableFuture;
  * plugins to interact with backpack data without dealing directly with the underlying
  * storage implementation.
  * </p>
+ * <p>
+ * A future of a change ({@code create}, {@code setPwd}, {@code changePwd}, {@code save},
+ * {@code setTexture}) completes exceptionally when the change was not stored, so handle the
+ * failure before you treat items or a password as saved. Every other future answers null,
+ * false or an empty list when the backend cannot be read.
+ * </p>
  */
 public interface IMCBackpackProvider {
 

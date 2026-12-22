@@ -14,10 +14,12 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A backpack's whole life on SQLite, and the stored layout servers already have. */
@@ -96,6 +98,26 @@ class SQLiteBackpackTest {
         db.setPwd(uuid, "secret").join();
         assertTrue(db.deletePwd(uuid, null).join(), "null forces the removal");
         assertFalse(db.open(uuid).join().isLocked());
+    }
+
+    @Test
+    void aChangeThatWasNotStoredFails() {
+        assertThrows(CompletionException.class, () -> db.save(uuid, "abc").join(), "no such backpack");
+        assertThrows(CompletionException.class, () -> db.setPwd(uuid, "secret").join(), "no such backpack");
+        assertThrows(CompletionException.class, () -> db.setTexture(uuid, "tex").join(), "no such backpack");
+
+        db.close();
+        assertThrows(CompletionException.class, () -> db.create(uuid, "tex", 27).join(), "no connection");
+        assertNull(db.open(uuid).join());
+    }
+
+    @Test
+    void aDatabaseWhoseTablesDoNotFitDoesNotStart() throws Exception {
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + folder.resolve("other.db"));
+             Statement stmt = c.createStatement()) {
+            stmt.execute("CREATE TABLE mcbackpacks (backpack_uuid TEXT)");
+        }
+        assertThrows(IllegalStateException.class, () -> new MCBackpackSQLite(folder.toString(), "other.db"));
     }
 
     @Test

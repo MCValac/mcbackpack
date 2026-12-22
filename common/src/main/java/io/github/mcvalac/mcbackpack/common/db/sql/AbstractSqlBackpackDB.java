@@ -16,6 +16,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /**
  * Stores backpacks in {@code mcbackpacks} over JDBC. SQLite, MySQL and PostgreSQL only add
@@ -35,6 +36,7 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
      *
      * @param config  The connection pool.
      * @param dialect The database's dialect.
+     * @throws RuntimeException When the database cannot be reached or a table cannot be created.
      */
     protected AbstractSqlBackpackDB(HikariConfig config, SqlDialect dialect) {
         this.dataSource = new HikariDataSource(config);
@@ -45,7 +47,8 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
                 stmt.execute(sql);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            dataSource.close();
+            throw new IllegalStateException("Could not create the backpack tables", e);
         }
     }
 
@@ -133,7 +136,7 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
     @Override
     public CompletableFuture<Void> setPwd(String uuid, String password) {
         return CompletableFuture.supplyAsync(() -> PasswordHasher.hash(password))
-                .thenCompose(hash -> write(c -> update(c, uuid, "pwd_hash", hash)));
+                .thenCompose(hash -> change(uuid, "pwd_hash", hash));
     }
 
     @Override
@@ -159,12 +162,12 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return write(c -> update(c, uuid, "content", contentBase64));
+        return change(uuid, "content", contentBase64);
     }
 
     @Override
     public CompletableFuture<Void> setTexture(String uuid, String texture) {
-        return write(c -> update(c, uuid, "texture_value", texture));
+        return change(uuid, "texture_value", texture);
     }
 
     @Override
@@ -181,11 +184,20 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
         }
     }
 
-    private void update(Connection c, String uuid, String column, String value) throws SQLException {
+    /** Changes one column of a backpack; fails when there is no such backpack. */
+    private CompletableFuture<Void> change(String uuid, String column, String value) {
+        return write(c -> {
+            if (update(c, uuid, column, value) == 0) {
+                throw new SQLException("No backpack " + uuid);
+            }
+        });
+    }
+
+    private int update(Connection c, String uuid, String column, String value) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(dialect.updateSql(column))) {
             ps.setString(1, value);
             ps.setString(2, uuid);
-            ps.executeUpdate();
+            return ps.executeUpdate();
         }
     }
 
@@ -199,11 +211,14 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
                 StoredAccount.read(rs.getString("account_type"), rs.getString("account_uuid")));
     }
 
-    /** Runs a change off the calling thread. */
+    /** Runs a change off the calling thread; the future fails when the change does. */
     private CompletableFuture<Void> write(SqlWrite action) {
-        return read(null, c -> {
-            action.run(c);
-            return null;
+        return CompletableFuture.runAsync(() -> {
+            try (Connection c = dataSource.getConnection()) {
+                action.run(c);
+            } catch (SQLException e) {
+                throw new CompletionException(e);
+            }
         });
     }
 

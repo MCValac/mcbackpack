@@ -70,7 +70,7 @@ public class MCBackpackCentral implements IMCBackpackDB {
         body.addProperty("uuid", uuid);
         body.addProperty("texture", texture);
         body.addProperty("size", size);
-        return write("POST", BACKPACKS, body);
+        return client.write("POST", BACKPACKS, body);
     }
 
     /**
@@ -111,7 +111,7 @@ public class MCBackpackCentral implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Void> setPwd(String uuid, String rawPassword) {
-        return write("PUT", path(uuid, "/password"), field("rawPassword", rawPassword));
+        return client.write("PUT", path(uuid, "/password"), field("rawPassword", rawPassword));
     }
 
     @Override
@@ -131,12 +131,12 @@ public class MCBackpackCentral implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return write("PUT", path(uuid, "/contents"), field("contents", contentBase64));
+        return client.write("PUT", path(uuid, "/contents"), field("contents", contentBase64));
     }
 
     @Override
     public CompletableFuture<Void> setTexture(String uuid, String texture) {
-        return write("PUT", path(uuid, "/texture"), field("texture", texture));
+        return client.write("PUT", path(uuid, "/texture"), field("texture", texture));
     }
 
     /**
@@ -158,13 +158,10 @@ public class MCBackpackCentral implements IMCBackpackDB {
         client.close();
     }
 
-    private CompletableFuture<Void> write(String method, String path, JsonObject body) {
-        return call(method, path, body).thenAccept(r -> { });
-    }
-
     /**
      * Sends a request and answers the JSON object of a 2xx reply, or {@code null} on any
-     * transport error or other status. Failures are logged, never thrown.
+     * transport error or other status. Failures are logged, never thrown, so a
+     * lookup during an outage finds nothing instead of failing.
      */
     private CompletableFuture<JsonObject> call(String method, String path, JsonObject body) {
         return client.send(method, path, body).thenApply(response -> {
