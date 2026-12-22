@@ -1,5 +1,2 @@
-/**
- * The optional MCAgents integration: the reflective binding that registers MCBackpack's AI
- * tools, and the server port those tools read through.
- */
+/** What MCBackpack's AI tools read from the running server. */
 package io.github.mcvalac.mcbackpack.bukkit.agents;

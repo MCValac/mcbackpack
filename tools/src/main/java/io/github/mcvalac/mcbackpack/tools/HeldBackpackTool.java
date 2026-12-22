@@ -1,5 +1,8 @@
 package io.github.mcvalac.mcbackpack.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -10,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
  * limited to the item the caller is holding; a password-locked backpack's contents stay
  * hidden.
  */
-public final class HeldBackpackTool implements PluginTool {
+public final class HeldBackpackTool implements AgentTool {
 
     /** The name the AI calls this tool by. */
     public static final String NAME = "mcbackpack_get_held_backpack";
@@ -45,6 +48,11 @@ public final class HeldBackpackTool implements PluginTool {
     @Override
     public List<String> getCategories() {
         return BackpackTools.CATEGORIES;
+    }
+
+    @Override
+    public String getPermission() {
+        return BackpackTools.PERMISSION_PREFIX + NAME;
     }
 
     @Override

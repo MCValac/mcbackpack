@@ -1,8 +1,8 @@
 package io.github.mcvalac.mcbackpack.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
-import io.github.mcvalac.mcbackpack.bukkit.agents.MCAgentsBridge;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleChatInput;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryClose;
@@ -107,7 +107,9 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
         // MCAgents is a soft dependency: when it is running, register the read-only AI
         // tools that let a player's agent list and inspect that player's own backpacks.
-        MCAgentsBridge.register(this, BackpackTools.all(new BukkitBackpackToolPort(this, provider)));
+        AgentServices.find(this).ifPresent(service ->
+                service.registerCategory(BackpackTools.CATEGORY_ID, BackpackTools.CATEGORY_DESCRIPTION));
+        AgentServices.register(this, BackpackTools.all(new BukkitBackpackToolPort(this, provider)));
 
         getLogger().info("MCBackpack has been enabled!");
     }
