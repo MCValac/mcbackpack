@@ -16,30 +16,30 @@ updated: 2026-12-22
 ## Tech Stack
 
 - Java 25 toolchain from the `io.github.mcengine.build-logic` 0.3.0 convention plugin (`build.gradle`).
-- Gradle wrapper, Shadow for the engine jar, JUnit tests in `common` and `tools`.
-- Minecraft API 26.3: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
+- Gradle wrapper, Shadow for the engine jar, JUnit tests in `common`, `tools` and `platforms/engine`.
+- Minecraft API 26.3 (`spigot-api`) and MCLibs 0.1.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
 
 | Path | Purpose |
 |------|---------|
 | `api/` | Interfaces and data models only. |
-| `common/` | Provider, storage backends, account keys, central REST client. |
+| `common/` | Provider, storage backends, password hashing, central REST backend. |
 | `tools/` | Pure-Java MCAgents AI tools. |
-| `bukkit/` | Shared Bukkit implementation and the scheduler abstraction. |
-| `platforms/engine/` | Entry point, Folia scheduler, `plugin.yml`, `config.yml` and the only distributed jar. |
+| `bukkit/` | The plugin on every server: entry point, commands, listeners. |
+| `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. |
 | `wiki/`, `README.md` | Human documentation. |
 | `.github/workflows/` | Publish and release workflows. |
 
 ## Key Boundaries
 
 - `api` and `common` never import a platform type: [Module Layout and Boundaries](.agents/architecture/module-layout.md).
-- MCIdentity and MCAgents are bound at runtime, never in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
-- Player and inventory work goes through `Schedulers`, so Folia stays safe: [FoliaMC Concurrency](.agents/platforms/foliamc/foliamc-concurrency.md).
+- Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentity never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
+- Player and inventory work goes through the MCLibs scheduler, so Folia stays safe: [Platform Scheduling](.agents/platforms/platform-scheduling.md).
 
 ## External Integrations
 
-- MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
+- MCLibs (`MCEngine/plugin-libs`) is required; MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
 - MCEngine `build-logic` plugin and shared workflows: [Gradle Build](.agents/build/gradle-build.md), [Release Workflows](.agents/ci/release-workflows.md).
 
 ## Documentation
@@ -47,7 +47,7 @@ updated: 2026-12-22
 ### Architecture and Integrations
 
 - [Module Layout and Boundaries](.agents/architecture/module-layout.md): the five modules and what each may depend on
-- [Host Bridges](.agents/bukkit/host-bridges.md): MCIdentity and MCAgents bindings
+- [Host Bridges](.agents/bukkit/host-bridges.md): MCLibs, MCIdentity and MCAgents
 
 ### Build, CI, Conventions
 
@@ -60,8 +60,7 @@ updated: 2026-12-22
 ### Platforms and Wiki
 
 - [Plugin Descriptors](.agents/platforms/plugin-descriptors.md): `plugin.yml` and `config.yml`
-- [PaperMC Concurrency](.agents/platforms/papermc/papermc-concurrency.md): scheduler on Spigot and Paper
-- [FoliaMC Concurrency](.agents/platforms/foliamc/foliamc-concurrency.md): scheduler on Folia
+- [Platform Scheduling](.agents/platforms/platform-scheduling.md): threads on Spigot, Paper and Folia
 - [Wiki Sync Rules](.agents/wiki/wiki-sync-rules.md): which wiki page a change must update
 
 ## Skills

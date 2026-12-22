@@ -1,12 +1,11 @@
 ---
 name: GitHub Credentials
-description: The two environment variables mcbackpack uses to authenticate with GitHub Packages.
+description: The two environment variables mcbackpack uses to read MCLibs from and publish to GitHub Packages.
 tags:
   - agents/domain
   - area/build
 related:
   - "[[gradle-build]]"
-  - "[[host-bridges]]"
 source-paths:
   - build.gradle
 updated: 2026-12-22
@@ -20,12 +19,11 @@ provides:
 | Variable | Used as |
 |---|---|
 | `GITHUB_ACTOR` | Username. |
-| `GITHUB_TOKEN` | Password or token. Publishing needs the `write:packages` scope. |
+| `GITHUB_TOKEN` | Password or token. A build needs the `read:packages` scope, publishing `write:packages`. |
 
-Only publishing reads them: the convention plugin publishes the library modules to the
-`MCValac/mcbackpack` package repository. A plain build needs no credentials, because the
-convention plugin comes from the Gradle Plugin Portal.
+- A build resolves the MCLibs libraries (`io.github.mcengine:plugin-libs-*`) from the
+  `MCEngine/plugin-libs` package repository, named in `packageRepositories` in the root
+  `build.gradle`.
+- Publishing uploads the library modules to the `MCValac/mcbackpack` package repository.
 
-Do not add another authenticated repository for a plugin dependency. Plugins are
-bound at runtime instead; see [[host-bridges|Host Bridges]].
-To publish locally, export both variables yourself.
+Locally, export both variables yourself.

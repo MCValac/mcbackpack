@@ -6,41 +6,39 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Tracks backpack close timestamps to prevent rapid reopen spam.
+ * Makes a player wait after closing a backpack before opening one again.
  */
 public class BackpackCooldownManager {
 
     private final Map<UUID, Long> lastClosed = new ConcurrentHashMap<>();
     private final long cooldownMillis;
 
-    public BackpackCooldownManager(Duration cooldownDuration) {
-        this.cooldownMillis = cooldownDuration.toMillis();
+    /**
+     * Creates the cooldown.
+     *
+     * @param cooldown How long a player waits.
+     */
+    public BackpackCooldownManager(Duration cooldown) {
+        this.cooldownMillis = cooldown.toMillis();
     }
 
     /**
-     * Records when a player closed a backpack.
+     * Starts the wait of a player who closed a backpack.
+     *
+     * @param playerUuid The player.
      */
     public void markClosed(UUID playerUuid) {
         lastClosed.put(playerUuid, System.currentTimeMillis());
     }
 
     /**
-     * Checks if the player is still within the cooldown window.
-     */
-    public boolean isOnCooldown(UUID playerUuid) {
-        Long last = lastClosed.get(playerUuid);
-        if (last == null) return false;
-        return (System.currentTimeMillis() - last) < cooldownMillis;
-    }
-
-    /**
-     * Remaining milliseconds before the player can reopen.
+     * Gets how long a player still has to wait.
+     *
+     * @param playerUuid The player.
+     * @return The milliseconds left; 0 when they may open a backpack.
      */
     public long getRemainingMillis(UUID playerUuid) {
         Long last = lastClosed.get(playerUuid);
-        if (last == null) return 0;
-        long elapsed = System.currentTimeMillis() - last;
-        long remaining = cooldownMillis - elapsed;
-        return Math.max(remaining, 0);
+        return last == null ? 0 : Math.max(0, cooldownMillis - (System.currentTimeMillis() - last));
     }
 }

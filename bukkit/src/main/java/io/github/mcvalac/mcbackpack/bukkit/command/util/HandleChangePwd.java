@@ -1,74 +1,49 @@
 package io.github.mcvalac.mcbackpack.bukkit.command.util;
 
-import io.github.mcvalac.mcbackpack.bukkit.command.IBackpackCommandHandle;
+import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import io.github.mcvalac.mcbackpack.bukkit.command.HeldBackpackCommand;
+import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import org.bukkit.ChatColor;
-import org.bukkit.NamespacedKey;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.Plugin;
 
-public class HandleChangePwd implements IBackpackCommandHandle {
+/**
+ * {@code /bp changepwd}: replaces the password of the held backpack.
+ */
+public class HandleChangePwd extends HeldBackpackCommand {
 
-    private final MCBackpackProvider provider;
-    private final NamespacedKey uuidKey;
-
-    public HandleChangePwd(Plugin plugin, MCBackpackProvider provider) {
-        this.provider = provider;
-        this.uuidKey = new NamespacedKey(plugin, "backpack_uuid");
+    /**
+     * Creates the subcommand.
+     *
+     * @param provider Where backpacks are stored.
+     * @param keys     The item keys.
+     */
+    public HandleChangePwd(MCBackpackProvider provider, BackpackKeys keys) {
+        super(provider, keys);
     }
 
     @Override
-    public void invoke(CommandSender sender, String[] args) {
-        if (!(sender instanceof Player)) {
-            sender.sendMessage(ChatColor.RED + "Only players can use this command.");
+    protected int requiredArguments(Player player) {
+        return 2;
+    }
+
+    @Override
+    protected String usage() {
+        return "/bp changepwd <old_password> <new_password>";
+    }
+
+    @Override
+    protected void change(Player player, String[] args, BackpackData data) {
+        if (!requirePassword(player, data)) {
             return;
         }
-
-        Player player = (Player) sender;
-
-        if (args.length < 2) {
-            player.sendMessage(ChatColor.RED + "/bp changepwd <old_password> <new_password>");
-            return;
-        }
-
-        ItemStack item = player.getInventory().getItemInMainHand();
-        ItemMeta meta = item.getItemMeta();
-
-        if (meta == null || !meta.getPersistentDataContainer().has(uuidKey, PersistentDataType.STRING)) {
-            player.sendMessage(ChatColor.RED + "You must hold a backpack in your main hand.");
-            return;
-        }
-
-        String uuid = meta.getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
-        String oldPwdRaw = args[0];
-        String newPwdRaw = args[1];
-
-        provider.open(uuid).thenAccept(data -> {
-            if (data == null) {
-                player.sendMessage(ChatColor.RED + "Backpack not found.");
+        provider.checkPwd(data.getUuid(), args[0]).thenAccept(valid -> {
+            if (!valid) {
+                player.sendMessage(ChatColor.RED + "Old password is incorrect.");
                 return;
             }
-
-            boolean hasPassword = (data.getPwdHash() != null && !data.getPwdHash().isEmpty()) || data.isLocked();
-
-            if (!hasPassword) {
-                player.sendMessage(ChatColor.YELLOW + "Backpack doesn't have a password yet.");
-                return;
-            }
-
-            provider.checkPwd(uuid, oldPwdRaw).thenAccept(isValid -> {
-                if (isValid) {
-                    provider.changePwd(uuid, newPwdRaw).thenRun(() -> {
-                        player.sendMessage(ChatColor.GREEN + "Backpack password changed.");
-                    });
-                } else {
-                    player.sendMessage(ChatColor.RED + "Old password is incorrect.");
-                }
-            });
+            provider.changePwd(data.getUuid(), args[1])
+                    .thenRun(() -> player.sendMessage(ChatColor.GREEN + "Backpack password changed."));
         });
     }
 
@@ -76,7 +51,4 @@ public class HandleChangePwd implements IBackpackCommandHandle {
     public String getHelp() {
         return "<old> <new> - Change password for held backpack";
     }
-
-    @Override
-    public String getPermission() { return null; }
 }

@@ -24,14 +24,15 @@ see [Configuration](configuration.md); for build and publishing variables see
 |---|---|---|
 | JDK | 25 | The Gradle toolchain provisions it automatically. |
 | Gradle | 9.5.0 | Use the bundled wrapper (`./gradlew`); no local install needed. |
-| GitHub Packages access | — | Needed only to **publish** the library artifacts. See [Environment Variables](environment.md). |
+| GitHub Packages access | — | Needed to read the MCLibs libraries and to publish. See [Environment Variables](environment.md). |
 
-The build compiles against Minecraft 26.3: `spigot-api` 26.3 and
-`folia-api` 26.3, the same API line as MCAgents. The shared build logic (Java 25
+The build compiles against Minecraft 26.3 (`spigot-api` 26.3) and the
+[MCLibs](https://github.com/MCEngine/plugin-libs) 0.1.0 libraries. The shared build logic (Java 25
 toolchain, UTF-8, GitHub Packages publishing, Shadow) comes from the
 [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.3.0
-convention plugin, from the Gradle Plugin Portal. Publishing reads the `GITHUB_ACTOR` and
-`GITHUB_TOKEN` environment variables; the token needs `write:packages`.
+convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_ACTOR` and
+`GITHUB_TOKEN` environment variables; the token needs `read:packages`, and
+`write:packages` to publish.
 
 ---
 
@@ -39,7 +40,8 @@ convention plugin, from the Gradle Plugin Portal. Publishing reads the `GITHUB_A
 
 | Requirement | Version | Notes |
 |---|---|---|
-| Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar runs on all three; it detects the server at enable time. |
+| Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar runs on all three. |
+| [MCLibs](https://github.com/MCEngine/plugin-libs) | 0.1.0 or newer | A required plugin. The server does not load MCBackpack without it. |
 | Minecraft | `api-version: '1.20'` or newer | Declared in the engine `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 
@@ -57,8 +59,8 @@ must be set to `true` for the plugin to register its database, listeners, and co
   classloader, so MCBackpack is pinned to no MCIdentity version.
 - **[MCAgents](https://github.com/MCPaimon/mcagents)** — a soft dependency. When present,
   MCBackpack registers its read-only AI tools (see [MCAgents AI Tools](tools.md)); when absent,
-  it registers nothing. Like MCIdentity it is bound by reflection and appears nowhere in the
-  build.
+  it registers nothing. The tools need an MCAgents version that registers the MCLibs
+  `AgentService`; an older one is ignored.
 - **MCMultiverse** and **MCRealm** — soft dependencies with no code binding. Each creates the
   shared `accounts` table, so when either is installed it loads first and MCBackpack finds the
   table there; when neither is, MCBackpack creates the table itself.
@@ -95,8 +97,8 @@ MCBackpack is expected to:
   set, check, change, and delete operations.
 - Support all five storage backends behind one `IMCBackpackDB` contract, switchable purely
   through configuration without code changes.
-- Run on SpigotMC, PaperMC, and FoliaMC from a single codebase by sharing one `bukkit`
-  implementation and supplying a platform specific scheduler per platform.
+- Run on SpigotMC, PaperMC, and FoliaMC from a single jar, with the scheduler MCLibs picks
+  for the server.
 - Publish the `api`, `common`, and `bukkit` modules so other plugins can build on the backpack
   provider (see [Developer API Usage](api.md)).
 
@@ -114,4 +116,4 @@ MCBackpack is expected to:
   stored hash. Credentials for GitHub Packages are read from the environment and never
   hard coded.
 - **Portability:** The `api` and `common` modules stay pure Java; `bukkit` compiles against the
-  plain Spigot API only and never references Paper or Folia specific APIs directly.
+  plain Spigot API and MCLibs and never references Paper or Folia specific APIs directly.

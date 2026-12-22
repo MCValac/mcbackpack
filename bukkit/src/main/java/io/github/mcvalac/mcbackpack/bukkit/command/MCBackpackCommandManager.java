@@ -3,11 +3,12 @@ package io.github.mcvalac.mcbackpack.bukkit.command;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleChangeTexture;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleCreateBackpack;
-import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleSet;
+import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleChangeModelData;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.HandleChangePwd;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.HandleDeletePwd;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.HandleHelp;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.HandleSetPwd;
+import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
@@ -28,14 +29,15 @@ public class MCBackpackCommandManager {
      *
      * @param plugin   The main plugin instance.
      * @param provider The backend provider instance.
+     * @param keys     The item keys.
      */
-    public MCBackpackCommandManager(Plugin plugin, MCBackpackProvider provider) {
-        subcommands.put("create", new CHandleCreateBackpack(plugin));
-        subcommands.put("texture", new CHandleChangeTexture(plugin));
-        subcommands.put("get", new CHandleSet(plugin));
-        subcommands.put("setpwd", new HandleSetPwd(plugin, provider));
-        subcommands.put("changepwd", new HandleChangePwd(plugin, provider));
-        subcommands.put("deletepwd", new HandleDeletePwd(plugin, provider));
+    public MCBackpackCommandManager(Plugin plugin, MCBackpackProvider provider, BackpackKeys keys) {
+        subcommands.put("create", new CHandleCreateBackpack(plugin, keys));
+        subcommands.put("texture", new CHandleChangeTexture(keys));
+        subcommands.put("get", new CHandleChangeModelData(keys));
+        subcommands.put("setpwd", new HandleSetPwd(provider, keys));
+        subcommands.put("changepwd", new HandleChangePwd(provider, keys));
+        subcommands.put("deletepwd", new HandleDeletePwd(provider, keys));
         subcommands.put("help", new HandleHelp(this));
     }
 
@@ -56,29 +58,24 @@ public class MCBackpackCommandManager {
         IBackpackCommandHandle handle = subcommands.get(sub);
 
         if (handle == null) {
-            String msg = ChatColor.RED + "Unknown subcommand.";
-            sender.sendMessage(msg);
+            sender.sendMessage(ChatColor.RED + "Unknown subcommand.");
             subcommands.get("help").invoke(sender, args);
             return true;
         }
 
-        // Permission check
         if (handle.getPermission() != null && !sender.hasPermission(handle.getPermission())) {
-            String msg = ChatColor.RED + "You do not have permission to use this command.";
-            sender.sendMessage(msg);
+            sender.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
             return true;
         }
 
-        // Strip the subcommand name from args
-        String[] subArgs = (args.length > 1) ? Arrays.copyOfRange(args, 1, args.length) : new String[0];
-        handle.invoke(sender, subArgs);
+        handle.invoke(sender, Arrays.copyOfRange(args, 1, args.length));
         return true;
     }
 
     /**
      * Returns the map of registered subcommands.
      *
-     * @return An unmodifiable view of the subcommand map.
+     * @return The subcommands by name.
      */
     public Map<String, IBackpackCommandHandle> getSubcommands() {
         return subcommands;

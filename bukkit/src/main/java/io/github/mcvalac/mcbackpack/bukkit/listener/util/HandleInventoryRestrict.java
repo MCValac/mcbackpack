@@ -1,9 +1,10 @@
 package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
-import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryOpen.BackpackHolder;
+import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
+import io.github.mcvalac.mcbackpack.bukkit.util.BackpackHolder;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
@@ -11,112 +12,73 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.Plugin;
 
 /**
- * Enforces restrictions on backpack usage within inventories.
- * <p>
- * Specifically, this listener prevents players from placing a backpack item inside
- * an active backpack GUI (Recursive Storage Prevention).
- * </p>
+ * Keeps backpacks out of an open backpack, and in the player's inventory while one is open.
  */
 public class HandleInventoryRestrict implements Listener {
 
-    /** NamespacedKey used to identify valid backpacks. */
-    private final NamespacedKey sizeKey;
+    private final BackpackKeys keys;
 
     /**
-     * Constructs the restriction listener.
+     * Creates the listener.
      *
-     * @param plugin The main plugin instance.
+     * @param keys The item keys.
      */
-    public HandleInventoryRestrict(Plugin plugin) {
-        this.sizeKey = new NamespacedKey(plugin, "backpack_size");
+    public HandleInventoryRestrict(BackpackKeys keys) {
+        this.keys = keys;
     }
 
     /**
-     * Prevents dragging a backpack over the top inventory slots.
+     * Stops a backpack from being dragged over the open backpack.
      *
-     * @param event The inventory drag event.
+     * @param event The drag.
      */
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (!(event.getView().getTopInventory().getHolder() instanceof BackpackHolder)) {
-            return;
-        }
-
-        if (isBackpack(event.getOldCursor())) {
-            int topSize = event.getView().getTopInventory().getSize();
-            for (int slot : event.getRawSlots()) {
-                if (slot < topSize) {
-                    event.setCancelled(true);
-                    event.getWhoClicked().sendMessage(ChatColor.RED + "You cannot put a backpack inside another backpack.");
-                    return;
-                }
-            }
+        int topSize = event.getView().getTopInventory().getSize();
+        if (event.getView().getTopInventory().getHolder() instanceof BackpackHolder
+                && isBackpack(event.getOldCursor())
+                && event.getRawSlots().stream().anyMatch(slot -> slot < topSize)) {
+            refuse(event, event.getWhoClicked());
         }
     }
 
     /**
-     * Prevents clicking, shifting, or swapping backpacks into the inventory.
+     * Stops a backpack from being clicked into the open backpack, or dropped.
      *
-     * @param event The inventory click event.
+     * @param event The click.
      */
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder() instanceof BackpackHolder)) {
             return;
         }
-
-        // Prevent dropping the backpack while the GUI is open (Key Drop)
-        if (event.getAction() == InventoryAction.DROP_ALL_SLOT || event.getAction() == InventoryAction.DROP_ONE_SLOT) {
-            if (isBackpack(event.getCurrentItem())) {
-                event.setCancelled(true);
-                return;
-            }
+        InventoryAction action = event.getAction();
+        boolean dropsSlot = action == InventoryAction.DROP_ALL_SLOT || action == InventoryAction.DROP_ONE_SLOT;
+        boolean dropsCursor = action == InventoryAction.DROP_ALL_CURSOR || action == InventoryAction.DROP_ONE_CURSOR;
+        if (dropsSlot && isBackpack(event.getCurrentItem()) || dropsCursor && isBackpack(event.getCursor())) {
+            event.setCancelled(true);
+            return;
         }
 
-        // Prevent dropping the backpack while the GUI is open (Cursor/Mouse Drop)
-        if (event.getAction() == InventoryAction.DROP_ALL_CURSOR || event.getAction() == InventoryAction.DROP_ONE_CURSOR) {
-            if (isBackpack(event.getCursor())) {
-                event.setCancelled(true);
-                return;
-            }
-        }
-
-        // 1. Direct Click or Swap on Top Inventory
-        if (event.getClickedInventory() == event.getView().getTopInventory()) {
-            if (isBackpack(event.getCursor()) ||
-               (event.getClick() == ClickType.NUMBER_KEY && isBackpack(event.getWhoClicked().getInventory().getItem(event.getHotbarButton())))) {
-
-                 event.setCancelled(true);
-                 event.getWhoClicked().sendMessage(ChatColor.RED + "You cannot put a backpack inside another backpack.");
-                 return;
-            }
-        }
-
-        // 2. Shift-Clicking from Bottom Inventory (Player) -> Top
-        if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
-            if (event.getClickedInventory() != event.getView().getTopInventory()) {
-                if (isBackpack(event.getCurrentItem())) {
-                    event.setCancelled(true);
-                    event.getWhoClicked().sendMessage(ChatColor.RED + "You cannot put a backpack inside another backpack.");
-                    return;
-                }
-            }
+        boolean onTop = event.getClickedInventory() == event.getView().getTopInventory();
+        boolean placed = onTop && (isBackpack(event.getCursor())
+                || event.getClick() == ClickType.NUMBER_KEY
+                && isBackpack(event.getWhoClicked().getInventory().getItem(event.getHotbarButton())));
+        boolean shifted = !onTop && action == InventoryAction.MOVE_TO_OTHER_INVENTORY
+                && isBackpack(event.getCurrentItem());
+        if (placed || shifted) {
+            refuse(event, event.getWhoClicked());
         }
     }
 
-    /**
-     * Helper to check if item is a Backpack (by checking for Size Key).
-     *
-     * @param item The item to check.
-     * @return {@code true} if the item is a backpack, {@code false} otherwise.
-     */
+    private static void refuse(Cancellable event, HumanEntity player) {
+        event.setCancelled(true);
+        player.sendMessage(ChatColor.RED + "You cannot put a backpack inside another backpack.");
+    }
+
     private boolean isBackpack(ItemStack item) {
-        if (item == null || item.getType() != Material.PLAYER_HEAD) return false;
-        if (item.getItemMeta() == null) return false;
-        return item.getItemMeta().getPersistentDataContainer().has(sizeKey, PersistentDataType.INTEGER);
+        return keys.sizeOf(item) != null;
     }
 }

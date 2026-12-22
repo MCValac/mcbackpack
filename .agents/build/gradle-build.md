@@ -13,7 +13,7 @@ source-paths:
   - settings.gradle
   - gradle.properties
   - gradle/
-  - common/build.gradle
+  - "*/build.gradle"
 updated: 2026-12-22
 ---
 
@@ -25,23 +25,25 @@ The root `build.gradle` applies the `io.github.mcengine.build-logic` convention 
 
 | Path | Role |
 |---|---|
-| `build.gradle` | Applies the convention plugin. `mcengineBuild` sets `pluginName` to `MCBackpack` and adds `tools` to `publishedModules`. |
+| `build.gradle` | Applies the convention plugin. `mcengineBuild` sets `pluginName` to `MCBackpack` names the MCLibs package repository in `packageRepositories`, and adds `tools` to `publishedModules`. |
 | `settings.gradle` | Applies the Foojay toolchain resolver `1.0.0`, sets `rootProject.name = 'mcbackpack'` and lists the five modules. |
 | `gradle.properties` | Project identity and `project-version`; configuration cache, parallel and caching on. See [[gradle-properties]]. |
 | `gradle/wrapper/` | The committed Gradle wrapper. Always use `./gradlew`. |
-| `common/build.gradle` | The only module build file: the drivers `common` compiles against. The other modules need nothing beyond the convention plugin, which compiles `bukkit` against `spigot-api` and `platforms/engine` against `folia-api`. |
+| `{module}/build.gradle` | The MCLibs library each of `api`, `common`, `tools` and `bukkit` compiles against, and the drivers of `common`. The convention plugin adds `spigot-api` to `bukkit` and the sibling modules. |
 
 ## Tests
 
-- JUnit Jupiter tests live in `common/src/test/java` (`PlayerAccountsTest`, `SharedAccountsTest`, `SQLiteSharedAccountsTest`) and `tools/src/test/java` (`BackpackToolsTest`, `MCAgentsToolAdapterTest`, `ToolPermissionTest`).
-- `api`, `bukkit` and `platforms/engine` have no tests.
+- `common/src/test/java`: `SQLiteBackpackTest` and `SQLiteSharedAccountsTest` run on a real SQLite file, `SqlDialectTest` pins the MySQL and PostgreSQL statements, `MCBackpackCentralTest` runs against a local HTTP stub, `PasswordHasherTest` pins a stored hash, `StoredAccountTest`.
+- `tools/src/test/java`: `BackpackToolsTest`, and `ToolPermissionTest`, which locks the permission nodes.
+- `platforms/engine/src/test/java`: `PluginDescriptorTest` checks `plugin.yml` against the code.
+- MySQL, PostgreSQL and MongoDB are never connected to by a test.
 
 ## Rules and Invariants
 
 - Database drivers (`sqlite-jdbc`, `postgresql`, `mongodb-driver-sync`), `HikariCP` and `gson` are never on the runtime class path; they are listed under `libraries:` in `plugin.yml`. Never shade them. See [[plugin-descriptors]].
 - Never change `project-version` without the owner's approval; see [[release-workflows#^version-carriers]].
 - A setting every MCEngine plugin needs belongs in the convention plugin, not in a build file here.
-- Plugins other than the MCEngine convention plugin are never declared in a `build.gradle`; see [[host-bridges]].
+- MCLibs is the only server plugin a `build.gradle` names, always `compileOnly`; see [[0005-shared-code-from-mclibs]].
 
 ## Related
 

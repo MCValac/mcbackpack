@@ -22,21 +22,19 @@ the shared `accounts` table is described under MCMultiverse and MCRealm in
 1. **Implement the contract.** Create
    `common/src/main/java/io/github/mcvalac/mcbackpack/common/db/{name}/MCBackpack{Name}.java`
    implementing every abstract method of `api/db/IMCBackpackDB`, each returning a
-   `CompletableFuture` that never blocks the server thread. For SQL, follow
-   `MCBackpackMySQL`: build the tables with `BackpackAccountColumns.createTables` and
-   write owners through `BackpackAccountColumns.createOwned`, `claim`, `list` and `read`,
-   passing the matching `SharedAccounts.Dialect`. A new SQL dialect also needs a
-   `Dialect` constant and its canonical `common/src/main/resources/schema/accounts/{dialect}.sql`,
-   copied byte for byte.
+   `CompletableFuture` that never blocks the server thread. For SQL, extend
+   `AbstractSqlBackpackDB` with the connection settings, as `MCBackpackMySQL` does, and add
+   a `SqlDialect` constant for a new dialect. MCLibs' `SharedAccounts` must know that
+   dialect too; if it does not, ask for it there instead of copying the table here.
 2. **Register the type.** Add a `case`, with any aliases, to the `switch` in
-   `AbstractMCBackpackPlugin.createDatabaseFromConfig`, reading `database.{type}.*` with
+   `BackpackDatabases.open`, reading `database.{type}.*` with
    defaults. The `default` branch is SQLite and must stay so.
 3. **Declare the driver.** Add it as `compileOnly` in `common/build.gradle` and
    under `libraries:` in `platforms/engine/src/main/resources/plugin.yml`. Never shade it.
 4. **Add the config block.** Add the `database.{type}` section to
    `platforms/engine/src/main/resources/config.yml`.
 5. **Test.** Add coverage under `common/src/test/java`, in the style of
-   `SQLiteSharedAccountsTest`, and extend `SharedAccountsTest` for a new dialect.
+   `SQLiteBackpackTest`, and pin a new dialect's statements in `SqlDialectTest`.
 6. **Docs.** Add a section and the full default block to `wiki/configuration.md`, and
    update "Data layer and backends" in `wiki/system.md`.
 

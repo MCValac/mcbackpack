@@ -26,5 +26,5 @@ Every owner is `account_type = player` with the player UUID. The `(account_type,
 
 ## Evidence
 
-- `common/src/main/java/io/github/mcvalac/mcbackpack/common/account/PlayerAccounts.java`
+- `bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/listener/util/LHandleCreateBackpack.java`
 - [[2026-11-14-profession-wearing]]

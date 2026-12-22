@@ -6,8 +6,7 @@ tags:
   - area/platforms
 related:
   - "[[host-bridges]]"
-  - "[[papermc-concurrency]]"
-  - "[[foliamc-concurrency]]"
+  - "[[module-layout]]"
 source-paths:
   - platforms/engine/src/main/resources/
 updated: 2026-12-22
@@ -20,7 +19,8 @@ updated: 2026-12-22
 ## plugin.yml
 
 - `version: ${version}` is expanded from `project-version`.
-- `softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]`; see [[host-bridges]].
+- `main` is `io.github.mcvalac.mcbackpack.bukkit.MCBackpackPlugin`.
+- `depend: [MCLibs]` and `softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]`; see [[host-bridges]].
 - Command `bp` with alias `backpack`.
 - Permissions: `mcbackpack.create`, `mcbackpack.texture`, `mcbackpack.get` (default `op`), and one node per AI tool, `mcbackpack.tool.{tool_name}`, as children of `mcbackpack.tool.*`.
 - `libraries:` lists the runtime-downloaded drivers (`HikariCP`, `gson`, `sqlite-jdbc`, `postgresql`, `mongodb-driver-sync`).

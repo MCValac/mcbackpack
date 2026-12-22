@@ -72,7 +72,7 @@ public class MCBackpackTabCompleter implements TabCompleter {
                 return StringUtil.copyPartialMatches(args[1], backpackSizes, new ArrayList<>());
             } else if (sub.equals("get")) {
                 return StringUtil.copyPartialMatches(args[1], Collections.singletonList("model"), new ArrayList<>());
-            } else if (sub.equals("setpwd") || sub.equals("checkpwd") || sub.equals("deletepwd")) {
+            } else if (sub.equals("setpwd") || sub.equals("deletepwd")) {
                 return Collections.singletonList("<password>");
             } else if (sub.equals("changepwd")) {
                 return Collections.singletonList("<oldPassword>");
