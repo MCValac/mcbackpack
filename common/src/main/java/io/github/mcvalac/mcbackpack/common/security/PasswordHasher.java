@@ -1,6 +1,5 @@
 package io.github.mcvalac.mcbackpack.common.security;
 
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.spec.KeySpec;
@@ -53,44 +52,20 @@ public final class PasswordHasher {
      */
     public static boolean verify(String inputRaw, String storedHash) {
         try {
-            if (storedHash.startsWith(PREFIX)) {
-                String[] parts = storedHash.split("\\$");
-                if (parts.length != 4) return false;
-                int iterations = Integer.parseInt(parts[1]);
-                byte[] salt = Base64.getDecoder().decode(parts[2]);
-                byte[] expected = Base64.getDecoder().decode(parts[3]);
-
-                KeySpec spec = new PBEKeySpec(inputRaw.toCharArray(), salt, iterations, KEY_LENGTH);
-                SecretKeyFactory skf = SecretKeyFactory.getInstance(ALGORITHM);
-                byte[] actual = skf.generateSecret(spec).getEncoded();
-                return MessageDigest.isEqual(actual, expected);
-            }
-
-            if (!storedHash.contains("$")) return false;
+            if (!storedHash.startsWith(PREFIX)) return false;
             String[] parts = storedHash.split("\\$");
-            if (parts.length != 2) return false;
-            String salt = parts[0];
-            String expectedHex = parts[1];
+            if (parts.length != 4) return false;
+            int iterations = Integer.parseInt(parts[1]);
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] expected = Base64.getDecoder().decode(parts[3]);
 
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] actual = digest.digest((salt + inputRaw).getBytes(StandardCharsets.UTF_8));
-            byte[] expected = hexToBytes(expectedHex);
-            return expected != null && MessageDigest.isEqual(actual, expected);
+            KeySpec spec = new PBEKeySpec(inputRaw.toCharArray(), salt, iterations, KEY_LENGTH);
+            SecretKeyFactory skf = SecretKeyFactory.getInstance(ALGORITHM);
+            byte[] actual = skf.generateSecret(spec).getEncoded();
+            return MessageDigest.isEqual(actual, expected);
         } catch (Exception e) {
             e.printStackTrace();
             return false;
         }
-    }
-
-    private static byte[] hexToBytes(String hex) {
-        if (hex.length() % 2 != 0) return null;
-        byte[] bytes = new byte[hex.length() / 2];
-        for (int i = 0; i < hex.length(); i += 2) {
-            int high = Character.digit(hex.charAt(i), 16);
-            int low = Character.digit(hex.charAt(i + 1), 16);
-            if (high < 0 || low < 0) return null;
-            bytes[i / 2] = (byte) ((high << 4) + low);
-        }
-        return bytes;
     }
 }
