@@ -47,8 +47,7 @@ public class HandleChangePwd implements IBackpackCommandHandle {
         String oldPwdRaw = args[0];
         String newPwdRaw = args[1];
 
-        // CHANGED: Pass player UUID to provider
-        provider.open(uuid, player.getUniqueId().toString()).thenAccept(data -> {
+        provider.open(uuid).thenAccept(data -> {
             if (data == null) {
                 player.sendMessage(ChatColor.RED + "Backpack not found.");
                 return;

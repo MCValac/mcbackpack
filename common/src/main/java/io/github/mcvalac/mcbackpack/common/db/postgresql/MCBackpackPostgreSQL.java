@@ -164,12 +164,6 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<BackpackData> open(String uuid, String playerUuid) {
-        // PostgreSQL implementation does not currently use player tracking, redirect to base
-        return open(uuid);
-    }
-
-    @Override
     public CompletableFuture<Void> setPwd(String uuid, String rawPassword) {
         return CompletableFuture.runAsync(() -> {
             String saltedHash = PasswordHasher.hash(rawPassword);
@@ -201,11 +195,6 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
             }
             return false;
         });
-    }
-
-    @Override
-    public CompletableFuture<Void> changePwd(String uuid, String newRaw) {
-        return setPwd(uuid, newRaw);
     }
 
     @Override
@@ -248,12 +237,6 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
                 e.printStackTrace();
             }
         });
-    }
-
-    @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64, String playerUuid) {
-        // PostgreSQL implementation does not currently use player tracking, redirect to base
-        return save(uuid, contentBase64);
     }
 
     @Override

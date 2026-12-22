@@ -15,6 +15,7 @@ import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.security.PasswordHasher;
 import org.bson.Document;
+import org.bson.conversions.Bson;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -97,18 +98,6 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> create(String uuid, String texture, int size) {
-        return runAsync(() -> collection.updateOne(
-                Filters.eq(FIELD_UUID, uuid),
-                Updates.combine(
-                        Updates.setOnInsert(FIELD_UUID, uuid),
-                        Updates.setOnInsert(FIELD_TEXTURE, texture),
-                        Updates.setOnInsert(FIELD_SIZE, size)
-                ),
-                new UpdateOptions().upsert(true)));
-    }
-
-    @Override
     public CompletableFuture<BackpackData> open(String uuid) {
         return supplyAsync(null, () -> {
             Document doc = collection.find(Filters.eq(FIELD_UUID, uuid)).first();
@@ -121,20 +110,17 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
-        if (owner == null) {
-            return create(uuid, texture, size);
-        }
         return runAsync(() -> {
-            ensureAccount(owner);
-            collection.updateOne(
-                    Filters.eq(FIELD_UUID, uuid),
-                    Updates.combine(
-                            Updates.setOnInsert(FIELD_UUID, uuid),
-                            Updates.setOnInsert(FIELD_TEXTURE, texture),
-                            Updates.setOnInsert(FIELD_SIZE, size),
-                            Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
-                            Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid())
-                    ),
+            List<Bson> fields = new ArrayList<>(List.of(
+                    Updates.setOnInsert(FIELD_UUID, uuid),
+                    Updates.setOnInsert(FIELD_TEXTURE, texture),
+                    Updates.setOnInsert(FIELD_SIZE, size)));
+            if (owner != null) {
+                ensureAccount(owner);
+                fields.add(Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()));
+                fields.add(Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid()));
+            }
+            collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.combine(fields),
                     new UpdateOptions().upsert(true));
         });
     }
@@ -211,12 +197,6 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<BackpackData> open(String uuid, String playerUuid) {
-        // MongoDB implementation does not currently use player tracking, redirect to base
-        return open(uuid);
-    }
-
-    @Override
     public CompletableFuture<Void> setPwd(String uuid, String rawPassword) {
         return runAsync(() -> {
             String saltedHash = PasswordHasher.hash(rawPassword);
@@ -240,11 +220,6 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> changePwd(String uuid, String newRaw) {
-        return setPwd(uuid, newRaw);
-    }
-
-    @Override
     public CompletableFuture<Boolean> deletePwd(String uuid, String inputRaw) {
         return supplyAsync(false, () -> {
             Document doc = collection.find(Filters.eq(FIELD_UUID, uuid)).first();
@@ -264,12 +239,6 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     public CompletableFuture<Void> save(String uuid, String contentBase64) {
         return runAsync(() -> collection.updateOne(
                 Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_CONTENT, contentBase64)));
-    }
-
-    @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64, String playerUuid) {
-        // MongoDB implementation does not currently use player tracking, redirect to base
-        return save(uuid, contentBase64);
     }
 
     @Override

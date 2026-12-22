@@ -42,11 +42,6 @@ public class MCBackpackProvider implements IMCBackpackProvider {
     }
 
     @Override
-    public CompletableFuture<Void> create(String uuid, String texture, int size) {
-        return database.create(uuid, texture, size);
-    }
-
-    @Override
     public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
         return database.create(uuid, texture, size, owner);
     }
@@ -61,15 +56,9 @@ public class MCBackpackProvider implements IMCBackpackProvider {
         return database.listByAccount(owner, limit);
     }
 
-    /**
-     * Opens a backpack record and loads its persisted state.
-     * * @param uuid The unique backpack identifier.
-     * @param playerUuid The UUID of the player opening the backpack (used for locks and logs).
-     * @return A future containing the loaded {@link BackpackData}, or {@code null} if not found.
-     */
     @Override
-    public CompletableFuture<BackpackData> open(String uuid, String playerUuid) {
-        return database.open(uuid, playerUuid);
+    public CompletableFuture<BackpackData> open(String uuid) {
+        return database.open(uuid);
     }
 
     @Override
@@ -83,26 +72,13 @@ public class MCBackpackProvider implements IMCBackpackProvider {
     }
 
     @Override
-    public CompletableFuture<Void> changePwd(String uuid, String newHash) {
-        return database.changePwd(uuid, newHash);
-    }
-
-    @Override
     public CompletableFuture<Boolean> deletePwd(String uuid, String inputHash) {
         return database.deletePwd(uuid, inputHash);
     }
 
-    /**
-     * Saves backpack inventory contents in serialized Base64 form.
-     *
-     * @param uuid The unique backpack identifier.
-     * @param contentBase64 The serialized inventory payload.
-     * @param playerUuid The UUID of the player saving the backpack (used to unlock).
-     * @return A future that completes once the content is stored.
-     */
     @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64, String playerUuid) {
-        return database.save(uuid, contentBase64, playerUuid);
+    public CompletableFuture<Void> save(String uuid, String contentBase64) {
+        return database.save(uuid, contentBase64);
     }
 
     @Override

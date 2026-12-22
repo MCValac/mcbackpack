@@ -122,8 +122,8 @@ String backpackUuid = java.util.UUID.randomUUID().toString();
 // Create a new backpack record: a 27-slot backpack with the given head texture.
 provider.create(backpackUuid, base64Texture, 27);
 
-// Read it back. The player-tracked overload lets locking backends record the actor.
-provider.open(backpackUuid, player.getUniqueId().toString()).thenAccept(data -> {
+// Read it back.
+provider.open(backpackUuid).thenAccept(data -> {
     if (data == null) {
         return;                          // no such backpack
     }
@@ -137,8 +137,8 @@ provider.open(backpackUuid, player.getUniqueId().toString()).thenAccept(data -> 
 
 ```java
 // contentBase64 is a Base64-serialized ItemStack[] (see InventorySerialization in the
-// bukkit module). The player-tracked overload authorizes the write on locking backends.
-provider.save(backpackUuid, contentBase64, player.getUniqueId().toString());
+// bukkit module).
+provider.save(backpackUuid, contentBase64);
 ```
 
 ### 2.3 Password protection
@@ -148,7 +148,7 @@ backends never return the stored hash — always verify through `checkPwd` rathe
 `getPwdHash()` yourself.
 
 ```java
-provider.setPwd(backpackUuid, rawPassword);                 // set (fails silently if already set)
+provider.setPwd(backpackUuid, rawPassword);                 // set, replacing any old one
 provider.checkPwd(backpackUuid, rawInput).thenAccept(ok -> { /* true when correct */ });
 provider.changePwd(backpackUuid, newRawPassword);           // replace
 provider.deletePwd(backpackUuid, rawInput)                  // remove; pass null to force (op)
@@ -199,7 +199,7 @@ Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns
 <details>
 <summary><code>create(String uuid, String texture, int size, Account owner)</code></summary>
 
-- **Description**: Creates a new backpack record owned by an account. The default implementation ignores the owner, so a backend written for 1.2.0 still compiles.
+- **Description**: Creates a new backpack record owned by an account.
 - **Return Type**: `CompletableFuture<Void>`
 </details>
 
@@ -218,9 +218,9 @@ Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns
 </details>
 
 <details>
-<summary><code>open(String uuid)</code> / <code>open(String uuid, String playerUuid)</code></summary>
+<summary><code>open(String uuid)</code></summary>
 
-- **Description**: Loads a backpack. The player-tracked overload passes the acting player's UUID to backends that track locks/logs; the single-argument form delegates with a null player.
+- **Description**: Loads a backpack.
 - **Return Type**: `CompletableFuture<BackpackData>` (null when not found)
 </details>
 
@@ -253,7 +253,7 @@ Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns
 </details>
 
 <details>
-<summary><code>save(String uuid, String contentBase64)</code> / <code>save(String uuid, String contentBase64, String playerUuid)</code></summary>
+<summary><code>save(String uuid, String contentBase64)</code></summary>
 
 - **Description**: Persists the serialized inventory contents.
 - **Return Type**: `CompletableFuture<Void>`

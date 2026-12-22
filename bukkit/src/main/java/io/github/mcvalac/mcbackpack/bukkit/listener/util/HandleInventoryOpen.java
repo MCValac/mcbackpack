@@ -92,8 +92,7 @@ public class HandleInventoryOpen implements Listener {
 
         player.sendMessage(ChatColor.GRAY + "Opening backpack...");
 
-        // CHANGED: Pass player UUID to provider
-        provider.open(backpackUuid, player.getUniqueId().toString()).thenAccept(data -> {
+        provider.open(backpackUuid).thenAccept(data -> {
             // A backpack created before accounts were recorded has no owner yet: the
             // account that opens it first claims it, which migrates the row in place.
             if (data != null && data.getOwner().isEmpty()) {

@@ -39,8 +39,7 @@ public class HandleInventoryClose implements Listener {
             try {
                 String base64Content = toBase64(inventory);
 
-                // CHANGED: Pass player UUID to provider
-                provider.save(uuid, base64Content, event.getPlayer().getUniqueId().toString()).thenRun(() -> {
+                provider.save(uuid, base64Content).thenRun(() -> {
                     cooldownManager.markClosed(event.getPlayer().getUniqueId());
                 });
 

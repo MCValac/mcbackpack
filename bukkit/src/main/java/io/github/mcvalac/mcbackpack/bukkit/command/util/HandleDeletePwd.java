@@ -48,8 +48,7 @@ public class HandleDeletePwd implements IBackpackCommandHandle {
         final String inputRaw = args.length > 0 ? args[0] : null;
         final String providedPwd = isOp ? null : inputRaw;
 
-        // CHANGED: Pass player UUID to provider
-        provider.open(uuid, player.getUniqueId().toString()).thenAccept(data -> {
+        provider.open(uuid).thenAccept(data -> {
             if (data == null) {
                 player.sendMessage(ChatColor.RED + "Backpack not found.");
                 return;

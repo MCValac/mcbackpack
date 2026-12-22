@@ -161,20 +161,7 @@ public class MCBackpackCentral implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> create(String uuid, String texture, int size) {
-        if (!isConfigured()) {
-            return CompletableFuture.completedFuture(null);
-        }
-        JsonObject payload = new JsonObject();
-        payload.addProperty("uuid", uuid);
-        payload.addProperty("texture", texture);
-        payload.addProperty("size", size);
-        HttpRequest req = request("/v1/backpacks").POST(body(payload)).build();
-        return sendForJson(req).thenAccept(r -> { });
-    }
-
-    @Override
-    public CompletableFuture<BackpackData> open(String uuid, String playerUuid) {
+    public CompletableFuture<BackpackData> open(String uuid) {
         if (!isConfigured()) {
             return CompletableFuture.completedFuture(null);
         }
@@ -293,11 +280,6 @@ public class MCBackpackCentral implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> changePwd(String uuid, String newRaw) {
-        return setPwd(uuid, newRaw);
-    }
-
-    @Override
     public CompletableFuture<Boolean> deletePwd(String uuid, String inputRaw) {
         if (!isConfigured()) {
             return CompletableFuture.completedFuture(false);
@@ -315,7 +297,7 @@ public class MCBackpackCentral implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64, String playerUuid) {
+    public CompletableFuture<Void> save(String uuid, String contentBase64) {
         if (!isConfigured()) {
             return CompletableFuture.completedFuture(null);
         }

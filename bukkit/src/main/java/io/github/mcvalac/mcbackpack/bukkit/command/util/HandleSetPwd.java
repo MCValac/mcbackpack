@@ -46,8 +46,7 @@ public class HandleSetPwd implements IBackpackCommandHandle {
         String uuid = meta.getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
         String rawPassword = args[0];
 
-        // CHANGED: Pass player UUID to provider
-        provider.open(uuid, player.getUniqueId().toString()).thenAccept(data -> {
+        provider.open(uuid).thenAccept(data -> {
             if (data == null) {
                 player.sendMessage(ChatColor.RED + "Backpack not found.");
                 return;

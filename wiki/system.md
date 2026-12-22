@@ -213,7 +213,7 @@ sequenceDiagram
     participant Sched as Schedulers
 
     Player->>Cmd: run /bp or interact
-    Cmd->>Provider: open(uuid, playerUuid)
+    Cmd->>Provider: open(uuid)
     Provider->>DB: async read
     DB-->>Provider: BackpackData (or null)
     Provider-->>Cmd: CompletableFuture completes (async thread)

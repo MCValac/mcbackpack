@@ -87,7 +87,7 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
         return onPlayerThread(player, () -> heldBackpackUuid(player))
                 .thenCompose(uuid -> uuid.isEmpty()
                         ? CompletableFuture.completedFuture(Optional.<BackpackSummary>empty())
-                        : provider.open(uuid.get(), playerUuid.toString())
+                        : provider.open(uuid.get())
                                 .thenCompose(data -> data == null
                                         ? CompletableFuture.completedFuture(Optional.<BackpackSummary>empty())
                                         : onPlayerThread(player, () -> Optional.of(summarize(data)))));
