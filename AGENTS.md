@@ -35,6 +35,7 @@ updated: 2026-12-22
 
 - `api` and `common` never import a platform type: [Module Layout and Boundaries](.agents/architecture/module-layout.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentity never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
+- A backpack is reserved while it is open and its contents are kept until they are stored: [Backpack Sessions](.agents/bukkit/backpack-sessions.md).
 - Player and inventory work goes through the MCLibs scheduler, so Folia stays safe: [Platform Scheduling](.agents/platforms/platform-scheduling.md).
 
 ## External Integrations
@@ -47,6 +48,7 @@ updated: 2026-12-22
 ### Architecture and Integrations
 
 - [Module Layout and Boundaries](.agents/architecture/module-layout.md): the five modules and what each may depend on
+- [Backpack Sessions](.agents/bukkit/backpack-sessions.md): how items are kept safe from open to stored
 - [Host Bridges](.agents/bukkit/host-bridges.md): MCLibs, MCIdentity and MCAgents
 
 ### Build, CI, Conventions

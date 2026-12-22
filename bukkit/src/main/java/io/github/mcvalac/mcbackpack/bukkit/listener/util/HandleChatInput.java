@@ -1,9 +1,8 @@
 package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
-import io.github.mcvalac.mcbackpack.bukkit.util.BackpackHolder;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackOpener;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -12,8 +11,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-
-import java.io.IOException;
 
 /**
  * Takes the chat message of a player asked for a backpack password, hides it from chat, and
@@ -24,6 +21,7 @@ public class HandleChatInput implements Listener {
 
     private final MCBackpackProvider provider;
     private final PasswordInputManager passwordManager;
+    private final BackpackOpener opener;
     private final PlatformScheduler scheduler;
 
     /**
@@ -31,12 +29,14 @@ public class HandleChatInput implements Listener {
      *
      * @param provider        Where backpacks are stored.
      * @param passwordManager The players asked for a password.
+     * @param opener          Opens the backpack.
      * @param scheduler       The server's scheduler.
      */
     public HandleChatInput(MCBackpackProvider provider, PasswordInputManager passwordManager,
-                           PlatformScheduler scheduler) {
+                           BackpackOpener opener, PlatformScheduler scheduler) {
         this.provider = provider;
         this.passwordManager = passwordManager;
+        this.opener = opener;
         this.scheduler = scheduler;
     }
 
@@ -48,8 +48,8 @@ public class HandleChatInput implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-        BackpackData data = passwordManager.getPending(player.getUniqueId());
-        if (data == null) {
+        String uuid = passwordManager.getPending(player.getUniqueId());
+        if (uuid == null) {
             return;
         }
         event.setCancelled(true);
@@ -59,8 +59,8 @@ public class HandleChatInput implements Listener {
             player.sendMessage(ChatColor.YELLOW + "Backpack opening cancelled");
             return;
         }
-        provider.checkPwd(data.getUuid(), event.getMessage())
-                .thenAccept(valid -> scheduler.runForEntity(player, () -> answer(player, data, valid)));
+        provider.checkPwd(uuid, event.getMessage())
+                .thenAccept(valid -> scheduler.runForEntity(player, () -> answer(player, uuid, valid)));
     }
 
     /**
@@ -74,21 +74,15 @@ public class HandleChatInput implements Listener {
         passwordManager.removePending(event.getPlayer().getUniqueId());
     }
 
-    private void answer(Player player, BackpackData data, boolean valid) {
+    private void answer(Player player, String uuid, boolean valid) {
         if (!valid) {
             // The player stays pending so they can try again.
             player.sendMessage(ChatColor.RED + "Incorrect password " + ChatColor.RED + "Please try again");
             return;
         }
-        if (!passwordManager.removePending(player.getUniqueId())) {
-            return;
-        }
-        player.sendMessage(ChatColor.GREEN + "Password correct");
-        try {
-            player.openInventory(BackpackHolder.render(data));
-        } catch (IOException e) {
-            e.printStackTrace();
-            player.sendMessage(ChatColor.RED + "Could not open backpack");
+        if (passwordManager.removePending(player.getUniqueId())) {
+            player.sendMessage(ChatColor.GREEN + "Password correct");
+            opener.open(player, uuid, true);
         }
     }
 }

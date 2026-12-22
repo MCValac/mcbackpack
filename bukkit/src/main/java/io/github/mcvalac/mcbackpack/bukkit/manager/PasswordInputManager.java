@@ -1,7 +1,5 @@
 package io.github.mcvalac.mcbackpack.bukkit.manager;
 
-import io.github.mcvalac.mcbackpack.api.model.BackpackData;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,16 +10,16 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class PasswordInputManager {
 
-    private final Map<UUID, BackpackData> pending = new ConcurrentHashMap<>();
+    private final Map<UUID, String> pending = new ConcurrentHashMap<>();
 
     /**
      * Records that a player was asked for a password.
      *
-     * @param playerUuid The player.
-     * @param data       The backpack they want to open.
+     * @param playerUuid   The player.
+     * @param backpackUuid The backpack they want to open.
      */
-    public void addPending(UUID playerUuid, BackpackData data) {
-        pending.put(playerUuid, data);
+    public void addPending(UUID playerUuid, String backpackUuid) {
+        pending.put(playerUuid, backpackUuid);
     }
 
     /**
@@ -30,7 +28,7 @@ public class PasswordInputManager {
      * @param playerUuid The player.
      * @return The backpack, or null when the player was not asked.
      */
-    public BackpackData getPending(UUID playerUuid) {
+    public String getPending(UUID playerUuid) {
         return pending.get(playerUuid);
     }
 

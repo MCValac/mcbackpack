@@ -1,39 +1,29 @@
-package io.github.mcvalac.mcbackpack.bukkit.util;
+package io.github.mcvalac.mcbackpack.bukkit.session;
 
-import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
-
-import java.io.IOException;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * Marks the inventory of an open backpack and names the backpack it shows.
+ *
+ * @param uuid The backpack's identifier.
  */
-public final class BackpackHolder implements InventoryHolder {
-
-    private final String uuid;
-
-    private BackpackHolder(String uuid) {
-        this.uuid = uuid;
-    }
+public record BackpackHolder(String uuid) implements InventoryHolder {
 
     /**
      * Builds the inventory of a backpack.
      *
-     * @param data The backpack as stored.
+     * @param uuid  The backpack's identifier.
+     * @param size  Its number of slots.
+     * @param items What it holds.
      * @return The inventory, ready to open.
-     * @throws IOException If the stored contents cannot be read.
      */
-    public static Inventory render(BackpackData data) throws IOException {
-        Inventory inventory = Bukkit.createInventory(new BackpackHolder(data.getUuid()), data.getSize(), "Backpack");
-        inventory.setContents(InventorySerialization.fromBase64(data.getContent()));
+    static Inventory render(String uuid, int size, ItemStack[] items) {
+        Inventory inventory = Bukkit.createInventory(new BackpackHolder(uuid), size, "Backpack");
+        inventory.setContents(items);
         return inventory;
-    }
-
-    /** {@return the backpack's identifier} */
-    public String getUuid() {
-        return uuid;
     }
 
     @Override

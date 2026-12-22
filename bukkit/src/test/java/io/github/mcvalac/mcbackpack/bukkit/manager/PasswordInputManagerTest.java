@@ -1,6 +1,5 @@
 package io.github.mcvalac.mcbackpack.bukkit.manager;
 
-import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -17,11 +16,10 @@ class PasswordInputManagerTest {
     @Test
     void noPromptIsLostWhenManyThreadsAddOne() {
         PasswordInputManager passwords = new PasswordInputManager();
-        BackpackData data = new BackpackData("a", "", "hash", 27, null);
         List<UUID> players = new ArrayList<>();
         IntStream.range(0, 20_000).forEach(i -> players.add(UUID.randomUUID()));
 
-        players.parallelStream().forEach(player -> passwords.addPending(player, data));
+        players.parallelStream().forEach(player -> passwords.addPending(player, "a"));
 
         assertTrue(players.stream().allMatch(passwords::isPending));
     }
@@ -30,7 +28,7 @@ class PasswordInputManagerTest {
     void aPromptEndsOnce() {
         PasswordInputManager passwords = new PasswordInputManager();
         UUID player = UUID.randomUUID();
-        passwords.addPending(player, new BackpackData("a", "", "hash", 27, null));
+        passwords.addPending(player, "a");
 
         assertTrue(passwords.removePending(player));
         assertFalse(passwords.removePending(player));

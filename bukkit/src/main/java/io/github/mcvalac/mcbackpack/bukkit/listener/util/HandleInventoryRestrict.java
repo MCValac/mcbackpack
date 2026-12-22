@@ -1,7 +1,7 @@
 package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
-import io.github.mcvalac.mcbackpack.bukkit.util.BackpackHolder;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackHolder;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.Cancellable;
@@ -65,7 +65,9 @@ public class HandleInventoryRestrict implements Listener {
         boolean onTop = event.getClickedInventory() == event.getView().getTopInventory();
         boolean placed = onTop && (isBackpack(event.getCursor())
                 || event.getClick() == ClickType.NUMBER_KEY
-                && isBackpack(event.getWhoClicked().getInventory().getItem(event.getHotbarButton())));
+                && isBackpack(event.getWhoClicked().getInventory().getItem(event.getHotbarButton()))
+                || event.getClick() == ClickType.SWAP_OFFHAND
+                && isBackpack(event.getWhoClicked().getInventory().getItemInOffHand()));
         boolean shifted = !onTop && action == InventoryAction.MOVE_TO_OTHER_INVENTORY
                 && isBackpack(event.getCurrentItem());
         if (placed || shifted) {

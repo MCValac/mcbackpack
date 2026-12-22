@@ -63,7 +63,7 @@ public class CHandleCreateBackpack extends PlayerCommand {
         }
         item.setItemMeta(meta);
 
-        player.getInventory().addItem(item);
+        ItemEdits.giveOrDrop(player, item);
         player.sendMessage(ChatColor.GREEN + "Backpack creation item received.");
     }
 
