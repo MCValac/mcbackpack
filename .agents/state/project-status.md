@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcbackpack repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Project Status
@@ -24,15 +24,15 @@ updated: 2026-12-04
 
 | Check | Command | Last Result | Verified |
 |---|---|---|---|
-| Build and unit tests | `./gradlew build` | not run (the Java 25 toolchain could not be downloaded in this environment) | 2026-12-04 |
+| Build and unit tests | `./gradlew build` | passed, 19 tests | 2026-12-22 |
 
 ## Versions and Environment
 
 - `project-version=2.1.0` in `gradle.properties`.
-- Convention plugin `io.github.mcengine.build-logic` `0.1.0` in `build.gradle`; Java 25 toolchain from it.
-- Minecraft API 26.3: `spigot-api 26.3-R0.1-SNAPSHOT` in `bukkit/build.gradle`, `folia-api 26.3.build.5-alpha` in `platforms/engine/build.gradle`.
-- Runtime libraries in `plugin.yml`: `HikariCP 7.0.2`, `gson 2.14.0`, `sqlite-jdbc 3.53.0.0`, `postgresql 42.7.11`, `mongodb-driver-sync 5.7.0`; tests use JUnit `6.1.0`.
+- Convention plugin `io.github.mcengine.build-logic` `0.3.0` in `build.gradle`; Java 25 toolchain from it.
+- Minecraft API 26.3: `spigot-api` for `bukkit` and `folia-api` for `platforms/engine`, both chosen by the convention plugin.
+- Runtime libraries in `plugin.yml`: `HikariCP 7.0.2`, `gson 2.14.0`, `sqlite-jdbc 3.53.0.0`, `postgresql 42.7.11`, `mongodb-driver-sync 5.7.0`.
 
 ## Last Change
 
-- [[2026-12-04-update-agent-docs|2026-12-04 Update Agent Docs]]
+- [[2026-12-22-optimize-plugin|2026-12-22 Optimize Plugin]]

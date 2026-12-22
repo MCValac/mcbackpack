@@ -1,6 +1,6 @@
 ---
 name: Module Layout and Boundaries
-description: The eight mcbackpack Gradle modules, what each holds and may depend on, and which ones publish.
+description: The five mcbackpack Gradle modules, what each holds and may depend on, and which ones publish.
 tags:
   - agents/domain
   - area/architecture
@@ -14,7 +14,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Module Layout and Boundaries
@@ -31,10 +31,7 @@ wired with `project(':name')` references, never with published coordinates.
 | common | `common/` | yes | `MCBackpackProvider`, `common.account.PlayerAccounts`, the backends in `common.db.*` (SQLite, MySQL, PostgreSQL, MongoDB, shared SQL helpers in `common.db.sql`) and the central REST client in `common.central`. |
 | tools | `tools/` | yes | Pure Java MCAgents AI tools (`MyBackpacksTool`, `HeldBackpackTool`) and `MCAgentsToolAdapter`, which presents them to MCAgents by reflection. |
 | bukkit | `bukkit/` | yes | Shared Bukkit implementation on the plain Spigot API: `AbstractMCBackpackPlugin`, commands, listeners, managers, the tab completer, utilities, the `bukkit.scheduler` abstraction, `bukkit.integration` (MCIdentity, account binding) and `bukkit.agents` (MCAgents). |
-| spigotmc | `platforms/spigotmc/` | no | Entry point extending `AbstractMCBackpackPlugin`. Thin jar `MCBackpackSpigotMC`. |
-| papermc | `platforms/papermc/` | no | Entry point extending `AbstractMCBackpackPlugin`. Thin jar `MCBackpackPaperMC`. |
-| foliamc | `platforms/foliamc/` | no | Entry point and `FoliaPlatformScheduler`. Thin jar `MCBackpackFoliaMC`. |
-| engine | `platforms/engine/` | no | `MCBackpackEnginePlugin` detects SpigotMC, PaperMC or Folia at enable time and installs the matching scheduler. Shades the shared modules once and bundles the thin platform jars into `MCBackpack`, the only distributed jar. Compiles against the Folia API. |
+| engine | `platforms/engine/` | no | `MCBackpackEnginePlugin` detects SpigotMC, PaperMC or Folia at enable time and installs the matching scheduler; `FoliaPlatformScheduler`; `plugin.yml` and `config.yml`. Shades the other modules into `MCBackpack-{version}.jar`, the only distributed jar. Compiles against the Folia API. |
 
 ## Boundaries
 
@@ -42,8 +39,7 @@ wired with `project(':name')` references, never with published coordinates.
 - `api` holds only interfaces and data models.
 - `common` holds storage and account keys. No platform type.
 - `bukkit` compiles against `spigot-api` only and never names a Paper or Folia API.
-- Platform modules only supply an entry point and their `PlatformScheduler`. The
-  shared modules are `compileOnly` there, so each thin jar keeps only its own classes.
+- `platforms/engine` is the only place that names a Folia type.
 - Bukkit code schedules through `bukkit.scheduler.Schedulers`, never through a
   platform scheduler directly.
 - Other plugins are bound at runtime, never declared in a `build.gradle`. See
@@ -51,11 +47,9 @@ wired with `project(':name')` references, never with published coordinates.
 
 ## Build and publishing
 
-- The root build applies the MCEngine convention plugin
-  `io.github.mcengine.build-logic`, resolved from GitHub Packages in
-  `settings.gradle`. That is the only authenticated repository; see
-  [[github-credentials|GitHub Credentials]].
+- The root build applies the MCEngine convention plugin `io.github.mcengine.build-logic`; see
+  [[gradle-build|Gradle Build]].
 - The convention plugin publishes `api`, `common` and `bukkit` to the
   `MCValac/mcbackpack` GitHub Packages repository; `tools` is added through
   `publishedModules` in the root `build.gradle`.
-- Platform modules are never published.
+- `platforms/engine` is never published.

@@ -14,4 +14,4 @@ updated: 2026-12-22
 
 ## Planned
 
-- [ ] Run `./gradlew build` and record the result in [[project-status]]: evidence: [[2026-12-04-update-agent-docs]] (not run in that task).
+- None recorded.

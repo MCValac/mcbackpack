@@ -3,7 +3,6 @@ package io.github.mcvalac.mcbackpack.engine;
 import io.github.mcvalac.mcbackpack.bukkit.AbstractMCBackpackPlugin;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.BukkitPlatformScheduler;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.PlatformScheduler;
-import io.github.mcvalac.mcbackpack.foliamc.scheduler.FoliaPlatformScheduler;
 
 /**
  * Universal entry point — the "central loader".

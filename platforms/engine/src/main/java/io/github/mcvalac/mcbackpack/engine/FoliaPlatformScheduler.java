@@ -1,4 +1,4 @@
-package io.github.mcvalac.mcbackpack.foliamc.scheduler;
+package io.github.mcvalac.mcbackpack.engine;
 
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.PlatformTask;
@@ -16,14 +16,14 @@ import java.util.concurrent.TimeUnit;
  * tick-thread correctness on a regionised server.
  * </p>
  */
-public final class FoliaPlatformScheduler implements PlatformScheduler {
+final class FoliaPlatformScheduler implements PlatformScheduler {
 
     private final Plugin plugin;
 
     /**
      * @param plugin the owning plugin used to schedule tasks
      */
-    public FoliaPlatformScheduler(Plugin plugin) {
+    FoliaPlatformScheduler(Plugin plugin) {
         this.plugin = plugin;
     }
 

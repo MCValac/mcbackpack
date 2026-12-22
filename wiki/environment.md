@@ -7,12 +7,9 @@ MCBackpack is a Minecraft plugin, so its **runtime** behaviour is configured thr
 every runtime option. This document covers the **build and publishing** environment: the
 variables and Gradle properties used to publish to GitHub Packages.
 
-> **Building MCBackpack needs a GitHub token.** The root `build.gradle` applies the shared
+> **Building MCBackpack needs no token.** Every compile dependency, and the shared
 > [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) convention
-> plugin, which `settings.gradle` resolves from GitHub Packages, and GitHub Packages asks
-> for credentials even for a public package. Every other compile dependency resolves from
-> public repositories, and the MCIdentity and MCAgents soft dependencies are bound
-> reflectively at runtime rather than compiled against.
+> plugin, resolves from public repositories. Only publishing needs credentials.
 
 Never hard code credentials in `build.gradle`. Read them from the environment or from your
 `~/.gradle/gradle.properties` (outside the project), and never commit real secrets.
@@ -39,7 +36,7 @@ GITHUB_TOKEN=your_github_token
 | Variable | Required | Purpose |
 |---|---|---|
 | `GITHUB_ACTOR` | yes | GitHub username used as the GitHub Packages Maven registry credential. |
-| `GITHUB_TOKEN` | yes | Personal Access Token (classic). `read:packages` resolves the convention plugin; publishing also needs `write:packages`. |
+| `GITHUB_TOKEN` | yes | Personal Access Token (classic). Publishing needs `write:packages`. |
 
 ---
 
@@ -62,18 +59,15 @@ An ordinary merge into `master` publishes nothing: a version ships only by mergi
 
 ## 3. Local builds
 
-When building or publishing locally, export the two variables yourself before running the
-Gradle wrapper:
+`./gradlew build` works without any variable. To publish locally, export the two variables
+yourself first:
 
 ```bash
 export GITHUB_ACTOR=your_github_username
 export GITHUB_TOKEN=your_github_token
 
-./gradlew build
+./gradlew publish
 ```
-
-Both the plugin repository in `settings.gradle` and the publishing repository the convention
-plugin adds read these two environment variables.
 
 ---
 

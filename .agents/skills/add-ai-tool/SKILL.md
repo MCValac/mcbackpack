@@ -4,7 +4,7 @@ description: Add a read-only MCAgents AI tool to the tools module with its port 
 metadata:
   tags: agents/skill area/tools
   related: "host-bridges module-layout plugin-descriptors"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add an AI Tool
@@ -27,8 +27,8 @@ How the tools reach MCAgents is in [[host-bridges|Host Bridges]].
 3. **Register it.** Add the tool to `BackpackTools.all`, which
    `AbstractMCBackpackPlugin` hands to `MCAgentsBridge.register`.
 4. **Permission node.** The node is `PluginTool.PERMISSION_PREFIX` plus the tool name.
-   Declare it under `permissions:` and as a child of `mcbackpack.tool.*` in all four
-   `plugin.yml` files.
+   Declare it under `permissions:` and as a child of `mcbackpack.tool.*` in
+   `platforms/engine/src/main/resources/plugin.yml`.
 5. **Test.** Add cases to `BackpackToolsTest`, including the not-a-player refusal.
 6. **Docs.** Add the tool to the tool and permission tables in `wiki/tools.md`, and to
    the `tools` row in [[module-layout|Module Layout and Boundaries]].
