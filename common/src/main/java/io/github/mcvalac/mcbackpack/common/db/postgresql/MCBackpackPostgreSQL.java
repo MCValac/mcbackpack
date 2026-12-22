@@ -7,20 +7,14 @@ import io.github.mcvalac.mcbackpack.api.model.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.db.sql.BackpackAccountColumns;
 import io.github.mcvalac.mcbackpack.common.db.sql.SharedAccounts;
+import io.github.mcvalac.mcbackpack.common.security.PasswordHasher;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.security.spec.KeySpec;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 
 /**
  * PostgreSQL implementation of the {@link IMCBackpackDB} interface.
@@ -31,10 +25,6 @@ import javax.crypto.spec.PBEKeySpec;
  * </p>
  */
 public class MCBackpackPostgreSQL implements IMCBackpackDB {
-
-    private static final String PBKDF2_PREFIX = "pbkdf2$";
-    private static final int PBKDF2_ITERATIONS = 120_000;
-    private static final int PBKDF2_KEY_LENGTH = 256;
 
     /** Inserts a backpack together with the account that owns it. */
     private static final String CREATE_OWNED_SQL =
@@ -182,7 +172,7 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
     @Override
     public CompletableFuture<Void> setPwd(String uuid, String rawPassword) {
         return CompletableFuture.runAsync(() -> {
-            String saltedHash = generateSaltedHash(rawPassword);
+            String saltedHash = PasswordHasher.hash(rawPassword);
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement ps = conn.prepareStatement("UPDATE mcbackpacks SET pwd_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE backpack_uuid = ?")) {
                 ps.setString(1, saltedHash);
@@ -204,7 +194,7 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
                 if (rs.next()) {
                     String storedHash = rs.getString("pwd_hash");
                     if (storedHash == null) return true;
-                    return verifyPassword(inputRaw, storedHash);
+                    return PasswordHasher.verify(inputRaw, storedHash);
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -227,7 +217,7 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
                     ResultSet rs = check.executeQuery();
                     if (rs.next()) {
                         String storedHash = rs.getString("pwd_hash");
-                        if (storedHash != null && inputRaw != null && !verifyPassword(inputRaw, storedHash)) {
+                        if (storedHash != null && inputRaw != null && !PasswordHasher.verify(inputRaw, storedHash)) {
                             return false;
                         }
                     } else {
@@ -285,65 +275,5 @@ public class MCBackpackPostgreSQL implements IMCBackpackDB {
         if (dataSource != null && !dataSource.isClosed()) {
             dataSource.close();
         }
-    }
-
-    private String generateSaltedHash(String password) {
-        try {
-            byte[] salt = new byte[16];
-            new SecureRandom().nextBytes(salt);
-
-            KeySpec spec = new PBEKeySpec(password.toCharArray(), salt, PBKDF2_ITERATIONS, PBKDF2_KEY_LENGTH);
-            SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            byte[] hash = skf.generateSecret(spec).getEncoded();
-
-            return PBKDF2_PREFIX + PBKDF2_ITERATIONS + "$" +
-                    Base64.getEncoder().encodeToString(salt) + "$" +
-                    Base64.getEncoder().encodeToString(hash);
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to hash password", e);
-        }
-    }
-
-    private boolean verifyPassword(String inputRaw, String storedHash) {
-        try {
-            if (storedHash.startsWith(PBKDF2_PREFIX)) {
-                String[] parts = storedHash.split("\\$");
-                if (parts.length != 4) return false;
-                int iterations = Integer.parseInt(parts[1]);
-                byte[] salt = Base64.getDecoder().decode(parts[2]);
-                byte[] expected = Base64.getDecoder().decode(parts[3]);
-
-                KeySpec spec = new PBEKeySpec(inputRaw.toCharArray(), salt, iterations, PBKDF2_KEY_LENGTH);
-                SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-                byte[] actual = skf.generateSecret(spec).getEncoded();
-                return MessageDigest.isEqual(actual, expected);
-            }
-
-            if (!storedHash.contains("$")) return false;
-            String[] parts = storedHash.split("\\$");
-            if (parts.length != 2) return false;
-            String salt = parts[0];
-            String expectedHex = parts[1];
-
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] actual = digest.digest((salt + inputRaw).getBytes(StandardCharsets.UTF_8));
-            byte[] expected = hexToBytes(expectedHex);
-            return expected != null && MessageDigest.isEqual(actual, expected);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    private byte[] hexToBytes(String hex) {
-        if (hex.length() % 2 != 0) return null;
-        byte[] bytes = new byte[hex.length() / 2];
-        for (int i = 0; i < hex.length(); i += 2) {
-            int high = Character.digit(hex.charAt(i), 16);
-            int low = Character.digit(hex.charAt(i + 1), 16);
-            if (high < 0 || low < 0) return null;
-            bytes[i / 2] = (byte) ((high << 4) + low);
-        }
-        return bytes;
     }
 }
