@@ -9,7 +9,7 @@ updated: 2026-12-22
 # Project Status
 
 > [!abstract] Snapshot
-> mcbackpack is at `project-version=2.1.0` on `master`. Player-owned backpacks, five storage backends, the shared `accounts` table and read-only MCAgents tools are implemented. No open feature branch is recorded.
+> mcbackpack builds MCBackpack `3.0.0`, player-owned backpacks with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -18,19 +18,20 @@ updated: 2026-12-22
 - Shared `accounts` table with a foreign key from `mcbackpacks`: complete, see [[0004-reference-shared-accounts-table]].
 - Read-only MCAgents tools with one permission node each: complete, see [[host-bridges#MCAgents]].
 - Worn-profession lookup through MCIdentity: complete, see [[host-bridges#MCIdentity]].
+- Backpacks reserved while open, with contents kept until they are stored: complete, see [[backpack-sessions]].
 - Universal jar for SpigotMC, PaperMC and FoliaMC: complete, see [[module-layout]].
 
 ## Build and Test Health
 
 | Check | Command | Last Result | Verified |
 |---|---|---|---|
-| Build and unit tests | `./gradlew build` | passed, 19 tests | 2026-12-22 |
+| Build and unit tests | `./gradlew build` | passed, 50 tests | 2026-12-22 |
 
 ## Versions and Environment
 
-- `project-version=2.1.0` in `gradle.properties`.
+- `project-version=3.0.0` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` `0.3.0` in `build.gradle`; Java 25 toolchain from it.
-- Minecraft API 26.3: `spigot-api` for `bukkit` and `folia-api` for `platforms/engine`, both chosen by the convention plugin.
+- Minecraft API 26.3, chosen by the convention plugin, and MCLibs `0.1.0` (`compileOnly`, `depend`), see [[0005-shared-code-from-mclibs]].
 - Runtime libraries in `plugin.yml`: `HikariCP 7.0.2`, `gson 2.14.0`, `sqlite-jdbc 3.53.0.0`, `postgresql 42.7.11`, `mongodb-driver-sync 5.7.0`.
 
 ## Last Change
