@@ -4,7 +4,7 @@ import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
 import io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import io.github.mcvalac.mcbackpack.common.account.PlayerAccounts;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.tools.BackpackSummary;
 import io.github.mcvalac.mcbackpack.tools.BackpackToolPort;
 import org.bukkit.Material;
@@ -39,7 +39,6 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
 
     private final Plugin plugin;
     private final MCBackpackProvider provider;
-    private final PlayerAccounts accounts;
     private final NamespacedKey uuidKey;
 
     /**
@@ -47,12 +46,10 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
      *
      * @param plugin   The MCBackpack plugin.
      * @param provider The backpack provider.
-     * @param accounts The resolver for a player's account.
      */
-    public BukkitBackpackToolPort(Plugin plugin, MCBackpackProvider provider, PlayerAccounts accounts) {
+    public BukkitBackpackToolPort(Plugin plugin, MCBackpackProvider provider) {
         this.plugin = plugin;
         this.provider = provider;
-        this.accounts = accounts;
         this.uuidKey = new NamespacedKey(plugin, "backpack_uuid");
     }
 
@@ -67,8 +64,7 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
         if (player == null) {
             return CompletableFuture.completedFuture(List.of());
         }
-        return accounts.of(playerUuid)
-                .thenCompose(account -> provider.listByAccount(account, limit))
+        return provider.listByAccount(Account.player(playerUuid), limit)
                 .thenCompose(backpacks -> onPlayerThread(player, () -> {
                     List<BackpackSummary> summaries = new ArrayList<>(backpacks.size());
                     for (BackpackData backpack : backpacks) {

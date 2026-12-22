@@ -2,7 +2,7 @@ package io.github.mcvalac.mcbackpack.common;
 
 import io.github.mcvalac.mcbackpack.api.IMCBackpackProvider;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
-import io.github.mcvalac.mcbackpack.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;

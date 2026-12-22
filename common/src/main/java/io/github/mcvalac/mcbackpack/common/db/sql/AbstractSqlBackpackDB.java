@@ -3,8 +3,9 @@ package io.github.mcvalac.mcbackpack.common.db.sql;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
-import io.github.mcvalac.mcbackpack.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import io.github.mcvalac.mcbackpack.common.db.StoredAccount;
 import io.github.mcvalac.mcbackpack.common.security.PasswordHasher;
 
 import java.sql.Connection;
@@ -39,7 +40,7 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
         this.dataSource = new HikariDataSource(config);
         this.dialect = dialect;
         try (Connection c = dataSource.getConnection(); Statement stmt = c.createStatement()) {
-            SharedAccounts.create(c, dialect.accounts());
+            dialect.accounts().createTable(c);
             for (String sql : dialect.schemaSql()) {
                 stmt.execute(sql);
             }
@@ -72,14 +73,14 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
     public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
         return write(c -> {
             if (owner != null) {
-                SharedAccounts.ensure(c, dialect.accounts(), owner);
+                dialect.accounts().ensure(c, owner);
             }
             try (PreparedStatement ps = c.prepareStatement(dialect.insertSql())) {
                 ps.setString(1, uuid);
                 ps.setString(2, texture);
                 ps.setInt(3, size);
                 ps.setString(4, owner == null ? null : owner.type());
-                ps.setString(5, owner == null ? null : owner.uuid());
+                ps.setString(5, owner == null ? null : owner.uuid().toString());
                 ps.executeUpdate();
             }
         });
@@ -91,11 +92,11 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
             return CompletableFuture.completedFuture(false);
         }
         return read(false, c -> {
-            SharedAccounts.ensure(c, dialect.accounts(), owner);
+            dialect.accounts().ensure(c, owner);
             try (PreparedStatement ps = c.prepareStatement("UPDATE mcbackpacks SET account_type = ?, account_uuid = ? "
                     + "WHERE backpack_uuid = ? AND account_type IS NULL")) {
                 ps.setString(1, owner.type());
-                ps.setString(2, owner.uuid());
+                ps.setString(2, owner.uuid().toString());
                 ps.setString(3, uuid);
                 return ps.executeUpdate() > 0;
             }
@@ -111,7 +112,7 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
             try (PreparedStatement ps = c.prepareStatement("SELECT * FROM mcbackpacks WHERE account_type = ? "
                     + "AND account_uuid = ? ORDER BY created_at, backpack_uuid LIMIT ?")) {
                 ps.setString(1, owner.type());
-                ps.setString(2, owner.uuid());
+                ps.setString(2, owner.uuid().toString());
                 ps.setInt(3, Math.max(1, limit));
                 List<BackpackData> found = new ArrayList<>();
                 try (ResultSet rs = ps.executeQuery()) {
@@ -195,7 +196,7 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
                 rs.getString("pwd_hash"),
                 rs.getInt("size"),
                 rs.getString("content"),
-                Account.ofNullable(rs.getString("account_type"), rs.getString("account_uuid")));
+                StoredAccount.read(rs.getString("account_type"), rs.getString("account_uuid")));
     }
 
     /** Runs a change off the calling thread. */

@@ -4,7 +4,6 @@ import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
 import io.github.mcvalac.mcbackpack.bukkit.agents.MCAgentsBridge;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
-import io.github.mcvalac.mcbackpack.bukkit.integration.AccountBinding;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleChatInput;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryClose;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryOpen;
@@ -19,7 +18,6 @@ import io.github.mcvalac.mcbackpack.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
 import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import io.github.mcvalac.mcbackpack.common.account.PlayerAccounts;
 import io.github.mcvalac.mcbackpack.common.central.MCBackpackCentral;
 import io.github.mcvalac.mcbackpack.common.db.mongodb.MCBackpackMongoDB;
 import io.github.mcvalac.mcbackpack.common.db.mysql.MCBackpackMySQL;
@@ -51,9 +49,6 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
     /** Provider serving as the central API and entry point for backpack operations. */
     private MCBackpackProvider provider;
-
-    /** Resolves the player account a player's backpacks belong to. */
-    private PlayerAccounts accounts;
 
     /** Underlying database implementation backing the provider. */
     private IMCBackpackDB database;
@@ -103,8 +98,6 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
             this.centralServerMonitor.start();
         }
 
-        this.accounts = AccountBinding.bind(this);
-
         PasswordInputManager passwordManager = new PasswordInputManager();
         BackpackCooldownManager cooldownManager = new BackpackCooldownManager(REOPEN_COOLDOWN);
         MCBackpackCommandManager commandManager = new MCBackpackCommandManager(this, provider);
@@ -114,7 +107,7 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
 
         // MCAgents is a soft dependency: when it is running, register the read-only AI
         // tools that let a player's agent list and inspect that player's own backpacks.
-        MCAgentsBridge.register(this, BackpackTools.all(new BukkitBackpackToolPort(this, provider, accounts)));
+        MCAgentsBridge.register(this, BackpackTools.all(new BukkitBackpackToolPort(this, provider)));
 
         getLogger().info("MCBackpack has been enabled!");
     }
@@ -147,13 +140,13 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
     private void registerListeners(PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager) {
         registeredListeners.clear();
 
-        registeredListeners.add(new HandleInventoryOpen(this, provider, accounts, passwordManager, cooldownManager, centralServerMonitor));
+        registeredListeners.add(new HandleInventoryOpen(this, provider, passwordManager, cooldownManager, centralServerMonitor));
         registeredListeners.add(new HandleInventoryClose(provider, cooldownManager));
         registeredListeners.add(new HandleChatInput(this, provider, passwordManager));
         registeredListeners.add(new HandleInventoryRestrict(this));
         registeredListeners.add(new LHandleChangeTexture(this, provider));
         registeredListeners.add(new LHandleChangeModelData(this));
-        registeredListeners.add(new LHandleCreateBackpack(this, provider, accounts));
+        registeredListeners.add(new LHandleCreateBackpack(this, provider));
 
         for (Listener listener : registeredListeners) {
             getServer().getPluginManager().registerEvents(listener, this);
@@ -240,14 +233,5 @@ public abstract class AbstractMCBackpackPlugin extends JavaPlugin {
      */
     public MCBackpackProvider getProvider() {
         return this.provider;
-    }
-
-    /**
-     * Gets the resolver that turns a player into the account their backpacks belong to.
-     *
-     * @return the account resolver, or {@code null} if not initialized.
-     */
-    public PlayerAccounts getAccounts() {
-        return this.accounts;
     }
 }

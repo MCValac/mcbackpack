@@ -1,0 +1,112 @@
+package io.github.mcvalac.mcbackpack.common.central;
+
+import com.sun.net.httpserver.HttpServer;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Runs {@link MCBackpackCentral} against a local HTTP stub of the central server. */
+class MCBackpackCentralTest {
+
+    private static final String ID = "6f1c0d3e-2a4b-4c5d-8e9f-001122334455";
+    private static final Account OWNER = Account.player(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+
+    private HttpServer server;
+    private MCBackpackCentral central;
+    private volatile int status = 200;
+    private volatile String reply = "{}";
+    private volatile String request;
+    private volatile String token;
+
+    @BeforeEach
+    void start() throws IOException {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            token = exchange.getRequestHeaders().getFirst("Authorization");
+            request = exchange.getRequestMethod() + " " + exchange.getRequestURI() + " "
+                    + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            byte[] bytes = reply.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(status, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+        server.start();
+        central = new MCBackpackCentral("http://127.0.0.1:" + server.getAddress().getPort() + "/", "t", 5);
+    }
+
+    @AfterEach
+    void stop() {
+        central.close();
+        server.stop(0);
+    }
+
+    @Test
+    void aBackpackIsReadWithoutItsHash() {
+        reply = "{\"uuid\":\"" + ID + "\",\"textureValue\":\"tex\",\"hasPassword\":true,\"size\":54,"
+                + "\"contents\":\"abc\",\"accountType\":\"player\",\"accountUuid\":\"" + OWNER.uuid() + "\"}";
+
+        BackpackData data = central.open(ID).join();
+
+        assertEquals("GET /v1/backpacks/" + ID + " ", request);
+        assertEquals("Bearer t", token);
+        assertEquals("tex", data.getTexture());
+        assertEquals(54, data.getSize());
+        assertEquals("abc", data.getContent());
+        assertTrue(data.isLocked());
+        assertEquals(OWNER, data.getOwner().orElseThrow());
+    }
+
+    @Test
+    void anUnknownBackpackIsNull() {
+        status = 404;
+        assertNull(central.open(ID).join());
+        assertFalse(central.claim(ID, OWNER).join());
+        assertTrue(central.listByAccount(OWNER, 5).join().isEmpty());
+        assertEquals("GET /v1/accounts/player/" + OWNER.uuid() + "/backpacks?limit=5 ", request);
+    }
+
+    @Test
+    void changesUseTheirRoutes() {
+        central.create(ID, "tex", 9, OWNER).join();
+        assertEquals("POST /v1/backpacks {\"accountType\":\"player\",\"accountUuid\":\"" + OWNER.uuid()
+                + "\",\"uuid\":\"" + ID + "\",\"texture\":\"tex\",\"size\":9}", request);
+        central.save(ID, "abc").join();
+        assertEquals("PUT /v1/backpacks/" + ID + "/contents {\"contents\":\"abc\"}", request);
+        central.setTexture(ID, "tex").join();
+        assertEquals("PUT /v1/backpacks/" + ID + "/texture {\"texture\":\"tex\"}", request);
+        central.setPwd(ID, "secret").join();
+        assertEquals("PUT /v1/backpacks/" + ID + "/password {\"rawPassword\":\"secret\"}", request);
+
+        reply = "{\"valid\":true,\"success\":true}";
+        assertTrue(central.checkPwd(ID, "secret").join());
+        assertEquals("POST /v1/backpacks/" + ID + "/password/verify {\"rawPassword\":\"secret\"}", request);
+        assertTrue(central.deletePwd(ID, null).join());
+        assertEquals("DELETE /v1/backpacks/" + ID + "/password {\"force\":true}", request);
+    }
+
+    @Test
+    void healthFollowsTheServer() {
+        assertTrue(central.healthCheck().join());
+        status = 503;
+        assertFalse(central.healthCheck().join());
+    }
+
+    @Test
+    void urlAndTokenAreRequired() {
+        assertThrows(IllegalArgumentException.class, () -> new MCBackpackCentral("", "t", 5));
+        assertThrows(IllegalArgumentException.class, () -> new MCBackpackCentral("http://localhost", " ", 5));
+    }
+}

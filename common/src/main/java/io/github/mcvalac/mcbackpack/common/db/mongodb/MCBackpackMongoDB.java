@@ -11,8 +11,9 @@ import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
-import io.github.mcvalac.mcbackpack.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import io.github.mcvalac.mcbackpack.common.db.StoredAccount;
 import io.github.mcvalac.mcbackpack.common.security.PasswordHasher;
 import org.bson.Document;
 import org.bson.conversions.Bson;
@@ -118,7 +119,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
             if (owner != null) {
                 ensureAccount(owner);
                 fields.add(Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()));
-                fields.add(Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid()));
+                fields.add(Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid().toString()));
             }
             collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.combine(fields),
                     new UpdateOptions().upsert(true));
@@ -137,7 +138,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
                     Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_ACCOUNT_TYPE, null)),
                     Updates.combine(
                             Updates.set(FIELD_ACCOUNT_TYPE, owner.type()),
-                            Updates.set(FIELD_ACCOUNT_UUID, owner.uuid())
+                            Updates.set(FIELD_ACCOUNT_UUID, owner.uuid().toString())
                     )).getModifiedCount() > 0;
         });
     }
@@ -151,10 +152,10 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     private void ensureAccount(Account owner) {
         Date now = new Date();
         accounts.updateOne(
-                Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()), Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid())),
+                Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()), Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid().toString())),
                 Updates.combine(
                         Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
-                        Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid()),
+                        Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid().toString()),
                         Updates.setOnInsert(FIELD_CREATED_AT, now),
                         Updates.setOnInsert(FIELD_UPDATED_AT, now)
                 ),
@@ -170,7 +171,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
             List<BackpackData> found = new ArrayList<>();
             for (Document doc : collection
                     .find(Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()),
-                            Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid())))
+                            Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid().toString())))
                     .sort(Sorts.ascending("_id"))
                     .limit(Math.max(1, limit))) {
                 found.add(read(doc));
@@ -192,7 +193,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
                 doc.getString(FIELD_PWD_HASH),
                 doc.get(FIELD_SIZE) instanceof Number number ? number.intValue() : 27,
                 doc.getString(FIELD_CONTENT),
-                Account.ofNullable(doc.getString(FIELD_ACCOUNT_TYPE), doc.getString(FIELD_ACCOUNT_UUID))
+                StoredAccount.read(doc.getString(FIELD_ACCOUNT_TYPE), doc.getString(FIELD_ACCOUNT_UUID))
         );
     }
 
