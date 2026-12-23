@@ -3,8 +3,8 @@ package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 import io.github.mcengine.mclibs.bukkit.item.SkullTextures;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.bukkit.item.ItemEdits;
+import io.github.mcvalac.mcbackpack.bukkit.util.Replies;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -54,8 +54,8 @@ public class LHandleChangeTexture implements Listener {
         ItemEdits.takeOneFromCursor(event);
 
         Player player = (Player) event.getWhoClicked();
-        provider.setTexture(uuid, texture)
-                .thenRun(() -> player.sendMessage(ChatColor.GREEN + "Backpack texture applied."));
+        Replies.send(player, provider.setTexture(uuid, texture),
+                "Backpack texture applied.", "The texture is on the item, but it could not be stored.");
         player.updateInventory();
     }
 }

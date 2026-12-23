@@ -199,10 +199,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Void> setPwd(String uuid, String rawPassword) {
-        return runAsync(() -> {
-            String saltedHash = PasswordHasher.hash(rawPassword);
-            collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_PWD_HASH, saltedHash));
-        });
+        return runAsync(() -> change(uuid, FIELD_PWD_HASH, PasswordHasher.hash(rawPassword)));
     }
 
     @Override
@@ -238,14 +235,19 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return runAsync(() -> collection.updateOne(
-                Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_CONTENT, contentBase64)));
+        return runAsync(() -> change(uuid, FIELD_CONTENT, contentBase64));
     }
 
     @Override
     public CompletableFuture<Void> setTexture(String uuid, String texture) {
-        return runAsync(() -> collection.updateOne(
-                Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_TEXTURE, texture)));
+        return runAsync(() -> change(uuid, FIELD_TEXTURE, texture));
+    }
+
+    /** Changes one field of a backpack; fails when there is no such backpack. */
+    private void change(String uuid, String field, String value) {
+        if (collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.set(field, value)).getMatchedCount() == 0) {
+            throw new IllegalStateException("No backpack " + uuid);
+        }
     }
 
     @Override
@@ -257,20 +259,13 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     }
 
     /**
-     * Runs a side-effecting database action on the worker pool, logging and swallowing failures
-     * so the game server keeps running.
+     * Runs a change on the worker pool.
      *
      * @param action The action to run.
-     * @return A future completing when the action finishes.
+     * @return A future that completes when the action ends, and fails when the action does.
      */
     private CompletableFuture<Void> runAsync(Runnable action) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                action.run();
-            } catch (RuntimeException e) {
-                e.printStackTrace();
-            }
-        }, executor);
+        return CompletableFuture.runAsync(action, executor);
     }
 
     /**

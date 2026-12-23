@@ -17,6 +17,8 @@ import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleCreateBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
 import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
 import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackOpener;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackSessions;
 import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.tools.BackpackTools;
@@ -36,7 +38,12 @@ public final class MCBackpackPlugin extends JavaPlugin {
     /** How long a player waits after closing a backpack. */
     private static final Duration REOPEN_COOLDOWN = Duration.ofSeconds(2);
 
+    /** How long a stopping server waits for the contents of open backpacks to be stored. */
+    private static final Duration SAVE_TIMEOUT = Duration.ofSeconds(20);
+
     private MCBackpackProvider provider;
+    private BackpackSessions sessions;
+    private PlatformScheduler scheduler;
 
     /** Watches the central server; null for a local database. */
     private CentralServerMonitor centralMonitor;
@@ -60,13 +67,14 @@ public final class MCBackpackPlugin extends JavaPlugin {
         }
         this.provider = new MCBackpackProvider(database);
 
-        PlatformScheduler scheduler = PlatformSchedulers.create(this);
+        this.sessions = new BackpackSessions(provider, getLogger());
+        this.scheduler = PlatformSchedulers.create(this);
         BackpackKeys keys = new BackpackKeys(this);
         if (database.isRemote()) {
             this.centralMonitor = new CentralServerMonitor(database, scheduler, getLogger());
         }
 
-        registerListeners(scheduler, keys);
+        registerListeners(keys);
         registerCommand(new MCBackpackCommandManager(this, provider, keys));
 
         // MCAgents is optional. When it runs, a player's agent can read that player's backpacks.
@@ -82,19 +90,24 @@ public final class MCBackpackPlugin extends JavaPlugin {
         if (this.centralMonitor != null) {
             this.centralMonitor.stop();
         }
+        // Bukkit disables plugins before it closes the inventories of players.
+        if (this.scheduler != null) {
+            this.sessions.shutdown(this.scheduler::owns, getDataFolder().toPath().resolve("unsaved"), SAVE_TIMEOUT);
+        }
         if (this.provider != null) {
             this.provider.close();
         }
         getLogger().info("MCBackpack has been disabled!");
     }
 
-    private void registerListeners(PlatformScheduler scheduler, BackpackKeys keys) {
+    private void registerListeners(BackpackKeys keys) {
         PasswordInputManager passwords = new PasswordInputManager();
         BackpackCooldownManager cooldowns = new BackpackCooldownManager(REOPEN_COOLDOWN);
+        BackpackOpener opener = new BackpackOpener(provider, sessions, passwords, scheduler, getLogger());
         for (Listener listener : List.of(
-                new HandleInventoryOpen(provider, keys, scheduler, passwords, cooldowns, centralMonitor),
-                new HandleInventoryClose(provider, cooldowns),
-                new HandleChatInput(provider, passwords, scheduler),
+                new HandleInventoryOpen(keys, opener, passwords, cooldowns, centralMonitor),
+                new HandleInventoryClose(sessions, cooldowns),
+                new HandleChatInput(provider, passwords, opener, scheduler),
                 new HandleInventoryRestrict(keys),
                 new LHandleChangeTexture(provider, keys),
                 new LHandleChangeModelData(keys),

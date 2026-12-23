@@ -1,33 +1,30 @@
 package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
-import io.github.mcvalac.mcbackpack.bukkit.util.BackpackHolder;
-import io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization;
-import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackHolder;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackSessions;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 
-import java.io.IOException;
-
 /**
  * Saves a backpack when a player closes it.
  */
 public class HandleInventoryClose implements Listener {
 
-    private final MCBackpackProvider provider;
+    private final BackpackSessions sessions;
     private final BackpackCooldownManager cooldownManager;
 
     /**
      * Creates the listener.
      *
-     * @param provider        Where backpacks are stored.
+     * @param sessions        The backpacks in use.
      * @param cooldownManager Starts the reopen cooldown.
      */
-    public HandleInventoryClose(MCBackpackProvider provider, BackpackCooldownManager cooldownManager) {
-        this.provider = provider;
+    public HandleInventoryClose(BackpackSessions sessions, BackpackCooldownManager cooldownManager) {
+        this.sessions = sessions;
         this.cooldownManager = cooldownManager;
     }
 
@@ -42,13 +39,18 @@ public class HandleInventoryClose implements Listener {
             return;
         }
         HumanEntity player = event.getPlayer();
-        player.sendMessage(ChatColor.GRAY + "Closing backpack...");
-        try {
-            provider.save(holder.getUuid(), InventorySerialization.toBase64(event.getInventory().getContents()))
-                    .thenRun(() -> cooldownManager.markClosed(player.getUniqueId()));
-        } catch (IOException e) {
-            e.printStackTrace();
-            player.sendMessage(ChatColor.RED + "Could not save backpack contents");
+        if (event.getInventory().getViewers().stream().anyMatch(viewer -> !viewer.equals(player))) {
+            // Another plugin shows it to someone else too. The last one to close it stores it.
+            return;
         }
+        player.sendMessage(ChatColor.GRAY + "Closing backpack...");
+        sessions.close(holder.uuid(), event.getInventory()).thenAccept(stored -> {
+            if (stored) {
+                cooldownManager.markClosed(player.getUniqueId());
+            } else {
+                player.sendMessage(ChatColor.RED + "Could not save backpack contents. Your items are kept: "
+                        + "open and close the backpack again to retry, and tell an admin if it keeps failing.");
+            }
+        });
     }
 }

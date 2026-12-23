@@ -3,6 +3,7 @@ package io.github.mcvalac.mcbackpack.bukkit.command.util;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.command.HeldBackpackCommand;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
+import io.github.mcvalac.mcbackpack.bukkit.util.Replies;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -42,8 +43,8 @@ public class HandleChangePwd extends HeldBackpackCommand {
                 player.sendMessage(ChatColor.RED + "Old password is incorrect.");
                 return;
             }
-            provider.changePwd(data.getUuid(), args[1])
-                    .thenRun(() -> player.sendMessage(ChatColor.GREEN + "Backpack password changed."));
+            Replies.send(player, provider.changePwd(data.getUuid(), args[1]),
+                    "Backpack password changed.", "The password could not be changed. Please try again.");
         });
     }
 

@@ -47,3 +47,13 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 
 - `PasswordInputManager` kept its prompts in a `HashMap` written from region threads and read from the chat thread; it is a `ConcurrentHashMap` now, and a test with many threads failed before.
 - Two right answers in a row open the backpack once, and a player who leaves loses the prompt, so their first message after coming back is not taken for a password.
+
+### Task 4: fix/item-loss
+
+- The backends swallowed every failure, so a failed save looked stored. Changes fail their future now, also when no such backpack exists, and a database whose tables cannot be created stops the plugin.
+- `BackpackSessions` keeps the contents of a closed backpack until they are stored, refuses a second open meanwhile, and at shutdown stores open backpacks or writes them to `unsaved/`. A stopping server used to lose what players had changed in a backpack still open, and a reopen during a slow save showed the old contents. See [[backpack-sessions]].
+- The right password reads the backpack again instead of showing what it held when the player was asked.
+- A creation item is used up only after its backpack is stored, a finished backpack never gets a second identifier, and it works from the off hand.
+- The off-hand key cannot put a backpack into a backpack, and `/bp create` with a full inventory drops the item instead of losing it.
+- Closing the provider waits for the changes still running.
+- The tests for the backends, the provider and the off-hand key failed on the code before.

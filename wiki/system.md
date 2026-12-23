@@ -171,7 +171,9 @@ answers 404, which MCBackpack reads as "nothing claimed" and "no backpacks".
 up. Consumers retrieve it through the static `MCBackpackProvider.getProvider()` accessor,
 which returns `null` until the database is ready. `MCBackpackPlugin` wires the
 database, provider, listeners, and the `/bp` command at enable, and the provider's `close()`
-shuts down the underlying connection at disable.
+waits for changes still running and shuts down the underlying connection at disable. When the
+database cannot be reached or its tables cannot be created, MCBackpack logs why and disables
+itself.
 
 For the `central` backend the provider additionally probes the server's unauthenticated
 `/health` endpoint, retrying every 10 seconds while the server is unreachable. During an
@@ -213,6 +215,19 @@ sequenceDiagram
 Writes (`save`, `setTexture`, `setPwd`, `changePwd`, `deletePwd`) follow the same pattern: the
 provider performs the I/O asynchronously and the caller hops back to the server thread before
 touching any Bukkit API.
+
+### Keeping items safe
+
+- While a backpack is open, and until its contents are stored, nobody else can open it. They
+  are told it is still in use.
+- When the contents cannot be stored, the player and the console are told, and MCBackpack
+  keeps them in memory. Opening the backpack again shows them, and closing it tries again.
+- When the server stops, MCBackpack stores every open backpack first. What the database still
+  refuses is written to `plugins/MCBackpack/unsaved/{backpack uuid}.txt`. To restore it, put
+  that text in the `content` column of the backpack in `mcbackpacks` while the server is
+  stopped, then delete the file.
+- A new backpack item is only made once its record is stored. If that fails, the creation item
+  is not used up.
 
 ---
 

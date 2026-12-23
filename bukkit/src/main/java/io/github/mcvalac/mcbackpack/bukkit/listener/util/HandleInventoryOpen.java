@@ -1,14 +1,10 @@
 package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
-import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
 import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
 import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
-import io.github.mcvalac.mcbackpack.bukkit.util.BackpackHolder;
-import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackOpener;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -18,16 +14,13 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.io.IOException;
-
 /**
  * Opens a backpack when a player right-clicks with it, or asks for its password first.
  */
 public class HandleInventoryOpen implements Listener {
 
-    private final MCBackpackProvider provider;
     private final BackpackKeys keys;
-    private final PlatformScheduler scheduler;
+    private final BackpackOpener opener;
     private final PasswordInputManager passwordManager;
     private final BackpackCooldownManager cooldownManager;
     private final CentralServerMonitor centralMonitor;
@@ -35,26 +28,24 @@ public class HandleInventoryOpen implements Listener {
     /**
      * Creates the listener.
      *
-     * @param provider        Where backpacks are stored.
      * @param keys            The item keys.
-     * @param scheduler       The server's scheduler.
+     * @param opener          Opens the backpack.
      * @param passwordManager The players asked for a password.
      * @param cooldownManager The reopen cooldown.
      * @param centralMonitor  Watches the central server; null for a local database.
      */
-    public HandleInventoryOpen(MCBackpackProvider provider, BackpackKeys keys, PlatformScheduler scheduler,
+    public HandleInventoryOpen(BackpackKeys keys, BackpackOpener opener,
                                PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager,
                                CentralServerMonitor centralMonitor) {
-        this.provider = provider;
         this.keys = keys;
-        this.scheduler = scheduler;
+        this.opener = opener;
         this.passwordManager = passwordManager;
         this.cooldownManager = cooldownManager;
         this.centralMonitor = centralMonitor;
     }
 
     /**
-     * Loads the backpack and shows it on the player's thread.
+     * Opens the backpack.
      *
      * @param event The interaction.
      */
@@ -88,31 +79,6 @@ public class HandleInventoryOpen implements Listener {
         }
 
         player.sendMessage(ChatColor.GRAY + "Opening backpack...");
-        provider.open(uuid).thenAccept(data -> {
-            // A backpack created without an owner belongs to the account that opens it first.
-            if (data != null && data.getOwner().isEmpty()) {
-                provider.claim(uuid, Account.player(player.getUniqueId()));
-            }
-            scheduler.runForEntity(player, () -> show(player, data));
-        });
-    }
-
-    private void show(Player player, BackpackData data) {
-        if (data == null) {
-            player.sendMessage(ChatColor.RED + "Could not load backpack data");
-            return;
-        }
-        if (data.isLocked() && !player.isOp()) {
-            player.sendMessage(ChatColor.RED + "This backpack is locked");
-            player.sendMessage(ChatColor.YELLOW + "Type your password in chat, or type 'cancel' to abort");
-            passwordManager.addPending(player.getUniqueId(), data);
-            return;
-        }
-        try {
-            player.openInventory(BackpackHolder.render(data));
-        } catch (IOException e) {
-            e.printStackTrace();
-            player.sendMessage(ChatColor.RED + "Failed to read backpack contents");
-        }
+        opener.open(player, uuid, false);
     }
 }

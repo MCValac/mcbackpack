@@ -33,9 +33,9 @@ The root `build.gradle` applies the `io.github.mcengine.build-logic` convention 
 
 ## Tests
 
-- `common/src/test/java`: `SQLiteBackpackTest` and `SQLiteSharedAccountsTest` run on a real SQLite file, `SqlDialectTest` pins the MySQL and PostgreSQL statements, `MCBackpackCentralTest` runs against a local HTTP stub, `PasswordHasherTest` pins a stored hash, `StoredAccountTest`.
+- `common/src/test/java`: `SQLiteBackpackTest` and `SQLiteSharedAccountsTest` run on a real SQLite file, `SqlDialectTest` pins the MySQL and PostgreSQL statements, `MCBackpackCentralTest` runs against a local HTTP stub, `PasswordHasherTest` pins a stored hash, `StoredAccountTest`, and `MCBackpackProviderTest`, which closes with changes still running.
 - `tools/src/test/java`: `BackpackToolsTest`, and `ToolPermissionTest`, which locks the permission nodes.
-- `bukkit/src/test/java`: `PasswordInputManagerTest`.
+- `bukkit/src/test/java`: `BackpackSessionsTest`, `BackpackOpenerTest`, `LHandleCreateBackpackTest`, `HandleInventoryRestrictTest` and `PasswordInputManagerTest`, with Mockito in place of a server.
 - `platforms/engine/src/test/java`: `PluginDescriptorTest` checks `plugin.yml` against the code.
 - MySQL, PostgreSQL and MongoDB are never connected to by a test.
 
