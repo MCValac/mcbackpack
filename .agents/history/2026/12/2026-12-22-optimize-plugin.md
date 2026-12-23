@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -57,3 +57,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - The off-hand key cannot put a backpack into a backpack, and `/bp create` with a full inventory drops the item instead of losing it.
 - Closing the provider waits for the changes still running.
 - The tests for the backends, the provider and the off-hand key failed on the code before.
+
+### Task 5: release/3.0.0
+
+- `project-version` is 3.0.0, with the release notes in `wiki/logs/3/0/0/CHANGELOG.md`.
+- `./gradlew build` passes with 50 tests. Nothing was run on a live server, MySQL, PostgreSQL or MongoDB.

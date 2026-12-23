@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 ## In Progress
 
-- [ ] Optimize the plugin and release 3.0.0, branch by branch: evidence: [[2026-12-22-optimize-plugin]]
+- None recorded.
 
 ## Planned
 
