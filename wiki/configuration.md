@@ -51,7 +51,7 @@ database:
 | `central` | MCBackpack central REST server | `central_server` |
 
 The SQLite and MySQL JDBC drivers ship with the server; the PostgreSQL driver and MongoDB
-client are declared in each platform's `plugin.yml` `libraries` block and downloaded at
+client are declared in the `libraries` block of `plugin.yml` and downloaded at
 runtime.
 
 ---

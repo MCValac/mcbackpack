@@ -10,7 +10,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 
 ## Features
 
-- **Multi-Platform Support**: A single universal jar runs on **PaperMC**, **SpigotMC**, and **FoliaMC**, detecting the server at enable time and installing the matching scheduler. Built from a single codebase sharing one platform-independent `bukkit` implementation via an `AbstractMCBackpackPlugin` bootstrap and a scheduler abstraction.
+- **Multi-Platform Support**: A single universal jar runs on **PaperMC**, **SpigotMC**, and **FoliaMC**, detecting the server at enable time and installing the matching scheduler. Built from a single codebase sharing one platform-independent `bukkit` implementation.
 - **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and a **Central** REST server backend for persistent storage of backpack data.
 - **Built-in Backpack Experience**: The `/bp` command (create, texture, model data, and password subcommands), interaction/GUI listeners, and password protection ship with the plugin.
 - **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations.
@@ -24,9 +24,9 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - `tools`: The MCAgents AI tools and the reflective adapter that registers them. Pure Java.
 - `common`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, Central) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit`: Shared Bukkit implementation (commands, listeners, managers, tab completer, utilities, the `AbstractMCBackpackPlugin` bootstrap, and the platform scheduler abstraction). Compiles against the plain Spigot API only.
-- `platforms`: Platform-specific plugin entrypoints (`papermc`, `spigotmc`, `foliamc`), each extending `AbstractMCBackpackPlugin` with its scheduler and producing a thin jar, plus `engine` — the universal "central loader" that detects the running server (SpigotMC, PaperMC, or Folia) at enable time, installs the matching scheduler, and bundles the thin platform jars into a single universal plugin jar.
+- `platforms/engine`: The entry point, which detects the running server (SpigotMC, PaperMC, or Folia) at enable time and installs the matching scheduler, and the single universal plugin jar.
 
-Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages; the platform modules build thin jars that the `engine` module bundles into the single universal plugin jar distributed to server owners.
+Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. Server owners install the universal jar.
 
 ## Configuration
 
@@ -41,7 +41,7 @@ MCBackpack exposes its provider and data layer to other plugins through the publ
 
 ## Requirements
 
-- **Build**: JDK 25 (the Gradle toolchain provisions it), Gradle (the bundled wrapper targets 9.5.0), and a GitHub token with `read:packages` to resolve the shared [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) convention plugin. The build compiles against Minecraft 26.3.
+- **Build**: JDK 25 (the Gradle toolchain provisions it), and Gradle (the bundled wrapper targets 9.5.0). The build compiles against Minecraft 26.3.
 - **Runtime**: A SpigotMC, PaperMC, or FoliaMC server on a compatible Minecraft version (`api-version: '1.20'` or newer).
 - **Optional**: [MCIdentity](https://github.com/MCOriax/mcidentity) installed alongside MCBackpack to read the worn profession, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
 - **External database (optional)**: A reachable MySQL, PostgreSQL, or MongoDB deployment when using those backends; SQLite requires no setup.

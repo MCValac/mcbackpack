@@ -4,7 +4,7 @@ description: Build mcbackpack, run its unit tests and produce the universal jar.
 metadata:
   tags: agents/skill area/build
   related: "gradle-build github-credentials"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Build and Test
@@ -18,7 +18,6 @@ Outcome: every module compiled, all unit tests run, and `MCBackpack-{version}.ja
 ## Prerequisites
 
 - A JDK able to run Gradle; the Java 25 toolchain is resolved through the Foojay plugin in `settings.gradle`.
-- `GITHUB_ACTOR` and `GITHUB_TOKEN` set, so `settings.gradle` can resolve the MCEngine convention plugin ([[github-credentials]]).
 
 ## Steps
 
@@ -35,11 +34,6 @@ Outcome: every module compiled, all unit tests run, and `MCBackpack-{version}.ja
 
 - `./gradlew build` ends with `BUILD SUCCESSFUL`.
 - The universal jar is in `platforms/engine/build/libs/`.
-
-## Troubleshooting
-
-> [!failure] The build cannot resolve `io.github.mcengine.build-logic`
-> `GITHUB_ACTOR` or `GITHUB_TOKEN` is missing; the plugin is served from GitHub Packages (`settings.gradle`).
 
 ## Related
 

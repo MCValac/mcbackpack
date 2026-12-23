@@ -4,7 +4,7 @@ description: Add an IMCBackpackDB storage backend with its database.type case, d
 metadata:
   tags: agents/skill area/storage
   related: "module-layout host-bridges plugin-descriptors"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Database Backend
@@ -32,10 +32,9 @@ the shared `accounts` table is described under MCMultiverse and MCRealm in
    `AbstractMCBackpackPlugin.createDatabaseFromConfig`, reading `database.{type}.*` with
    defaults. The `default` branch is SQLite and must stay so.
 3. **Declare the driver.** Add it as `compileOnly` in `common/build.gradle` and
-   `platforms/engine/build.gradle`, and under `libraries:` in all four `plugin.yml`
-   files. Never shade it.
-4. **Add the config block.** Add the `database.{type}` section to all four `config.yml`
-   files (`platforms/engine`, `spigotmc`, `papermc`, `foliamc`).
+   under `libraries:` in `platforms/engine/src/main/resources/plugin.yml`. Never shade it.
+4. **Add the config block.** Add the `database.{type}` section to
+   `platforms/engine/src/main/resources/config.yml`.
 5. **Test.** Add coverage under `common/src/test/java`, in the style of
    `SQLiteSharedAccountsTest`, and extend `SharedAccountsTest` for a new dialect.
 6. **Docs.** Add a section and the full default block to `wiki/configuration.md`, and

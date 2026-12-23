@@ -23,17 +23,14 @@ abstraction, and the flow of a typical backpack operation. For the consumer faci
 ## 1. Architectural style
 
 MCBackpack is a **layered Gradle multi module** project. A single codebase produces one
-universal plugin jar — the `engine` central loader — by isolating platform independent logic
-from platform specific entry points:
+universal plugin jar by isolating platform independent logic from the platform specific part:
 
 - The **contract** and **data** layers (`api`, `common`) are pure Java with no Bukkit
   dependency.
 - The **shared implementation** layer (`bukkit`) compiles against the plain Spigot API only.
-- The **platform** layer (`platforms/{spigotmc,papermc,foliamc}`) supplies the concrete plugin
-  entry point and its scheduler, each producing a thin jar.
-- The **engine** layer (`platforms/engine`) shades the shared modules once, bundles the thin
-  platform jars, detects the running server at enable time, and installs the matching
-  scheduler. It builds the single universal jar — the only distributed artifact.
+- The **engine** layer (`platforms/engine`) supplies the plugin entry point, detects the running
+  server at enable time, and installs the matching scheduler. It bundles the other modules into
+  the single universal jar — the only distributed artifact.
 
 This keeps the business logic testable and reusable, and confines platform differences to a
 thin scheduler seam.
@@ -48,27 +45,18 @@ graph TD
     common["common<br/>(providers & DB backends)"]
     tools["tools<br/>(MCAgents AI tools)"]
     bukkit["bukkit<br/>(shared Bukkit implementation)"]
-    paper["platforms/papermc"]
-    spigot["platforms/spigotmc"]
-    folia["platforms/foliamc"]
-    engine["platforms/engine<br/>(universal central loader)"]
+    engine["platforms/engine<br/>(entry point & universal jar)"]
 
     common --> api
     bukkit --> common
     bukkit --> api
     bukkit --> tools
-    paper --> bukkit
-    spigot --> bukkit
-    folia --> bukkit
-    engine --> paper
-    engine --> spigot
-    engine --> folia
+    engine --> bukkit
     engine --> tools
 ```
 
-Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. The three `platforms`
-platform modules build thin jars that the `engine` module shades and bundles into the single
-universal plugin jar — the only artifact distributed to server owners.
+Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. The
+universal jar `engine` builds is the only artifact distributed to server owners.
 
 ---
 
@@ -104,19 +92,13 @@ The MCIdentity and MCAgents integrations are likewise reflective (`MCIdentityBri
 `agents.MCAgentsBridge`), so this module has no compile dependency on either plugin. It
 takes `tools` as `compileOnly`; the engine bundles it.
 
-### platforms
-
-`papermc`, `spigotmc`, and `foliamc` each extend `AbstractMCBackpackPlugin` with a concrete
-entry point and a platform `PlatformScheduler`, producing a thin jar (only their own classes).
-The FoliaMC module supplies a region aware scheduler.
-
 ### engine
 
-`platforms/engine` is the universal "central loader". Its `MCBackpackEnginePlugin` extends
+In `platforms/engine`, `MCBackpackEnginePlugin` extends
 `AbstractMCBackpackPlugin`, detects the running server at enable time via reflection
 (`FOLIA`/`PAPER`/`SPIGOT`), and installs the matching `PlatformScheduler`. It shades
-`api`/`common`/`tools`/`bukkit` exactly once and bundles the thin platform jars, producing the single
-universal jar distributed to server owners. It compiles against the Folia API only — the
+`api`/`common`/`tools`/`bukkit` into the single
+universal jar distributed to server owners, and holds the region aware Folia scheduler. It compiles against the Folia API only — the
 superset that provides every Bukkit/Paper/Folia type the bundled schedulers reference.
 
 ---
@@ -214,8 +196,8 @@ Every provider operation returns a `CompletableFuture` and completes on an async
 thread. Thread confined Bukkit calls (inventories, entities) must be executed back on the
 server thread. To stay correct across platforms, shared code never touches the Bukkit
 scheduler directly — it goes through `bukkit.scheduler.Schedulers`
-(`runForEntity`, `runAsync`, `runAsyncAtFixedRate`), which each platform module backs with its
-own `PlatformScheduler`. On Folia this maps to the region/global schedulers; on Spigot and
+(`runForEntity`, `runAsync`, `runAsyncAtFixedRate`), which the engine backs with the
+`PlatformScheduler` of the running server. On Folia this maps to the region/global schedulers; on Spigot and
 Paper it maps to the classic Bukkit scheduler.
 
 ---
@@ -248,7 +230,7 @@ touching any Bukkit API.
 ## 8. Publishing model
 
 Shared publishing configuration (group `io.github.mcvalac`, version, repositories,
-credentials, and POM) lives in the root `build.gradle` and is inherited by the three published
+credentials, and POM) comes from the convention plugin the root `build.gradle` applies and is inherited by the four published
 modules. Consumers add the GitHub Packages registry for `MCValac/mcbackpack` and declare
 `mcbackpack-api`, `mcbackpack-common`, and `mcbackpack-bukkit` as `compileOnly` dependencies — see
 [Developer API Usage](api.md) and [Environment Variables](environment.md).

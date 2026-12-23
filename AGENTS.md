@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcbackpack. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Agent Entry File
@@ -15,8 +15,8 @@ updated: 2026-12-04
 
 ## Tech Stack
 
-- Java 25 toolchain from the `io.github.mcengine.build-logic` convention plugin (`build.gradle`, `settings.gradle`).
-- Gradle wrapper, Shadow for the engine jar, JUnit `6.1.0` tests in `common` and `tools`.
+- Java 25 toolchain from the `io.github.mcengine.build-logic` 0.3.0 convention plugin (`build.gradle`).
+- Gradle wrapper, Shadow for the engine jar, JUnit tests in `common` and `tools`.
 - Minecraft API 26.3: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
 
 ## Repository Map
@@ -27,8 +27,7 @@ updated: 2026-12-04
 | `common/` | Provider, storage backends, account keys, central REST client. |
 | `tools/` | Pure-Java MCAgents AI tools. |
 | `bukkit/` | Shared Bukkit implementation and the scheduler abstraction. |
-| `platforms/{spigotmc,papermc,foliamc}/` | Thin entry points. |
-| `platforms/engine/` | Universal entry point and the only distributed jar. |
+| `platforms/engine/` | Entry point, Folia scheduler, `plugin.yml`, `config.yml` and the only distributed jar. |
 | `wiki/`, `README.md` | Human documentation. |
 | `.github/workflows/` | Publish and release workflows. |
 
@@ -37,7 +36,6 @@ updated: 2026-12-04
 - `api` and `common` never import a platform type: [Module Layout and Boundaries](.agents/architecture/module-layout.md).
 - MCIdentity and MCAgents are bound at runtime, never in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
 - Player and inventory work goes through `Schedulers`, so Folia stays safe: [FoliaMC Concurrency](.agents/platforms/foliamc/foliamc-concurrency.md).
-- The four platform descriptors stay in step: [Plugin Descriptors](.agents/platforms/plugin-descriptors.md).
 
 ## External Integrations
 
@@ -48,7 +46,7 @@ updated: 2026-12-04
 
 ### Architecture and Integrations
 
-- [Module Layout and Boundaries](.agents/architecture/module-layout.md): the eight modules and what each may depend on
+- [Module Layout and Boundaries](.agents/architecture/module-layout.md): the five modules and what each may depend on
 - [Host Bridges](.agents/bukkit/host-bridges.md): MCIdentity and MCAgents bindings
 
 ### Build, CI, Conventions
@@ -61,7 +59,7 @@ updated: 2026-12-04
 
 ### Platforms and Wiki
 
-- [Plugin Descriptors](.agents/platforms/plugin-descriptors.md): `plugin.yml` and `config.yml` parity
+- [Plugin Descriptors](.agents/platforms/plugin-descriptors.md): `plugin.yml` and `config.yml`
 - [PaperMC Concurrency](.agents/platforms/papermc/papermc-concurrency.md): scheduler on Spigot and Paper
 - [FoliaMC Concurrency](.agents/platforms/foliamc/foliamc-concurrency.md): scheduler on Folia
 - [Wiki Sync Rules](.agents/wiki/wiki-sync-rules.md): which wiki page a change must update

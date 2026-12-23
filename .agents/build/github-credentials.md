@@ -8,8 +8,8 @@ related:
   - "[[gradle-build]]"
   - "[[host-bridges]]"
 source-paths:
-  - settings.gradle
-updated: 2026-12-04
+  - build.gradle
+updated: 2026-12-22
 ---
 
 # GitHub Credentials
@@ -22,13 +22,10 @@ provides:
 | `GITHUB_ACTOR` | Username. |
 | `GITHUB_TOKEN` | Password or token. Publishing needs the `write:packages` scope. |
 
-They are read in two places:
-
-- `settings.gradle`, to resolve the MCEngine convention plugin from
-  `https://maven.pkg.github.com/MCEngine/gradle-plugin`.
-- The convention plugin's publishing setup, to publish the library modules to the
-  `MCValac/mcbackpack` package repository.
+Only publishing reads them: the convention plugin publishes the library modules to the
+`MCValac/mcbackpack` package repository. A plain build needs no credentials, because the
+convention plugin comes from the Gradle Plugin Portal.
 
 Do not add another authenticated repository for a plugin dependency. Plugins are
 bound at runtime instead; see [[host-bridges|Host Bridges]].
-To build or publish locally, export both variables yourself.
+To publish locally, export both variables yourself.

@@ -1,6 +1,6 @@
 ---
 name: Plugin Descriptors
-description: The plugin.yml and config.yml files of the four platform modules and what must stay in step across them.
+description: The plugin.yml and config.yml files of the universal jar.
 tags:
   - agents/domain
   - area/platforms
@@ -10,15 +10,12 @@ related:
   - "[[foliamc-concurrency]]"
 source-paths:
   - platforms/engine/src/main/resources/
-  - platforms/spigotmc/src/main/resources/
-  - platforms/papermc/src/main/resources/
-  - platforms/foliamc/src/main/resources/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Plugin Descriptors
 
-Each of `platforms/engine`, `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` holds its own `plugin.yml` and `config.yml` under `src/main/resources/`. Only the engine jar is distributed.
+`platforms/engine/src/main/resources/` holds the one `plugin.yml` and the one `config.yml`.
 
 ## plugin.yml
 
@@ -34,5 +31,4 @@ Each of `platforms/engine`, `platforms/spigotmc`, `platforms/papermc` and `platf
 
 ## Rules and Invariants
 
-- A new permission node, command, driver or config block goes into all four descriptors. ^descriptor-sync
-- The `plugin.yml` files are not identical (each names its own entry point); keep the permissions, `softdepend` and `libraries:` blocks aligned.
+- A literal `$` in `plugin.yml` is written `\$`, because the build expands the file.

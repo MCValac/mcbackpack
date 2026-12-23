@@ -294,9 +294,9 @@ useful pieces for an integrating plugin are:
   (`runForEntity`, `runAsync`, `runAsyncAtFixedRate`) installed by the plugin at enable, so
   shared code stays correct on Spigot, Paper, and Folia.
 
-Each platform entry point extends
+The plugin entry point extends
 `io.github.mcvalac.mcbackpack.bukkit.AbstractMCBackpackPlugin`, which wires the database,
-provider, listeners, and the `/bp` command; a platform module only supplies its
+provider, listeners, and the `/bp` command; it only supplies the
 `PlatformScheduler`.
 
 ---

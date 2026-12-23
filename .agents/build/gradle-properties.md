@@ -9,7 +9,7 @@ related:
   - "[[gradle-build]]"
 source-paths:
   - gradle.properties
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Gradle Properties

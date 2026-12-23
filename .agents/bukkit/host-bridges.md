@@ -10,13 +10,13 @@ related:
 source-paths:
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/integration/
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/agents/
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
 # Host Bridges
 
 `plugin.yml` lists `MCIdentity`, `MCAgents`, `MCMultiverse` and `MCRealm` under
-`softdepend`. None of them is required, and none appears in any `build.gradle`.
+`softdepend`. None of them is required, and none appears in any build file.
 
 ## MCIdentity
 

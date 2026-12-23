@@ -24,14 +24,14 @@ see [Configuration](configuration.md); for build and publishing variables see
 |---|---|---|
 | JDK | 25 | The Gradle toolchain provisions it automatically. |
 | Gradle | 9.5.0 | Use the bundled wrapper (`./gradlew`); no local install needed. |
-| GitHub Packages access | — | Needed to resolve the shared `io.github.mcengine.build-logic` convention plugin, and to **publish** the library artifacts. See [Environment Variables](environment.md). |
+| GitHub Packages access | — | Needed only to **publish** the library artifacts. See [Environment Variables](environment.md). |
 
-The build compiles against Minecraft 26.3: `spigot-api` 26.3, `paper-api` 26.3 and
+The build compiles against Minecraft 26.3: `spigot-api` 26.3 and
 `folia-api` 26.3, the same API line as MCAgents. The shared build logic (Java 25
 toolchain, UTF-8, GitHub Packages publishing, Shadow) comes from the
-[`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.1.0
-convention plugin. Building and publishing read the `GITHUB_ACTOR` and `GITHUB_TOKEN`
-environment variables; the token needs `read:packages`, and `write:packages` to publish.
+[`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.3.0
+convention plugin, from the Gradle Plugin Portal. Publishing reads the `GITHUB_ACTOR` and
+`GITHUB_TOKEN` environment variables; the token needs `write:packages`.
 
 ---
 
@@ -39,7 +39,7 @@ environment variables; the token needs `read:packages`, and `write:packages` to 
 
 | Requirement | Version | Notes |
 |---|---|---|
-| Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar (the `engine` central loader) runs on all three; it detects the server at enable time. |
+| Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar runs on all three; it detects the server at enable time. |
 | Minecraft | `api-version: '1.20'` or newer | Declared in the engine `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 

@@ -4,7 +4,7 @@ description: How the agent docs of mcbackpack are organized and how to keep them
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status open-work history-index"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Maintain Agent Docs
@@ -28,7 +28,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcbackpack.
 | `.agents/build/` | Gradle build, properties and GitHub credentials. |
 | `.agents/ci/` | GitHub Actions workflows. |
 | `.agents/conventions/` | Code style. |
-| `.agents/platforms/` | Plugin descriptors and per-platform concurrency. |
+| `.agents/platforms/` | Plugin descriptor and per-platform concurrency. |
 | `.agents/wiki/` | Rules for syncing `wiki/` and `README.md`. |
 | `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
