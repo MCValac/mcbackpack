@@ -1,5 +1,7 @@
 package io.github.mcvalac.mcbackpack.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,14 +17,14 @@ class BackpackToolsTest {
 
     private final FakePort port = new FakePort();
     private final UUID player = UUID.randomUUID();
-    private final ToolCaller caller = new ToolCaller(ToolCaller.PLAYER_TYPE, player.toString());
+    private final ToolCaller caller = ToolCaller.player(player);
 
     @Test
     void everyToolRefusesCallersThatAreNotOnlinePlayers() {
-        for (PluginTool tool : BackpackTools.all(port)) {
-            assertEquals(BackpackTools.NOT_A_PLAYER, tool.execute(Map.of(), ToolCaller.UNKNOWN).join());
+        for (AgentTool tool : BackpackTools.all(port)) {
+            assertEquals(BackpackTools.NOT_A_PLAYER, tool.execute(Map.of(), new ToolCaller(null, null)).join());
             assertEquals(BackpackTools.NOT_A_PLAYER,
-                    tool.execute(Map.of(), new ToolCaller(ToolCaller.SERVER_TYPE, "x")).join());
+                    tool.execute(Map.of(), ToolCaller.SERVER).join());
             assertEquals(BackpackTools.NOT_A_PLAYER, tool.execute(Map.of(), caller).join());
             assertEquals(List.of(BackpackTools.CATEGORY_ID), tool.getCategories());
             assertTrue(tool.getName().startsWith("mcbackpack_"));
@@ -66,7 +68,7 @@ class BackpackToolsTest {
     void aFailingServerAnswersWithAnError() {
         port.online.add(player);
         port.failing = true;
-        for (PluginTool tool : BackpackTools.all(port)) {
+        for (AgentTool tool : BackpackTools.all(port)) {
             String answer = tool.execute(Map.of(), caller).join();
             assertTrue(answer.startsWith("Error:"), answer);
             assertFalse(answer.contains("down"));

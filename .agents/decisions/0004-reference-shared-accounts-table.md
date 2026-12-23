@@ -18,14 +18,14 @@ Several plugins keyed by `account_type` and `account_uuid` share one `accounts` 
 
 ## Decision
 
-The `accounts` table is created from `common/src/main/resources/schema/accounts/{dialect}.sql`, byte for byte identical across plugins and pinned by a SHA-256 test. An owner is registered before a backpack is created for it or claimed by it, and `mcbackpacks` has a composite foreign key to `accounts`. MCMultiverse and MCRealm are soft dependencies so they enable first.
+The `accounts` table is created by the MCLibs `SharedAccounts`, the one place its statements are written. An owner is registered before a backpack is created for it or claimed by it, and `mcbackpacks` has a composite foreign key to `accounts`. MCMultiverse and MCRealm are soft dependencies so they enable first.
 
 ## Consequences
 
-- A new SQL dialect needs its canonical schema file, copied byte for byte.
+- A new SQL dialect needs support in MCLibs' `SharedAccounts` first.
 - The in-place owner column migration was removed; databases start empty.
 
 ## Evidence
 
-- `common/src/test/java/io/github/mcvalac/mcbackpack/common/db/sql/SharedAccountsTest.java`
+- `common/src/main/java/io/github/mcvalac/mcbackpack/common/db/sql/SqlDialect.java`
 - [[2026-11-14-shared-accounts]]

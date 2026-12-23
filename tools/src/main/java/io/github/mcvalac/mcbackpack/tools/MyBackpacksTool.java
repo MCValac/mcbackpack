@@ -1,5 +1,9 @@
 package io.github.mcvalac.mcbackpack.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -8,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
  * Lists the backpacks the calling player's account owns. Read-only, for players, and limited
  * to the caller's own data: no argument names another player.
  */
-public final class MyBackpacksTool implements PluginTool {
+public final class MyBackpacksTool implements AgentTool {
 
     /** The name the AI calls this tool by. */
     public static final String NAME = "mcbackpack_list_my_backpacks";
@@ -52,8 +56,13 @@ public final class MyBackpacksTool implements PluginTool {
     }
 
     @Override
+    public String getPermission() {
+        return BackpackTools.PERMISSION_PREFIX + NAME;
+    }
+
+    @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
-        int limit = Arguments.integer(arguments, "limit", 10, 1, MAX_LIMIT);
+        int limit = ToolArguments.integer(arguments, "limit", 10, 1, MAX_LIMIT);
         return BackpackTools.onlinePlayer(port, caller)
                 .thenCompose(player -> player.isEmpty()
                         ? CompletableFuture.completedFuture(BackpackTools.NOT_A_PLAYER)

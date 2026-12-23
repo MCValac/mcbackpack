@@ -1,23 +1,19 @@
 package io.github.mcvalac.mcbackpack.bukkit.agents;
 
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
-import io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers;
+import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import io.github.mcvalac.mcbackpack.common.account.PlayerAccounts;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.tools.BackpackSummary;
 import io.github.mcvalac.mcbackpack.tools.BackpackToolPort;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,21 +35,23 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
 
     private final Plugin plugin;
     private final MCBackpackProvider provider;
-    private final PlayerAccounts accounts;
-    private final NamespacedKey uuidKey;
+    private final BackpackKeys keys;
+    private final PlatformScheduler scheduler;
 
     /**
      * Creates the port.
      *
-     * @param plugin   The MCBackpack plugin.
-     * @param provider The backpack provider.
-     * @param accounts The resolver for a player's account.
+     * @param plugin    The MCBackpack plugin.
+     * @param provider  The backpack provider.
+     * @param keys      The item keys.
+     * @param scheduler The server's scheduler.
      */
-    public BukkitBackpackToolPort(Plugin plugin, MCBackpackProvider provider, PlayerAccounts accounts) {
+    public BukkitBackpackToolPort(Plugin plugin, MCBackpackProvider provider, BackpackKeys keys,
+                                  PlatformScheduler scheduler) {
         this.plugin = plugin;
         this.provider = provider;
-        this.accounts = accounts;
-        this.uuidKey = new NamespacedKey(plugin, "backpack_uuid");
+        this.keys = keys;
+        this.scheduler = scheduler;
     }
 
     @Override
@@ -67,8 +65,7 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
         if (player == null) {
             return CompletableFuture.completedFuture(List.of());
         }
-        return accounts.of(playerUuid)
-                .thenCompose(account -> provider.listByAccount(account, limit))
+        return provider.listByAccount(Account.player(playerUuid), limit)
                 .thenCompose(backpacks -> onPlayerThread(player, () -> {
                     List<BackpackSummary> summaries = new ArrayList<>(backpacks.size());
                     for (BackpackData backpack : backpacks) {
@@ -84,28 +81,14 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
         if (player == null) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        return onPlayerThread(player, () -> heldBackpackUuid(player))
+        return onPlayerThread(player, () -> Optional.ofNullable(
+                        BackpackKeys.text(player.getInventory().getItemInMainHand(), keys.uuid())))
                 .thenCompose(uuid -> uuid.isEmpty()
                         ? CompletableFuture.completedFuture(Optional.<BackpackSummary>empty())
-                        : provider.open(uuid.get(), playerUuid.toString())
+                        : provider.open(uuid.get())
                                 .thenCompose(data -> data == null
                                         ? CompletableFuture.completedFuture(Optional.<BackpackSummary>empty())
                                         : onPlayerThread(player, () -> Optional.of(summarize(data)))));
-    }
-
-    /**
-     * Reads the identifier of the initialized backpack in the player's main hand.
-     */
-    private Optional<String> heldBackpackUuid(Player player) {
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        if (hand.getType() != Material.PLAYER_HEAD) {
-            return Optional.empty();
-        }
-        ItemMeta meta = hand.getItemMeta();
-        if (meta == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(meta.getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING));
     }
 
     /**
@@ -135,12 +118,9 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
     }
 
     private static ItemStack[] decode(String base64) {
-        if (base64 == null || base64.isEmpty()) {
-            return new ItemStack[0];
-        }
         try {
-            return InventorySerialization.fromBytes(Base64.getDecoder().decode(base64));
-        } catch (IOException | IllegalArgumentException e) {
+            return InventorySerialization.fromBase64(base64);
+        } catch (IOException e) {
             return new ItemStack[0];
         }
     }
@@ -148,9 +128,9 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
     /**
      * Runs a read on the player's own thread.
      */
-    private static <T> CompletableFuture<T> onPlayerThread(Player player, Supplier<T> read) {
+    private <T> CompletableFuture<T> onPlayerThread(Player player, Supplier<T> read) {
         CompletableFuture<T> result = new CompletableFuture<>();
-        Schedulers.runForEntity(player, () -> {
+        scheduler.runForEntity(player, () -> {
             try {
                 result.complete(read.get());
             } catch (RuntimeException e) {

@@ -11,16 +11,14 @@ import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
-import io.github.mcvalac.mcbackpack.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import io.github.mcvalac.mcbackpack.common.db.StoredAccount;
+import io.github.mcvalac.mcbackpack.common.security.PasswordHasher;
 import org.bson.Document;
+import org.bson.conversions.Bson;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.security.spec.KeySpec;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -28,8 +26,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 
 /**
  * MongoDB implementation of the {@link IMCBackpackDB} interface.
@@ -40,10 +36,6 @@ import javax.crypto.spec.PBEKeySpec;
  * </p>
  */
 public class MCBackpackMongoDB implements IMCBackpackDB {
-
-    private static final String PBKDF2_PREFIX = "pbkdf2$";
-    private static final int PBKDF2_ITERATIONS = 120_000;
-    private static final int PBKDF2_KEY_LENGTH = 256;
 
     private static final String COLLECTION = "mcbackpacks";
     private static final String FIELD_UUID = "backpack_uuid";
@@ -107,18 +99,6 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> create(String uuid, String texture, int size) {
-        return runAsync(() -> collection.updateOne(
-                Filters.eq(FIELD_UUID, uuid),
-                Updates.combine(
-                        Updates.setOnInsert(FIELD_UUID, uuid),
-                        Updates.setOnInsert(FIELD_TEXTURE, texture),
-                        Updates.setOnInsert(FIELD_SIZE, size)
-                ),
-                new UpdateOptions().upsert(true)));
-    }
-
-    @Override
     public CompletableFuture<BackpackData> open(String uuid) {
         return supplyAsync(null, () -> {
             Document doc = collection.find(Filters.eq(FIELD_UUID, uuid)).first();
@@ -131,20 +111,17 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
-        if (owner == null) {
-            return create(uuid, texture, size);
-        }
         return runAsync(() -> {
-            ensureAccount(owner);
-            collection.updateOne(
-                    Filters.eq(FIELD_UUID, uuid),
-                    Updates.combine(
-                            Updates.setOnInsert(FIELD_UUID, uuid),
-                            Updates.setOnInsert(FIELD_TEXTURE, texture),
-                            Updates.setOnInsert(FIELD_SIZE, size),
-                            Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
-                            Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid())
-                    ),
+            List<Bson> fields = new ArrayList<>(List.of(
+                    Updates.setOnInsert(FIELD_UUID, uuid),
+                    Updates.setOnInsert(FIELD_TEXTURE, texture),
+                    Updates.setOnInsert(FIELD_SIZE, size)));
+            if (owner != null) {
+                ensureAccount(owner);
+                fields.add(Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()));
+                fields.add(Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid().toString()));
+            }
+            collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.combine(fields),
                     new UpdateOptions().upsert(true));
         });
     }
@@ -161,7 +138,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
                     Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_ACCOUNT_TYPE, null)),
                     Updates.combine(
                             Updates.set(FIELD_ACCOUNT_TYPE, owner.type()),
-                            Updates.set(FIELD_ACCOUNT_UUID, owner.uuid())
+                            Updates.set(FIELD_ACCOUNT_UUID, owner.uuid().toString())
                     )).getModifiedCount() > 0;
         });
     }
@@ -175,10 +152,10 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     private void ensureAccount(Account owner) {
         Date now = new Date();
         accounts.updateOne(
-                Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()), Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid())),
+                Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()), Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid().toString())),
                 Updates.combine(
                         Updates.setOnInsert(FIELD_ACCOUNT_TYPE, owner.type()),
-                        Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid()),
+                        Updates.setOnInsert(FIELD_ACCOUNT_UUID, owner.uuid().toString()),
                         Updates.setOnInsert(FIELD_CREATED_AT, now),
                         Updates.setOnInsert(FIELD_UPDATED_AT, now)
                 ),
@@ -194,7 +171,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
             List<BackpackData> found = new ArrayList<>();
             for (Document doc : collection
                     .find(Filters.and(Filters.eq(FIELD_ACCOUNT_TYPE, owner.type()),
-                            Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid())))
+                            Filters.eq(FIELD_ACCOUNT_UUID, owner.uuid().toString())))
                     .sort(Sorts.ascending("_id"))
                     .limit(Math.max(1, limit))) {
                 found.add(read(doc));
@@ -216,20 +193,14 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
                 doc.getString(FIELD_PWD_HASH),
                 doc.get(FIELD_SIZE) instanceof Number number ? number.intValue() : 27,
                 doc.getString(FIELD_CONTENT),
-                Account.ofNullable(doc.getString(FIELD_ACCOUNT_TYPE), doc.getString(FIELD_ACCOUNT_UUID))
+                StoredAccount.read(doc.getString(FIELD_ACCOUNT_TYPE), doc.getString(FIELD_ACCOUNT_UUID))
         );
-    }
-
-    @Override
-    public CompletableFuture<BackpackData> open(String uuid, String playerUuid) {
-        // MongoDB implementation does not currently use player tracking, redirect to base
-        return open(uuid);
     }
 
     @Override
     public CompletableFuture<Void> setPwd(String uuid, String rawPassword) {
         return runAsync(() -> {
-            String saltedHash = generateSaltedHash(rawPassword);
+            String saltedHash = PasswordHasher.hash(rawPassword);
             collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_PWD_HASH, saltedHash));
         });
     }
@@ -245,13 +216,8 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
             if (storedHash == null) {
                 return true;
             }
-            return verifyPassword(inputRaw, storedHash);
+            return PasswordHasher.verify(inputRaw, storedHash);
         });
-    }
-
-    @Override
-    public CompletableFuture<Void> changePwd(String uuid, String newRaw) {
-        return setPwd(uuid, newRaw);
     }
 
     @Override
@@ -262,7 +228,7 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
                 return false;
             }
             String storedHash = doc.getString(FIELD_PWD_HASH);
-            if (storedHash != null && inputRaw != null && !verifyPassword(inputRaw, storedHash)) {
+            if (storedHash != null && inputRaw != null && !PasswordHasher.verify(inputRaw, storedHash)) {
                 return false;
             }
             collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_PWD_HASH, null));
@@ -274,12 +240,6 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     public CompletableFuture<Void> save(String uuid, String contentBase64) {
         return runAsync(() -> collection.updateOne(
                 Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_CONTENT, contentBase64)));
-    }
-
-    @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64, String playerUuid) {
-        // MongoDB implementation does not currently use player tracking, redirect to base
-        return save(uuid, contentBase64);
     }
 
     @Override
@@ -331,65 +291,5 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
                 return fallback;
             }
         }, executor);
-    }
-
-    private String generateSaltedHash(String password) {
-        try {
-            byte[] salt = new byte[16];
-            new SecureRandom().nextBytes(salt);
-
-            KeySpec spec = new PBEKeySpec(password.toCharArray(), salt, PBKDF2_ITERATIONS, PBKDF2_KEY_LENGTH);
-            SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            byte[] hash = skf.generateSecret(spec).getEncoded();
-
-            return PBKDF2_PREFIX + PBKDF2_ITERATIONS + "$" +
-                    Base64.getEncoder().encodeToString(salt) + "$" +
-                    Base64.getEncoder().encodeToString(hash);
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to hash password", e);
-        }
-    }
-
-    private boolean verifyPassword(String inputRaw, String storedHash) {
-        try {
-            if (storedHash.startsWith(PBKDF2_PREFIX)) {
-                String[] parts = storedHash.split("\\$");
-                if (parts.length != 4) return false;
-                int iterations = Integer.parseInt(parts[1]);
-                byte[] salt = Base64.getDecoder().decode(parts[2]);
-                byte[] expected = Base64.getDecoder().decode(parts[3]);
-
-                KeySpec spec = new PBEKeySpec(inputRaw.toCharArray(), salt, iterations, PBKDF2_KEY_LENGTH);
-                SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-                byte[] actual = skf.generateSecret(spec).getEncoded();
-                return MessageDigest.isEqual(actual, expected);
-            }
-
-            if (!storedHash.contains("$")) return false;
-            String[] parts = storedHash.split("\\$");
-            if (parts.length != 2) return false;
-            String salt = parts[0];
-            String expectedHex = parts[1];
-
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] actual = digest.digest((salt + inputRaw).getBytes(StandardCharsets.UTF_8));
-            byte[] expected = hexToBytes(expectedHex);
-            return expected != null && MessageDigest.isEqual(actual, expected);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    private byte[] hexToBytes(String hex) {
-        if (hex.length() % 2 != 0) return null;
-        byte[] bytes = new byte[hex.length() / 2];
-        for (int i = 0; i < hex.length(); i += 2) {
-            int high = Character.digit(hex.charAt(i), 16);
-            int low = Character.digit(hex.charAt(i + 1), 16);
-            if (high < 0 || low < 0) return null;
-            bytes[i / 2] = (byte) ((high << 4) + low);
-        }
-        return bytes;
     }
 }

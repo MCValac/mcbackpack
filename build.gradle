@@ -6,5 +6,6 @@ plugins {
 
 mcengineBuild {
     pluginName = 'MCBackpack'
+    packageRepositories = ['MCEngine/plugin-libs']
     publishedModules.add('tools')
 }

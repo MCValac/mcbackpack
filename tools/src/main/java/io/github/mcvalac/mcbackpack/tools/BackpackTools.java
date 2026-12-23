@@ -1,5 +1,8 @@
 package io.github.mcvalac.mcbackpack.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,6 +21,9 @@ public final class BackpackTools {
     public static final String CATEGORY_DESCRIPTION =
             "The calling player's own MCBackpack backpacks: which ones they own and what the one in their hand holds.";
 
+    /** The start of every tool's permission node; the tool name follows. */
+    static final String PERMISSION_PREFIX = "mcbackpack.tool.";
+
     /** The answer given to any caller that is not an online player. */
     static final String NOT_A_PLAYER = "Error: This tool is only available to an in-game player.";
 
@@ -33,7 +39,7 @@ public final class BackpackTools {
      * @param port The server port.
      * @return The tools.
      */
-    public static List<PluginTool> all(BackpackToolPort port) {
+    public static List<AgentTool> all(BackpackToolPort port) {
         return List.of(new MyBackpacksTool(port), new HeldBackpackTool(port));
     }
 

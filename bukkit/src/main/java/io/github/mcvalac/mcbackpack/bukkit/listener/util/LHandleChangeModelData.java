@@ -1,74 +1,55 @@
 package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 
+import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
+import io.github.mcvalac.mcbackpack.bukkit.item.ItemEdits;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.components.CustomModelDataComponent;
-import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.Plugin;
-
-import java.util.List;
 
 /**
- * Listens for inventory interactions to apply model data to backpacks.
+ * Applies model data when a player clicks a backpack with a model data applicator.
  */
 public class LHandleChangeModelData implements Listener {
 
-    private final NamespacedKey applicatorKey;
-    private final NamespacedKey uuidKey;
-    private final NamespacedKey modelDataKey;
+    private final BackpackKeys keys;
 
-    public LHandleChangeModelData(Plugin plugin) {
-        this.applicatorKey = new NamespacedKey(plugin, "backpack_model_data_applicator");
-        this.uuidKey = new NamespacedKey(plugin, "backpack_uuid");
-        this.modelDataKey = new NamespacedKey(plugin, "backpack_model_data");
+    /**
+     * Creates the listener.
+     *
+     * @param keys The item keys.
+     */
+    public LHandleChangeModelData(BackpackKeys keys) {
+        this.keys = keys;
     }
 
+    /**
+     * Applies the model data and uses up one applicator.
+     *
+     * @param event The click.
+     */
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        ItemStack cursor = event.getCursor();
-        ItemStack current = event.getCurrentItem();
-
-        if (cursor == null || cursor.getType() != Material.PAPER) return;
-        if (cursor.getItemMeta() == null || !cursor.getItemMeta().getPersistentDataContainer().has(applicatorKey, PersistentDataType.STRING)) {
+        String modelData = BackpackKeys.text(event.getCursor(), keys.modelDataApplicator());
+        ItemStack backpack = event.getCurrentItem();
+        if (modelData == null || BackpackKeys.text(backpack, keys.uuid()) == null) {
             return;
         }
-
-        if (current == null || current.getType() != Material.PLAYER_HEAD) return;
-        if (current.getItemMeta() == null || !current.getItemMeta().getPersistentDataContainer().has(uuidKey, PersistentDataType.STRING)) {
-            return;
-        }
-
         event.setCancelled(true);
 
         Player player = (Player) event.getWhoClicked();
-
-        String modelData = cursor.getItemMeta().getPersistentDataContainer().get(applicatorKey, PersistentDataType.STRING);
-        if (modelData == null || modelData.isBlank()) {
+        if (modelData.isBlank()) {
             player.sendMessage(ChatColor.RED + "Invalid model data.");
             return;
         }
 
-        ItemMeta backpackMeta = current.getItemMeta();
-        backpackMeta.getPersistentDataContainer().set(modelDataKey, PersistentDataType.STRING, modelData);
-
-        CustomModelDataComponent customModelData = backpackMeta.getCustomModelDataComponent();
-        customModelData.setStrings(List.of(modelData));
-        backpackMeta.setCustomModelDataComponent(customModelData);
-        current.setItemMeta(backpackMeta);
-
-        if (cursor.getAmount() > 1) {
-            cursor.setAmount(cursor.getAmount() - 1);
-            event.getView().setCursor(cursor);
-        } else {
-            event.getView().setCursor(null);
-        }
+        ItemMeta meta = backpack.getItemMeta();
+        ItemEdits.setModelData(meta, keys, modelData);
+        backpack.setItemMeta(meta);
+        ItemEdits.takeOneFromCursor(event);
 
         player.sendMessage(ChatColor.GREEN + "Model data applied.");
         player.updateInventory();

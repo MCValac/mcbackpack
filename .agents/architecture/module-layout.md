@@ -8,6 +8,7 @@ related:
   - "[[host-bridges]]"
   - "[[gradle-build]]"
   - "[[plugin-descriptors]]"
+  - "[[platform-scheduling]]"
 source-paths:
   - api/
   - common/
@@ -27,23 +28,22 @@ wired with `project(':name')` references, never with published coordinates.
 
 | Module | Path | Publishes | Holds |
 |---|---|---|---|
-| api | `api/` | yes | Interfaces and data models only: `IMCBackpackProvider`, `api.db.IMCBackpackDB`, `api.model.BackpackData`, `api.model.Account`. |
-| common | `common/` | yes | `MCBackpackProvider`, `common.account.PlayerAccounts`, the backends in `common.db.*` (SQLite, MySQL, PostgreSQL, MongoDB, shared SQL helpers in `common.db.sql`) and the central REST client in `common.central`. |
-| tools | `tools/` | yes | Pure Java MCAgents AI tools (`MyBackpacksTool`, `HeldBackpackTool`) and `MCAgentsToolAdapter`, which presents them to MCAgents by reflection. |
-| bukkit | `bukkit/` | yes | Shared Bukkit implementation on the plain Spigot API: `AbstractMCBackpackPlugin`, commands, listeners, managers, the tab completer, utilities, the `bukkit.scheduler` abstraction, `bukkit.integration` (MCIdentity, account binding) and `bukkit.agents` (MCAgents). |
-| engine | `platforms/engine/` | no | `MCBackpackEnginePlugin` detects SpigotMC, PaperMC or Folia at enable time and installs the matching scheduler; `FoliaPlatformScheduler`; `plugin.yml` and `config.yml`. Shades the other modules into `MCBackpack-{version}.jar`, the only distributed jar. Compiles against the Folia API. |
+| api | `api/` | yes | Interfaces and data models only: `IMCBackpackProvider`, `api.db.IMCBackpackDB`, `api.model.BackpackData`. |
+| common | `common/` | yes | `MCBackpackProvider`, the backends in `common.db.*` (`sql.AbstractSqlBackpackDB` with one `SqlDialect` per database behind SQLite, MySQL and PostgreSQL; MongoDB), `common.security.PasswordHasher` and the central REST backend in `common.central`. |
+| tools | `tools/` | yes | Pure Java AI tools (`MyBackpacksTool`, `HeldBackpackTool`) on the MCLibs `AgentTool` contract, and `BackpackToolPort`, what they read from the server. |
+| bukkit | `bukkit/` | yes | The plugin on every server, on the plain Spigot API: `MCBackpackPlugin`, `BackpackDatabases`, commands, listeners, managers, the tab completer, `bukkit.item` (item keys and edits), `bukkit.util`, `bukkit.integration` (MCIdentity) and `bukkit.agents` (the tools' server port). |
+| engine | `platforms/engine/` | no | `plugin.yml` and `config.yml`, no Java but `PluginDescriptorTest`. Shades the other modules into `MCBackpack-{version}.jar`, the only distributed jar. |
 
 ## Boundaries
 
 - `api` and `common` stay pure Java and expose async work as `CompletableFuture`.
 - `api` holds only interfaces and data models.
-- `common` holds storage and account keys. No platform type.
+- `common` holds storage. No platform type.
 - `bukkit` compiles against `spigot-api` only and never names a Paper or Folia API.
-- `platforms/engine` is the only place that names a Folia type.
-- Bukkit code schedules through `bukkit.scheduler.Schedulers`, never through a
-  platform scheduler directly.
-- Other plugins are bound at runtime, never declared in a `build.gradle`. See
-  [[host-bridges|Host Bridges]].
+- Code schedules through the MCLibs `PlatformScheduler`; see [[platform-scheduling|Platform Scheduling]].
+- Code other MCEngine family plugins also need comes from MCLibs, `compileOnly` and never
+  shaded; see [[0005-shared-code-from-mclibs]]. No other plugin is declared in a
+  `build.gradle`; see [[host-bridges|Host Bridges]].
 
 ## Build and publishing
 

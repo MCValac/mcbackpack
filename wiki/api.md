@@ -51,6 +51,9 @@ repositories {
 }
 ```
 
+MCLibs is published to `https://maven.pkg.github.com/MCEngine/plugin-libs`. Add a second
+`maven` block like the one above for it.
+
 ### 1.2 Declare the dependencies (`compileOnly`)
 
 MCBackpack is present on the server at runtime, so you compile against it but do **not**
@@ -61,9 +64,12 @@ bundle/shade it — use the `compileOnly` configuration. The published coordinat
 // build.gradle
 dependencies {
     // MCBackpack — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcvalac:mcbackpack-api:1.3.0'      // interfaces & models
-    compileOnly 'io.github.mcvalac:mcbackpack-common:1.3.0'   // MCBackpackProvider + data layer
-    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:1.3.0'   // shared Bukkit implementation
+    compileOnly 'io.github.mcvalac:mcbackpack-api:3.0.0'      // interfaces & models
+    compileOnly 'io.github.mcvalac:mcbackpack-common:3.0.0'   // MCBackpackProvider + data layer
+    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:3.0.0'   // shared Bukkit implementation
+
+    // MCLibs — Account, the owner type of the API, comes from here.
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
@@ -122,8 +128,8 @@ String backpackUuid = java.util.UUID.randomUUID().toString();
 // Create a new backpack record: a 27-slot backpack with the given head texture.
 provider.create(backpackUuid, base64Texture, 27);
 
-// Read it back. The player-tracked overload lets locking backends record the actor.
-provider.open(backpackUuid, player.getUniqueId().toString()).thenAccept(data -> {
+// Read it back.
+provider.open(backpackUuid).thenAccept(data -> {
     if (data == null) {
         return;                          // no such backpack
     }
@@ -137,8 +143,8 @@ provider.open(backpackUuid, player.getUniqueId().toString()).thenAccept(data -> 
 
 ```java
 // contentBase64 is a Base64-serialized ItemStack[] (see InventorySerialization in the
-// bukkit module). The player-tracked overload authorizes the write on locking backends.
-provider.save(backpackUuid, contentBase64, player.getUniqueId().toString());
+// bukkit module).
+provider.save(backpackUuid, contentBase64);
 ```
 
 ### 2.3 Password protection
@@ -148,7 +154,7 @@ backends never return the stored hash — always verify through `checkPwd` rathe
 `getPwdHash()` yourself.
 
 ```java
-provider.setPwd(backpackUuid, rawPassword);                 // set (fails silently if already set)
+provider.setPwd(backpackUuid, rawPassword);                 // set, replacing any old one
 provider.checkPwd(backpackUuid, rawInput).thenAccept(ok -> { /* true when correct */ });
 provider.changePwd(backpackUuid, newRawPassword);           // replace
 provider.deletePwd(backpackUuid, rawInput)                  // remove; pass null to force (op)
@@ -164,12 +170,12 @@ provider.setTexture(backpackUuid, newBase64Texture);
 ### 2.5 Owner accounts
 
 Every backpack records the account that owns it, as an `Account(type, uuid)` from
-`io.github.mcvalac.mcbackpack.api.model`: always `player` + the player UUID. The
+MCLibs (`io.github.mcengine.mclibs.api.account`): always `player` + the player UUID. The
 `(account_type, account_uuid)` pair stays in every contract, so other account types can
 still be passed to the provider.
 
 ```java
-import io.github.mcvalac.mcbackpack.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 
 Account owner = Account.player(player.getUniqueId());
 
@@ -182,9 +188,6 @@ provider.listByAccount(owner, 50).thenAccept(backpacks -> { /* BackpackData list
 // Record an owner on a backpack that has none yet (one created before 1.3.0).
 provider.claim(backpackUuid, owner).thenAccept(claimed -> { /* true when recorded */ });
 ```
-
-Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns the
-`PlayerAccounts` resolver that picks the right account for a player.
 
 <details>
 <summary><strong>Full <code>IMCBackpackProvider</code> method reference</strong></summary>
@@ -199,7 +202,7 @@ Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns
 <details>
 <summary><code>create(String uuid, String texture, int size, Account owner)</code></summary>
 
-- **Description**: Creates a new backpack record owned by an account. The default implementation ignores the owner, so a backend written for 1.2.0 still compiles.
+- **Description**: Creates a new backpack record owned by an account.
 - **Return Type**: `CompletableFuture<Void>`
 </details>
 
@@ -218,9 +221,9 @@ Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns
 </details>
 
 <details>
-<summary><code>open(String uuid)</code> / <code>open(String uuid, String playerUuid)</code></summary>
+<summary><code>open(String uuid)</code></summary>
 
-- **Description**: Loads a backpack. The player-tracked overload passes the acting player's UUID to backends that track locks/logs; the single-argument form delegates with a null player.
+- **Description**: Loads a backpack.
 - **Return Type**: `CompletableFuture<BackpackData>` (null when not found)
 </details>
 
@@ -253,7 +256,7 @@ Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns
 </details>
 
 <details>
-<summary><code>save(String uuid, String contentBase64)</code> / <code>save(String uuid, String contentBase64, String playerUuid)</code></summary>
+<summary><code>save(String uuid, String contentBase64)</code></summary>
 
 - **Description**: Persists the serialized inventory contents.
 - **Return Type**: `CompletableFuture<Void>`
@@ -283,21 +286,15 @@ Inside MCBackpack's own plugin, `AbstractMCBackpackPlugin#getAccounts()` returns
 
 ## 3. Bukkit Integration
 
-The `bukkit` module holds MCBackpack's shared, platform-independent implementation. The most
-useful pieces for an integrating plugin are:
+The `bukkit` module is the plugin itself. For an integrating plugin it holds:
 
-- `io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization` — convert an
-  `ItemStack[]` to/from the Base64 form stored by `save`/`open`.
-- `io.github.mcvalac.mcbackpack.bukkit.util.SkullTextures` — apply a Base64 Mojang texture to a
-  `SkullMeta` using the plain Spigot profile API.
-- `io.github.mcvalac.mcbackpack.bukkit.scheduler.Schedulers` — the platform-agnostic scheduler
-  (`runForEntity`, `runAsync`, `runAsyncAtFixedRate`) installed by the plugin at enable, so
-  shared code stays correct on Spigot, Paper, and Folia.
+- `io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization` — `toBase64` and
+  `fromBase64` convert an `ItemStack[]` to and from the form stored by `save`/`open`.
+- `io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentitySupport` — the profession helper
+  of the next section.
 
-The plugin entry point extends
-`io.github.mcvalac.mcbackpack.bukkit.AbstractMCBackpackPlugin`, which wires the database,
-provider, listeners, and the `/bp` command; it only supplies the
-`PlatformScheduler`.
+Head textures and scheduling come from [MCLibs](https://github.com/MCEngine/plugin-libs):
+`SkullTextures` and `PlatformSchedulers` in `plugin-libs-bukkit`.
 
 ---
 

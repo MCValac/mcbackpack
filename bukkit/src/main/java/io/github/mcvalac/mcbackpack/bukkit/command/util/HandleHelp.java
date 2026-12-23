@@ -33,8 +33,7 @@ public class HandleHelp implements IBackpackCommandHandle {
      */
     @Override
     public void invoke(CommandSender sender, String[] args) {
-        String header = ChatColor.GOLD + "" + ChatColor.BOLD + "MCBackpack Commands";
-        sender.sendMessage(header);
+        sender.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "MCBackpack Commands");
 
         for (Map.Entry<String, IBackpackCommandHandle> entry : manager.getSubcommands().entrySet()) {
             String name = entry.getKey();
@@ -43,12 +42,7 @@ public class HandleHelp implements IBackpackCommandHandle {
             if (name.equalsIgnoreCase("help")) continue;
 
             if (handle.getPermission() == null || sender.hasPermission(handle.getPermission())) {
-                String fullCommand = "/bp " + name;
-
-                String cmdText = ChatColor.YELLOW + fullCommand + " ";
-                String helpMsg = ChatColor.GRAY + handle.getHelp();
-
-                sender.sendMessage(cmdText + helpMsg);
+                sender.sendMessage(ChatColor.YELLOW + "/bp " + name + " " + ChatColor.GRAY + handle.getHelp());
             }
         }
     }

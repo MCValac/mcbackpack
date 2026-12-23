@@ -1,10 +1,11 @@
 name: ${name}
 version: ${version}
-main: io.github.mcvalac.mcbackpack.engine.MCBackpackEnginePlugin
+main: io.github.mcvalac.mcbackpack.bukkit.MCBackpackPlugin
 api-version: '1.20'
 author: MCValac
 description: Universal MCBackpack plugin for SpigotMC, PaperMC, and FoliaMC.
 folia-supported: true
+depend: [MCLibs]
 softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]
 
 commands:

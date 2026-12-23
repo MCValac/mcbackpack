@@ -33,3 +33,12 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone. Only the engine jar was ever shipped, and its `plugin.yml` and `config.yml` are unchanged. `FoliaPlatformScheduler` moved to `platforms/engine`.
 - The unused version catalog and the POM's website and developer links are gone; the POM names the repository.
 - `./gradlew build` passes with the same 19 tests, and the engine jar holds the same resources and classes as before apart from the removed entry points.
+
+### Task 2: refactor/single-responsibility
+
+- Tests came first: a full backpack round trip and the stored layout on SQLite, and a pinned stored password hash, both passing on the old code.
+- MCBackpack depends on MCLibs ([[0005-shared-code-from-mclibs]]). Its copies of the agent contract and adapter, the schedulers, the head textures, the account key, the shared `accounts` schema and the central HTTP client are gone.
+- SQLite, MySQL and PostgreSQL share `AbstractSqlBackpackDB`; `SqlDialect` holds what differs, and `SqlDialectTest` pins the statements of the two servers no test connects to.
+- `PasswordHasher` replaces four copies of the hashing. The older SHA-256 `salt$hex` format is not read any more, and the unused `playerUuid` overloads are gone.
+- One `MCBackpackPlugin` in `bukkit` replaces the abstract class and the engine class. Commands share `PlayerCommand` and `HeldBackpackCommand`, listeners share `BackpackKeys` and `ItemEdits`, and `BackpackHolder` builds the one inventory two listeners built.
+- Table layouts, item keys, commands, permission nodes and config keys are unchanged. A central server without a URL or token now stops the plugin at startup.

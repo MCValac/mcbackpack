@@ -8,9 +8,9 @@ updated: 2026-12-22
 
 # Known Issues
 
-## No Tests Outside common and tools ^no-bukkit-tests
+## No Live Server Test ^no-live-test
 
-- **Where:** `api/`, `bukkit/`, `platforms/`
-- **Symptom:** only `common` and `tools` have unit tests; commands, listeners, schedulers and the entry point have none, and no live server run is recorded.
+- **Where:** `bukkit/`, and the MySQL, PostgreSQL and MongoDB backends in `common/`
+- **Symptom:** commands, listeners and the entry point run in no test, only their parts that need no server; the three database servers are never connected to. No live server run is recorded.
 - **Workaround:** none.
 - **Evidence:** [[gradle-build#Tests]].

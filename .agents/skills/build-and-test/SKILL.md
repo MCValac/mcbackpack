@@ -17,6 +17,7 @@ Outcome: every module compiled, all unit tests run, and `MCBackpack-{version}.ja
 
 ## Prerequisites
 
+- `GITHUB_ACTOR` and `GITHUB_TOKEN` exported, for the MCLibs libraries: [[github-credentials|GitHub Credentials]].
 - A JDK able to run Gradle; the Java 25 toolchain is resolved through the Foojay plugin in `settings.gradle`.
 
 ## Steps

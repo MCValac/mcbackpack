@@ -1,5 +1,7 @@
 package io.github.mcvalac.mcbackpack.api.model;
 
+import io.github.mcengine.mclibs.api.account.Account;
+
 import java.util.Optional;
 
 /**

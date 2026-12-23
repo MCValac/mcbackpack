@@ -4,13 +4,16 @@ description: MCIdentity and MCAgents are soft dependencies bound through their o
 tags:
   - agents/decision
 date: 2026-11-08
-status: accepted
+status: superseded
 related:
   - "[[host-bridges]]"
   - "[[module-layout]]"
 ---
 
 # 0003 Bind Optional Plugins by Reflection
+
+> [!warning] Superseded
+> Replaced by [[0005-shared-code-from-mclibs]]. Only MCIdentity is still bound by reflection.
 
 ## Context
 

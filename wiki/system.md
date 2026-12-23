@@ -3,8 +3,7 @@
 [← Back to README](../README.md)
 
 This document describes how MCBackpack is structured internally: its Gradle multi module
-layout, the responsibilities of each layer, the data access model, the threading and scheduler
-abstraction, and the flow of a typical backpack operation. For the consumer facing API see
+layout, the responsibilities of each layer, the data access model, the threading model, and the flow of a typical backpack operation. For the consumer facing API see
 [Developer API Usage](api.md); for runtime options see [Configuration](configuration.md).
 
 **Contents**
@@ -14,7 +13,7 @@ abstraction, and the flow of a typical backpack operation. For the consumer faci
 3. [Module responsibilities](#3-module-responsibilities)
 4. [Data layer and backends](#4-data-layer-and-backends)
 5. [Provider lifecycle](#5-provider-lifecycle)
-6. [Threading and the scheduler abstraction](#6-threading-and-the-scheduler-abstraction)
+6. [Threading](#6-threading)
 7. [Data flow: opening a backpack](#7-data-flow-opening-a-backpack)
 8. [Publishing model](#8-publishing-model)
 
@@ -27,13 +26,14 @@ universal plugin jar by isolating platform independent logic from the platform s
 
 - The **contract** and **data** layers (`api`, `common`) are pure Java with no Bukkit
   dependency.
-- The **shared implementation** layer (`bukkit`) compiles against the plain Spigot API only.
-- The **engine** layer (`platforms/engine`) supplies the plugin entry point, detects the running
-  server at enable time, and installs the matching scheduler. It bundles the other modules into
-  the single universal jar — the only distributed artifact.
+- The **plugin** layer (`bukkit`) holds the entry point, commands and listeners, and compiles
+  against the plain Spigot API.
+- The **engine** layer (`platforms/engine`) bundles the other modules into the single
+  universal jar — the only distributed artifact.
 
-This keeps the business logic testable and reusable, and confines platform differences to a
-thin scheduler seam.
+Code other MCEngine family plugins also need — the scheduler, the AI contract, the shared
+`accounts` table, head textures, the central HTTP client — comes from the
+[MCLibs](https://github.com/MCEngine/plugin-libs) plugin, which must be installed.
 
 ---
 
@@ -44,8 +44,8 @@ graph TD
     api["api<br/>(interfaces & models)"]
     common["common<br/>(providers & DB backends)"]
     tools["tools<br/>(MCAgents AI tools)"]
-    bukkit["bukkit<br/>(shared Bukkit implementation)"]
-    engine["platforms/engine<br/>(entry point & universal jar)"]
+    bukkit["bukkit<br/>(the plugin)"]
+    engine["platforms/engine<br/>(universal jar)"]
 
     common --> api
     bukkit --> common
@@ -76,30 +76,22 @@ under `common.db.*` (SQLite, MySQL, PostgreSQL, MongoDB) and the Central REST cl
 
 ### tools
 
-The MCAgents AI tools (`mcbackpack_list_my_backpacks`, `mcbackpack_get_held_backpack`) and
-the reflective `MCAgentsToolAdapter` that exposes them as MCAgents `AITool`s. Pure Java: it
+The AI tools (`mcbackpack_list_my_backpacks`, `mcbackpack_get_held_backpack`). Pure Java: it
 reads backpacks through `BackpackToolPort`, which `bukkit` implements. See
 [MCAgents AI Tools](tools.md).
 
 ### bukkit
 
-The shared, platform independent Bukkit implementation: commands (the `/bp` command tree),
-listeners (interaction/GUI), managers, the tab completer, utilities
-(`InventorySerialization`, `SkullTextures`), the optional MCIdentity profession helper, the
-`AbstractMCBackpackPlugin` bootstrap, and the scheduler abstraction. It compiles against
-`compileOnly 'org.spigotmc:spigot-api'` and never references Paper or Folia specific APIs.
-The MCIdentity and MCAgents integrations are likewise reflective (`MCIdentityBridge`,
-`agents.MCAgentsBridge`), so this module has no compile dependency on either plugin. It
-takes `tools` as `compileOnly`; the engine bundles it.
+The plugin on every server: the `MCBackpackPlugin` entry point, commands (the `/bp` command
+tree), listeners (interaction/GUI), managers, the tab completer, `InventorySerialization`,
+and the optional MCIdentity profession helper. It compiles against the Spigot API and never
+references Paper or Folia specific APIs. MCIdentity is bound by reflection
+(`MCIdentityBridge`). It takes `tools` as `compileOnly`; the engine bundles it.
 
 ### engine
 
-In `platforms/engine`, `MCBackpackEnginePlugin` extends
-`AbstractMCBackpackPlugin`, detects the running server at enable time via reflection
-(`FOLIA`/`PAPER`/`SPIGOT`), and installs the matching `PlatformScheduler`. It shades
-`api`/`common`/`tools`/`bukkit` into the single
-universal jar distributed to server owners, and holds the region aware Folia scheduler. It compiles against the Folia API only — the
-superset that provides every Bukkit/Paper/Folia type the bundled schedulers reference.
+`platforms/engine` holds `plugin.yml` and `config.yml`, and shades
+`api`/`common`/`tools`/`bukkit` into the single universal jar distributed to server owners.
 
 ---
 
@@ -124,7 +116,7 @@ the raw value is never persisted, and remote backends never return the stored ha
 ### 4.1 Owner accounts
 
 The owner is the account of the player who initialized the backpack: always `player` + the
-player UUID (see `common.account.PlayerAccounts`). MCIdentity gives each player one
+player UUID (`Account.player(uuid)`). MCIdentity gives each player one
 character that wears one profession at a time, so the profession worn never changes the
 owner. It is recorded, never enforced: a backpack still opens for
 whoever holds the item.
@@ -152,15 +144,13 @@ MCRealm and every other plugin keyed by `account_type` + `account_uuid`:
 | `created_at` | `TIMESTAMP` | `TIMESTAMP` | `TIMESTAMPTZ` |
 | `updated_at` | `TIMESTAMP` | `TIMESTAMP`, `ON UPDATE CURRENT_TIMESTAMP` | `TIMESTAMPTZ` |
 
-The primary key is `(account_type, account_uuid)`. The `CREATE TABLE IF NOT EXISTS`
-statement of each dialect is `common/src/main/resources/schema/accounts/{dialect}.sql`,
-byte-identical to the copy in every plugin that shares the table, and
-`SharedAccountsTest` pins its SHA-256. Whichever plugin starts first creates the table;
+The primary key is `(account_type, account_uuid)`. MCLibs holds the
+statement of each dialect, so every plugin creates the same table. Whichever plugin starts first creates it;
 `plugin.yml` soft depends on MCMultiverse and MCRealm so that, when installed, they start
 first.
 
 `mcbackpacks` declares `FOREIGN KEY (account_type, account_uuid) REFERENCES accounts
-(account_type, account_uuid)`, and `common.db.sql.BackpackAccountColumns` inserts the owner
+(account_type, account_uuid)`, and `common.db.sql.AbstractSqlBackpackDB` inserts the owner
 into `accounts` if it is missing, in the same connection, before it creates or claims a
 backpack for it. SQLite connections turn `PRAGMA foreign_keys` on, and the PostgreSQL URL
 sets `stringtype=unspecified` so a bound account UUID string fills a `UUID` column. MongoDB
@@ -179,7 +169,7 @@ answers 404, which MCBackpack reads as "nothing claimed" and "no backpacks".
 
 `MCBackpackProvider` is a singleton created by the plugin once its configured database comes
 up. Consumers retrieve it through the static `MCBackpackProvider.getProvider()` accessor,
-which returns `null` until the database is ready. `AbstractMCBackpackPlugin` wires the
+which returns `null` until the database is ready. `MCBackpackPlugin` wires the
 database, provider, listeners, and the `/bp` command at enable, and the provider's `close()`
 shuts down the underlying connection at disable.
 
@@ -190,15 +180,14 @@ automatically once the server responds.
 
 ---
 
-## 6. Threading and the scheduler abstraction
+## 6. Threading
 
 Every provider operation returns a `CompletableFuture` and completes on an asynchronous
 thread. Thread confined Bukkit calls (inventories, entities) must be executed back on the
 server thread. To stay correct across platforms, shared code never touches the Bukkit
-scheduler directly — it goes through `bukkit.scheduler.Schedulers`
-(`runForEntity`, `runAsync`, `runAsyncAtFixedRate`), which the engine backs with the
-`PlatformScheduler` of the running server. On Folia this maps to the region/global schedulers; on Spigot and
-Paper it maps to the classic Bukkit scheduler.
+scheduler directly — it goes through the MCLibs `PlatformScheduler` of the running server.
+On Folia this maps to the region schedulers; on Spigot and Paper it maps to the classic
+Bukkit scheduler.
 
 ---
 
@@ -210,10 +199,10 @@ sequenceDiagram
     participant Cmd as /bp (bukkit)
     participant Provider as MCBackpackProvider (common)
     participant DB as IMCBackpackDB backend
-    participant Sched as Schedulers
+    participant Sched as PlatformScheduler (MCLibs)
 
     Player->>Cmd: run /bp or interact
-    Cmd->>Provider: open(uuid, playerUuid)
+    Cmd->>Provider: open(uuid)
     Provider->>DB: async read
     DB-->>Provider: BackpackData (or null)
     Provider-->>Cmd: CompletableFuture completes (async thread)

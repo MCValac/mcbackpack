@@ -1,6 +1,6 @@
 ---
 name: Host Bridges
-description: How the bukkit module binds to MCIdentity and MCAgents at runtime and why MCMultiverse and MCRealm are soft dependencies.
+description: How MCBackpack reaches MCLibs, MCAgents and MCIdentity, and why MCMultiverse and MCRealm are soft dependencies.
 tags:
   - agents/domain
   - area/bukkit
@@ -15,8 +15,9 @@ updated: 2026-12-22
 
 # Host Bridges
 
-`plugin.yml` lists `MCIdentity`, `MCAgents`, `MCMultiverse` and `MCRealm` under
-`softdepend`. None of them is required, and none appears in any build file.
+`plugin.yml` lists `MCLibs` under `depend`, and `MCIdentity`, `MCAgents`, `MCMultiverse`
+and `MCRealm` under `softdepend`. Only MCLibs is required, and only MCLibs appears in a
+build file; see [[0005-shared-code-from-mclibs]].
 
 ## MCIdentity
 
@@ -25,18 +26,19 @@ updated: 2026-12-22
 - The bridge resolves MCIdentity classes through the MCIdentity plugin's own
   classloader and reads only the profession a player is wearing.
 - Every call returns empty when MCIdentity is absent, so MCBackpack runs unchanged.
-- Backpacks are always owned by the player account, keyed through `AccountBinding`.
+- Nothing in this repository calls it. It is documented in `wiki/api.md` for add-ons, so
+  keep it.
+- Backpacks are always owned by the player account, `Account.player(uuid)`.
 
 ## MCAgents
 
-- Lives in `bukkit.agents`. `MCAgentsBridge` registers the tools from the `tools`
-  module through `MCAgentsToolAdapter`, and `BukkitBackpackToolPort` is the server
-  port those tools read through.
+- `MCBackpackPlugin` registers the category and the tools of the `tools` module through the
+  MCLibs `AgentServices`, which finds the `AgentService` a running MCAgents registered.
+- `bukkit.agents.BukkitBackpackToolPort` is the server port those tools read through.
 - Without MCAgents nothing is registered and the rest of the plugin runs normally.
 
 ## MCMultiverse and MCRealm
 
 - Listed under `softdepend` only so they enable first when installed.
-- They share the `accounts` table that backpack owners are registered in. Its schema
-  (`schema/accounts/{dialect}.sql`) is byte-identical in every plugin, so whichever
-  plugin creates it first is correct.
+- They share the `accounts` table that backpack owners are registered in. MCLibs
+  holds its schema, so whichever plugin creates it first is correct.

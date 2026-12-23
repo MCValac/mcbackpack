@@ -135,7 +135,8 @@ central_server:
 - **`url`** — the central server's base URL, with no trailing slash. All requests are made
   under `<url>/v1/backpacks`.
 - **`token`** — the bearer token presented on every request. It must match the central
-  server's `SERVER_API_TOKEN` (the read-write server credential).
+  server's `SERVER_API_TOKEN` (the read-write server credential). MCBackpack does not start
+  the `central` backend while `url` or `token` is empty.
 - **`timeout_seconds`** — per-request HTTP timeout. Requests that exceed it fail safely
   without breaking gameplay.
 

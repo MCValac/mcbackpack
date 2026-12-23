@@ -5,11 +5,12 @@
 MCBackpack is a Minecraft plugin, so its **runtime** behaviour is configured through
 `config.yml` rather than environment variables — see [Configuration](configuration.md) for
 every runtime option. This document covers the **build and publishing** environment: the
-variables and Gradle properties used to publish to GitHub Packages.
+variables and Gradle properties used to read from and publish to GitHub Packages.
 
-> **Building MCBackpack needs no token.** Every compile dependency, and the shared
-> [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) convention
-> plugin, resolves from public repositories. Only publishing needs credentials.
+> **Building MCBackpack needs a token.** The
+> [MCLibs](https://github.com/MCEngine/plugin-libs) libraries come from GitHub Packages,
+> which asks for a login even for public packages. Everything else resolves from public
+> repositories.
 
 Never hard code credentials in `build.gradle`. Read them from the environment or from your
 `~/.gradle/gradle.properties` (outside the project), and never commit real secrets.
@@ -26,7 +27,7 @@ Never hard code credentials in `build.gradle`. Read them from the environment or
 
 ## 1. Build and publishing variables
 
-Publishing resolves GitHub credentials from these two variables:
+Building and publishing read GitHub credentials from these two variables:
 
 ```bash
 GITHUB_ACTOR=your_github_username
@@ -36,7 +37,7 @@ GITHUB_TOKEN=your_github_token
 | Variable | Required | Purpose |
 |---|---|---|
 | `GITHUB_ACTOR` | yes | GitHub username used as the GitHub Packages Maven registry credential. |
-| `GITHUB_TOKEN` | yes | Personal Access Token (classic). Publishing needs `write:packages`. |
+| `GITHUB_TOKEN` | yes | Personal Access Token (classic). Building needs `read:packages`, publishing `write:packages`. |
 
 ---
 
@@ -59,13 +60,13 @@ An ordinary merge into `master` publishes nothing: a version ships only by mergi
 
 ## 3. Local builds
 
-`./gradlew build` works without any variable. To publish locally, export the two variables
-yourself first:
+Export the two variables yourself first:
 
 ```bash
 export GITHUB_ACTOR=your_github_username
 export GITHUB_TOKEN=your_github_token
 
+./gradlew build
 ./gradlew publish
 ```
 

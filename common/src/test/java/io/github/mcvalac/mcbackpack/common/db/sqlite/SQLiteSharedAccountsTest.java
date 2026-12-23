@@ -1,6 +1,6 @@
 package io.github.mcvalac.mcbackpack.common.db.sqlite;
 
-import io.github.mcvalac.mcbackpack.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -34,7 +34,7 @@ class SQLiteSharedAccountsTest {
              PreparedStatement ps = c.prepareStatement(
                      "SELECT COUNT(*) FROM accounts WHERE account_type = ? AND account_uuid = ?")) {
             ps.setString(1, account.type());
-            ps.setString(2, account.uuid());
+            ps.setString(2, account.uuid().toString());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
@@ -46,7 +46,7 @@ class SQLiteSharedAccountsTest {
     void createdBackpacksAreListedByTheirAccount() {
         MCBackpackSQLite db = new MCBackpackSQLite(folder.toString());
         try {
-            Account owner = new Account("clan", UUID.randomUUID().toString());
+            Account owner = new Account("clan", UUID.randomUUID());
             Account other = Account.player(UUID.randomUUID());
             db.create(UUID.randomUUID().toString(), "tex", 9, owner).join();
             db.create(UUID.randomUUID().toString(), "tex", 27, owner).join();
@@ -79,7 +79,7 @@ class SQLiteSharedAccountsTest {
     void claimingRegistersTheOwnerOnce() throws Exception {
         String unowned = UUID.randomUUID().toString();
         Account first = Account.player(UUID.randomUUID());
-        Account second = new Account("clan", UUID.randomUUID().toString());
+        Account second = new Account("clan", UUID.randomUUID());
         MCBackpackSQLite db = new MCBackpackSQLite(folder.toString());
         try {
             db.create(unowned, "tex", 54).join();
