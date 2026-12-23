@@ -42,3 +42,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `PasswordHasher` replaces four copies of the hashing. The older SHA-256 `salt$hex` format is not read any more, and the unused `playerUuid` overloads are gone.
 - One `MCBackpackPlugin` in `bukkit` replaces the abstract class and the engine class. Commands share `PlayerCommand` and `HeldBackpackCommand`, listeners share `BackpackKeys` and `ItemEdits`, and `BackpackHolder` builds the one inventory two listeners built.
 - Table layouts, item keys, commands, permission nodes and config keys are unchanged. A central server without a URL or token now stops the plugin at startup.
+
+### Task 3: fix/password-input
+
+- `PasswordInputManager` kept its prompts in a `HashMap` written from region threads and read from the chat thread; it is a `ConcurrentHashMap` now, and a test with many threads failed before.
+- Two right answers in a row open the backpack once, and a player who leaves loses the prompt, so their first message after coming back is not taken for a password.

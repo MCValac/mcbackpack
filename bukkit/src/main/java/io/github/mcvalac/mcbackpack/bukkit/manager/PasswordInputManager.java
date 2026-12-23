@@ -2,62 +2,56 @@ package io.github.mcvalac.mcbackpack.bukkit.manager;
 
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Manages the state of players who are in the process of entering a backpack password.
- * <p>
- * This class acts as a temporary store, linking a player to the specific backpack data
- * they are attempting to unlock.
- * </p>
+ * The players asked for a backpack password, each with the backpack they want to open. Used
+ * from the chat thread and from every region thread at once.
  */
 public class PasswordInputManager {
 
-    /**
-     * Map storing pending authentication requests.
-     * Key: Player UUID
-     * Value: The BackpackData waiting to be unlocked.
-     */
-    private final Map<UUID, BackpackData> pendingAuth = new HashMap<>();
+    private final Map<UUID, BackpackData> pending = new ConcurrentHashMap<>();
 
     /**
-     * Adds a player to the pending list.
+     * Records that a player was asked for a password.
      *
-     * @param playerUuid The UUID of the player.
-     * @param data       The backpack data they are trying to access.
+     * @param playerUuid The player.
+     * @param data       The backpack they want to open.
      */
     public void addPending(UUID playerUuid, BackpackData data) {
-        pendingAuth.put(playerUuid, data);
+        pending.put(playerUuid, data);
     }
 
     /**
-     * Retrieves the backpack data associated with a pending player.
+     * Gets the backpack a player was asked a password for.
      *
-     * @param playerUuid The UUID of the player.
-     * @return The pending {@link BackpackData}, or null if not found.
+     * @param playerUuid The player.
+     * @return The backpack, or null when the player was not asked.
      */
     public BackpackData getPending(UUID playerUuid) {
-        return pendingAuth.get(playerUuid);
+        return pending.get(playerUuid);
     }
 
     /**
-     * Removes a player from the pending list.
+     * Ends the prompt of a player.
      *
-     * @param playerUuid The UUID of the player to remove.
+     * @param playerUuid The player.
+     * @return True for the one caller that ended it, so two right answers in a row open the
+     *         backpack once.
      */
-    public void removePending(UUID playerUuid) {
-        pendingAuth.remove(playerUuid);
+    public boolean removePending(UUID playerUuid) {
+        return pending.remove(playerUuid) != null;
     }
 
     /**
-     * Checks if a player is currently waiting to input a password.
+     * Checks if a player was asked for a password.
      *
-     * @param playerUuid The UUID of the player.
-     * @return {@code true} if the player is pending authentication, {@code false} otherwise.
+     * @param playerUuid The player.
+     * @return True while the prompt is open.
      */
     public boolean isPending(UUID playerUuid) {
-        return pendingAuth.containsKey(playerUuid);
+        return pending.containsKey(playerUuid);
     }
 }
