@@ -9,7 +9,7 @@ updated: 2026-12-23
 # Project Status
 
 > [!abstract] Snapshot
-> mcbackpack builds MCBackpack `3.0.0`, player-owned backpacks with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
+> mcbackpack builds MCBackpack `3.0.1`, player-owned backpacks with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -29,7 +29,7 @@ updated: 2026-12-23
 
 ## Versions and Environment
 
-- `project-version=3.0.0` in `gradle.properties`.
+- `project-version=3.0.1` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` `0.3.0` in `build.gradle`; Java 25 toolchain from it.
 - Minecraft API 26.3, chosen by the convention plugin, and MCLibs `0.1.0` (`compileOnly`, `depend`), see [[0005-shared-code-from-mclibs]].
 - Runtime libraries in `plugin.yml`: `HikariCP 7.0.2`, `gson 2.14.0`, `sqlite-jdbc 3.53.0.0`, `postgresql 42.7.11`, `mongodb-driver-sync 5.7.0`.
