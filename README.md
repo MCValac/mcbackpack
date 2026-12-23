@@ -49,5 +49,8 @@ MCBackpack exposes its provider and data layer to other plugins through the publ
 
 ## License
 
-Copyright (c) 2026 MCValac. All rights reserved.
-Please see the [`LICENSE`](https://github.com/MCValac/mcbackpack/blob/master/LICENSE) file for more details regarding usage and distribution.
+MCBackpack is open core. You may use, change and sell it under the
+[MCValac Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCValac/mcbackpack>.
+[Read what this means](https://mcengine.github.io/license/).
