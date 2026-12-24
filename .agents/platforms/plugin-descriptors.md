@@ -8,13 +8,13 @@ related:
   - "[[host-bridges]]"
   - "[[module-layout]]"
 source-paths:
-  - platforms/engine/src/main/resources/
+  - bukkit/src/main/resources/
 updated: 2026-12-24
 ---
 
 # Plugin Descriptors
 
-`platforms/engine/src/main/resources/` holds the one `plugin.yml` and the one `config.yml`.
+`bukkit/src/main/resources/` holds the one `plugin.yml` and the one `config.yml`.
 
 ## plugin.yml
 

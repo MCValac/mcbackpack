@@ -25,7 +25,6 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - `tools`: The AI tools MCAgents runs. Pure Java.
 - `common`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, Central) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit`: The plugin itself (`MCBackpackLifecycle`, commands, listeners, managers, tab completer, utilities). Compiles against the plain Spigot API and MCLibs.
-- `platforms/engine`: `plugin.yml`, `config.yml` and the single universal plugin jar.
 
 Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. Server owners install the universal jar.
 

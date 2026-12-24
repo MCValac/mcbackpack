@@ -27,9 +27,8 @@ universal plugin jar by isolating platform independent logic from the platform s
 - The **contract** and **data** layers (`api`, `common`) are pure Java with no Bukkit
   dependency.
 - The **plugin** layer (`bukkit`) holds the entry point, commands and listeners, and compiles
-  against the plain Spigot API.
-- The **engine** layer (`platforms/engine`) bundles the other modules into the single
-  universal jar — the only distributed artifact.
+  against the plain Spigot API. It also bundles the other modules into the single
+  universal jar, the only distributed artifact.
 
 Code other MCEngine family plugins also need — the scheduler, the AI contract, the shared
 `accounts` table, head textures, the central HTTP client — comes from the
@@ -44,19 +43,16 @@ graph TD
     api["api<br/>(interfaces & models)"]
     common["common<br/>(providers & DB backends)"]
     tools["tools<br/>(MCAgents AI tools)"]
-    bukkit["bukkit<br/>(the plugin)"]
-    engine["platforms/engine<br/>(universal jar)"]
+    bukkit["bukkit<br/>(the plugin and the universal jar)"]
 
     common --> api
     bukkit --> common
     bukkit --> api
     bukkit --> tools
-    engine --> bukkit
-    engine --> tools
 ```
 
 Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. The
-universal jar `engine` builds is the only artifact distributed to server owners.
+universal jar `bukkit` builds is the only artifact distributed to server owners.
 
 ---
 
@@ -87,12 +83,11 @@ The plugin on every server: `MCBackpackLifecycle`, commands (the `/bp` command
 tree), listeners (interaction/GUI), managers, the tab completer, `InventorySerialization`,
 and the optional MCIdentity profession helper. It compiles against the Spigot API and never
 references Paper or Folia specific APIs. MCIdentity is bound by reflection
-(`MCIdentityBridge`). It takes `tools` as `compileOnly`; the engine bundles it.
+(`MCIdentityBridge`). It takes `tools` as `compileOnly`, so the published library does
+not name it.
 
-### engine
-
-`platforms/engine` holds `plugin.yml` and `config.yml`, and shades
-`api`/`common`/`tools`/`bukkit` into the single universal jar distributed to server owners.
+It also holds `plugin.yml` and `config.yml`, and shades `api`/`common`/`tools` and itself
+into the single universal jar distributed to server owners.
 
 ---
 

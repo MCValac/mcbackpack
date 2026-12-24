@@ -1,4 +1,4 @@
-package io.github.mcvalac.mcbackpack.engine;
+package io.github.mcvalac.mcbackpack.bukkit;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;

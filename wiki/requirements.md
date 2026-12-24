@@ -42,7 +42,7 @@ convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_AC
 |---|---|---|
 | Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar runs on all three. |
 | [MCLibs](https://github.com/MCEngine/plugin-libs) | 0.5.0 or newer | A required plugin. The server does not load MCBackpack without it. |
-| Minecraft | `api-version: '1.20'` or newer | Declared in the engine `plugin.yml`. |
+| Minecraft | `api-version: '1.20'` or newer | Declared in `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 
 MCBackpack ships inactive: the `enable` flag in `config.yml` is read before anything else and
@@ -54,7 +54,7 @@ must be set to `true` for the plugin to register its database, listeners, and co
 
 - **[MCIdentity](https://github.com/MCOriax/mcidentity)** — a soft dependency. When present,
   MCBackpack can read the profession a player is wearing; backpacks belong to the player
-  (`account_type = player`) either way. It is declared `softdepend` in the engine `plugin.yml` and appears nowhere in the
+  (`account_type = player`) either way. It is declared `softdepend` in `plugin.yml` and appears nowhere in the
   build: `MCIdentityBridge` resolves it reflectively through the MCIdentity plugin's own
   classloader and takes the provider from Bukkit's services manager. It needs MCIdentity 7.0.0
   or newer when MCIdentity is installed.

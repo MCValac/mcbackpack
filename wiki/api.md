@@ -231,10 +231,10 @@ helper returns empty.
 ### 4.1 How the dependency is declared
 
 MCIdentity does not appear in MCBackpack's build at all. There is no `compileOnly` coordinate
-for it — the only declaration is `softdepend` in the engine's `plugin.yml`:
+for it — the only declaration is `softdepend` in `plugin.yml`:
 
 ```yaml
-# platforms/engine/src/main/resources/plugin.yml
+# bukkit/src/main/resources/plugin.yml
 softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]
 ```
 

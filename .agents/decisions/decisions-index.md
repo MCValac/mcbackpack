@@ -15,3 +15,4 @@ updated: 2026-12-24
 - 0005: [[0005-shared-code-from-mclibs|Shared code from MCLibs]] (accepted)
 - 0006: [[0006-one-api-file|One API file]] (accepted)
 - 0007: [[0007-central-routes-under-api-mcbackpack|Central routes under /api/mcbackpack]] (accepted)
+- 0008: [[0008-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)
