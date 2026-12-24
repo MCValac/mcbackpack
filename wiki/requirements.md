@@ -45,8 +45,7 @@ convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_AC
 | Minecraft | `api-version: '1.20'` or newer | Declared in `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 
-MCBackpack ships inactive: the `enable` flag in `config.yml` is read before anything else and
-must be set to `true` for the plugin to register its database, listeners, and commands.
+MCBackpack starts right away with SQLite. No database server is needed.
 
 ---
 

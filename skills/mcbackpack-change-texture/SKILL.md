@@ -16,7 +16,7 @@ Stores a new head texture for the held backpack and applies it to the item.
 
 ## Prerequisites
 
-- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.5.0 or newer on the server, with `enable: true` in `plugins/MCBackpack/config.yml`.
+- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.5.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:

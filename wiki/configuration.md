@@ -7,33 +7,17 @@ MCBackpack generates a `config.yml` in its plugin data folder
 
 **Contents**
 
-1. [The `enable` flag](#1-the-enable-flag)
-2. [Choosing a storage backend (`database.type`)](#2-choosing-a-storage-backend-databasetype)
-3. [SQLite (default)](#3-sqlite-default)
-4. [MySQL / MariaDB](#4-mysql--mariadb)
-5. [PostgreSQL](#5-postgresql)
-6. [MongoDB](#6-mongodb)
-7. [Central REST server](#7-central-rest-server)
-8. [Full default `config.yml`](#8-full-default-configyml)
+1. [Choosing a storage backend (`database.type`)](#1-choosing-a-storage-backend-databasetype)
+2. [SQLite (default)](#2-sqlite-default)
+3. [MySQL / MariaDB](#3-mysql--mariadb)
+4. [PostgreSQL](#4-postgresql)
+5. [MongoDB](#5-mongodb)
+6. [Central REST server](#6-central-rest-server)
+7. [Full default `config.yml`](#7-full-default-configyml)
 
 ---
 
-## 1. The `enable` flag
-
-```yaml
-enable: false
-```
-
-`enable` is read **before anything else**. When it is `false`, MCBackpack stays installed
-but completely inactive — it registers no database, listeners, or commands and disables
-itself immediately. Set it to `true` to activate the plugin.
-
-> Startup workflow: MCBackpack writes the default `config.yml`, then checks `enable`, and
-> only continues booting when it is `true`.
-
----
-
-## 2. Choosing a storage backend (`database.type`)
+## 1. Choosing a storage backend (`database.type`)
 
 ```yaml
 database:
@@ -55,7 +39,7 @@ client come with MCLibs, and the server downloads them on the first start.
 
 ---
 
-## 3. SQLite (default)
+## 2. SQLite (default)
 
 Zero-configuration local file storage. The file is created inside the plugin data folder.
 
@@ -69,7 +53,7 @@ database:
 
 ---
 
-## 4. MySQL / MariaDB
+## 3. MySQL / MariaDB
 
 ```yaml
 database:
@@ -84,7 +68,7 @@ database:
 
 ---
 
-## 5. PostgreSQL
+## 4. PostgreSQL
 
 ```yaml
 database:
@@ -99,7 +83,7 @@ database:
 
 ---
 
-## 6. MongoDB
+## 5. MongoDB
 
 ```yaml
 database:
@@ -111,7 +95,7 @@ database:
 
 ---
 
-## 7. Central REST server
+## 6. Central REST server
 
 Set `database.type: central` to store all backpack data in a single
 [**MCEngine central server**](https://github.com/MCEngine/server-axum), a REST
@@ -158,11 +142,9 @@ How to run the central server is described in
 
 ---
 
-## 8. Full default `config.yml`
+## 7. Full default `config.yml`
 
 ```yaml
-enable: false
-
 database:
   type: sqlite
   sqlite:

@@ -1,9 +1,3 @@
-# Set to false to keep MCBackpack installed but completely inactive. This flag is
-# read before anything else; when false the plugin disables itself immediately and
-# no database, listeners, or commands are registered.
-# Workflow: generate config.yml -> check 'enable' -> start only when true.
-enable: false
-
 # Backpack data storage backend.
 # type: sqlite (default, zero configuration local file), mysql, postgresql,
 # mongodb, or central (the MCEngine central server configured below).
