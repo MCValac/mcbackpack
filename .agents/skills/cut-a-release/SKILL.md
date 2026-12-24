@@ -4,35 +4,31 @@ description: Prepare an mcbackpack release branch so the Publish and Release wor
 metadata:
   tags: agents/skill area/ci
   related: "release-workflows build-and-test"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Cut a Release
 
-Outcome: a merged `release/{version}` pull request that makes Publish tag `v{version}` and Release attach `MCBackpack-{version}.jar`.
+Outcome: a merged `release/{version}` pull request makes Publish tag `v{version}` and Release attach `MCBackpack-{version}.jar`.
 
 ## When to Use
 
-- The owner has approved a version number. Never pick or change a version on your own ([[release-workflows#^version-carriers]]).
+- The owner has approved a version number. Never pick or change one on your own.
 
 ## Steps
 
 1. Branch `release/{version}` from `master` (`{version}` is `Major.Minor.Patch`, no `v`).
 2. Set `project-version={version}` in `gradle.properties`.
-3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, following the shape of the latest changelog under `wiki/logs/`.
-4. Run the build from [Build and Test](../build-and-test/SKILL.md).
-5. Open the pull request into `master`. Merging it runs `.github/workflows/publish.yml`, then `.github/workflows/release.yml`.
+3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` in the shape of the latest one.
+4. Run `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
+5. Open the pull request into `master`. Merging it runs `.github/workflows/publish.yml`, then `release.yml`.
 
 ## Verification
 
-- The Publish run is green and the tag `v{version}` exists.
-- The Release run is green and the GitHub release carries `MCBackpack-{version}.jar`.
+- Publish is green and the tag `v{version}` exists.
+- Release is green and the GitHub release carries the jar.
 
 ## Troubleshooting
 
 > [!failure] Publish stops without tagging
-> The branch name's `{version}` does not equal `project-version`, or the tag already exists. Fix the version, or rerun Publish with `workflow_dispatch` on `master` after a failed run.
-
-## Related
-
-- [[release-workflows|Release Workflows]]
+> The branch's `{version}` differs from `project-version`, or the tag exists. Fix the version, or rerun Publish with `workflow_dispatch` on `master` after a failed run.

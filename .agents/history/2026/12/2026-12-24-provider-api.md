@@ -28,3 +28,8 @@ One API file that other plugins take from Bukkit's services manager, and skills 
 - Decision: [[0006-one-api-file]].
 - `TrackedBackpackDB` took over the tracking of running changes. `BackpackSessions` did not change.
 - `MCIdentityBridge` takes the provider of MCIdentity 7.0.0 from the services manager, see [[host-bridges]].
+
+### Task 2: docs/agent-skill
+
+- Seven published skills under `skills/`; the repository skills stand alone, with a new `add-provider-function`.
+- The Java examples compile against the built jars and plugin-libs 0.2.0.

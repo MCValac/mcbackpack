@@ -39,6 +39,11 @@ for every option and the full default file.
 
 MCBackpack exposes its provider, `MCBackpackProvider` (get it from Bukkit's services manager), and data layer to other plugins through the published `api`, `common`, and `bukkit` artifacts. See [`wiki/api.md`](wiki/api.md) for dependency import, provider usage, and the MCIdentity profession guide.
 
+## Skills
+
+The [`skills/`](skills) folder holds step by step guides for developers of other plugins: create,
+list, read and fill backpacks, manage passwords, change textures and claim backpacks.
+
 ## Requirements
 
 - **Build**: JDK 25 (the Gradle toolchain provisions it), and Gradle (the bundled wrapper targets 9.5.0). The build compiles against Minecraft 26.3 and needs a GitHub token to read the MCLibs libraries; see [`wiki/environment.md`](wiki/environment.md).
