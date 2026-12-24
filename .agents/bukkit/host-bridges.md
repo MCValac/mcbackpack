@@ -10,7 +10,7 @@ related:
 source-paths:
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/integration/
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/agents/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Host Bridges
@@ -24,7 +24,8 @@ build file; see [[0005-shared-code-from-mclibs]].
 - Lives in `bukkit.integration`. `MCIdentityHook` checks presence, `MCIdentitySupport`
   is the entry point, and the package-private `MCIdentityBridge` does the binding.
 - The bridge resolves MCIdentity classes through the MCIdentity plugin's own
-  classloader and reads only the profession a player is wearing.
+  classloader, takes `MCIdentityProvider` from Bukkit's services manager, and calls only
+  `Optional<String> getActiveProfession(UUID)`. It needs MCIdentity 7.0.0 or newer.
 - Every call returns empty when MCIdentity is absent, so MCBackpack runs unchanged.
 - Nothing in this repository calls it. It is documented in `wiki/api.md` for add-ons, so
   keep it.

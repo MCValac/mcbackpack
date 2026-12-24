@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcbackpack. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -24,7 +24,7 @@ updated: 2026-12-22
 | Path | Purpose |
 |------|---------|
 | `api/` | Interfaces and data models only. |
-| `common/` | Provider, storage backends, password hashing, central REST backend. |
+| `common/` | `MCBackpackProvider` (the one API file), storage backends, password hashing, central REST backend. |
 | `tools/` | Pure-Java MCAgents AI tools. |
 | `bukkit/` | The plugin on every server: entry point, commands, listeners. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. |
@@ -33,6 +33,7 @@ updated: 2026-12-22
 
 ## Key Boundaries
 
+- `MCBackpackProvider` is the one API: it only delegates, and other plugins take it from the services manager: [Decision 0006](.agents/decisions/0006-one-api-file.md).
 - `api` and `common` never import a platform type: [Module Layout and Boundaries](.agents/architecture/module-layout.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentity never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
 - A backpack is reserved while it is open and its contents are kept until they are stored: [Backpack Sessions](.agents/bukkit/backpack-sessions.md).

@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcbackpack repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Project Status
@@ -13,6 +13,7 @@ updated: 2026-12-23
 
 ## Implemented Capabilities
 
+- One API file, `MCBackpackProvider`, registered with Bukkit's services manager: complete, see [[0006-one-api-file]].
 - Backpacks owned by the player account, keyed by `(account_type, account_uuid)`: complete, see [[0002-own-backpacks-by-player-account]].
 - Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb` and `central`: complete, see [[plugin-descriptors#config.yml]].
 - Shared `accounts` table with a foreign key from `mcbackpacks`: complete, see [[0004-reference-shared-accounts-table]].
@@ -36,4 +37,4 @@ updated: 2026-12-23
 
 ## Last Change
 
-- [[2026-12-23-package-info|Package Descriptions]]
+- [[2026-12-24-provider-api|Provider API]]

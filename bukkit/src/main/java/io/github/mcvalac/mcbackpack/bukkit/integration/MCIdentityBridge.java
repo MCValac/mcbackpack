@@ -1,8 +1,8 @@
 package io.github.mcvalac.mcbackpack.bukkit.integration;
 
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.ServicesManager;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,8 +12,8 @@ import java.util.logging.Logger;
 /**
  * Reflective binding to the live MCIdentity plugin.
  * <p>
- * MCBackpack reads whether MCIdentity is ready and the profession a player wears, from its
- * in-memory session cache, and nothing else. It never touches MCIdentity's database,
+ * MCBackpack loads {@code MCIdentityProvider} from the services manager and reads the
+ * profession a player wears, and nothing else. It never touches MCIdentity's database,
  * config, or item formats.
  * </p>
  * <p>
@@ -30,12 +30,13 @@ import java.util.logging.Logger;
  */
 final class MCIdentityBridge {
 
-    /** The MCIdentity class holding the provider singleton. */
+    /** The class MCIdentity 7.0.0 and newer registers as its service. */
     private static final String PROVIDER_CLASS = "io.github.mcoriax.mcidentity.common.MCIdentityProvider";
 
+    private final Plugin corePlugin;
+    private final ServicesManager services;
     private final Logger logger;
-    private final Field providerInstance;
-    private final Method hasDatabase;
+    private final Class<?> providerClass;
     private final Method getActiveProfession;
 
     /**
@@ -44,11 +45,12 @@ final class MCIdentityBridge {
      */
     private volatile boolean lookupFailureLogged;
 
-    private MCIdentityBridge(Logger logger, Field providerInstance, Method hasDatabase,
+    private MCIdentityBridge(Plugin corePlugin, ServicesManager services, Logger logger, Class<?> providerClass,
                              Method getActiveProfession) {
+        this.corePlugin = corePlugin;
+        this.services = services;
         this.logger = logger;
-        this.providerInstance = providerInstance;
-        this.hasDatabase = hasDatabase;
+        this.providerClass = providerClass;
         this.getActiveProfession = getActiveProfession;
     }
 
@@ -59,38 +61,41 @@ final class MCIdentityBridge {
      * </p>
      *
      * @param corePlugin the loaded MCIdentity plugin, used for its classloader.
+     * @param services   where MCIdentity registers its provider.
      * @param logger     the logger used to report a binding or lookup failure.
      * @return the bound bridge, or empty when MCIdentity does not expose the expected provider.
      */
-    static Optional<MCIdentityBridge> resolve(Plugin corePlugin, Logger logger) {
+    static Optional<MCIdentityBridge> resolve(Plugin corePlugin, ServicesManager services, Logger logger) {
         try {
             ClassLoader loader = corePlugin.getClass().getClassLoader();
             Class<?> provider = Class.forName(PROVIDER_CLASS, false, loader);
 
-            return Optional.of(new MCIdentityBridge(
-                    logger,
-                    provider.getField("instance"),
-                    provider.getMethod("hasDatabase"),
+            return Optional.of(new MCIdentityBridge(corePlugin, services, logger, provider,
                     provider.getMethod("getActiveProfession", UUID.class)));
         } catch (ReflectiveOperationException | RuntimeException e) {
             logger.severe("MCBackpack could not bind to the MCIdentity provider ("
                     + e.getClass().getSimpleName() + ": " + e.getMessage()
-                    + "). The installed MCIdentity version may be incompatible; profession-aware"
+                    + "). MCIdentity 7.0.0 or newer is required; profession-aware"
                     + " integration stays disabled.");
             return Optional.empty();
         }
     }
 
     /**
-     * @return {@code true} when MCIdentity's database is initialized and ready to answer queries.
+     * @return {@code true} when MCIdentity has registered its provider.
      */
     boolean isReady() {
-        try {
-            return Boolean.TRUE.equals(hasDatabase.invoke(null));
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            logLookupFailureOnce(e);
-            return false;
+        return provider() != null;
+    }
+
+    /** MCIdentity's provider, or null while it is disabled. */
+    private Object provider() {
+        Object provider = services.load(providerClass);
+        if (provider == null && corePlugin.isEnabled()) {
+            logLookupFailureOnce(new IllegalStateException(
+                    "MCIdentity offers no MCIdentityProvider service; 7.0.0 or newer is required."));
         }
+        return provider;
     }
 
     /**
@@ -101,7 +106,7 @@ final class MCIdentityBridge {
      */
     Optional<String> activeProfession(UUID playerUuid) {
         try {
-            Object provider = providerInstance.get(null);
+            Object provider = provider();
             if (provider == null) {
                 return Optional.empty();
             }

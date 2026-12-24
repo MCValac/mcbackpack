@@ -56,7 +56,8 @@ must be set to `true` for the plugin to register its database, listeners, and co
   MCBackpack can read the profession a player is wearing; backpacks belong to the player
   (`account_type = player`) either way. It is declared `softdepend` in the engine `plugin.yml` and appears nowhere in the
   build: `MCIdentityBridge` resolves it reflectively through the MCIdentity plugin's own
-  classloader, so MCBackpack is pinned to no MCIdentity version.
+  classloader and takes the provider from Bukkit's services manager. It needs MCIdentity 7.0.0
+  or newer when MCIdentity is installed.
 - **[MCAgents](https://github.com/MCPaimon/mcagents)** — a soft dependency. When present,
   MCBackpack registers its read-only AI tools (see [MCAgents AI Tools](tools.md)); when absent,
   it registers nothing. The tools need an MCAgents version that registers the MCLibs

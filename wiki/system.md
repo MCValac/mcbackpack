@@ -64,13 +64,14 @@ universal jar `engine` builds is the only artifact distributed to server owners.
 
 ### api
 
-Core interfaces and data models only — `IMCBackpackProvider`, `IMCBackpackDB`, and the
+Core interfaces and data models only — `IMCBackpackDB` and the
 immutable `BackpackData` snapshot. Pure Java, no implementation. Every asynchronous operation
 is expressed as a `CompletableFuture`.
 
 ### common
 
-Platform independent logic: the core `MCBackpackProvider` plus every database implementation
+Platform independent logic: `MCBackpackProvider` (the one API file),
+`common.db.TrackedBackpackDB` plus every database implementation
 under `common.db.*` (SQLite, MySQL, PostgreSQL, MongoDB) and the Central REST client under
 `common.central`. Pure Java, strictly responsible for getting and setting data.
 
@@ -167,15 +168,14 @@ answers 404, which MCBackpack reads as "nothing claimed" and "no backpacks".
 
 ## 5. Provider lifecycle
 
-`MCBackpackProvider` is a singleton created by the plugin once its configured database comes
-up. Consumers retrieve it through the static `MCBackpackProvider.getProvider()` accessor,
-which returns `null` until the database is ready. `MCBackpackPlugin` wires the
-database, provider, listeners, and the `/bp` command at enable, and the provider's `close()`
-waits for changes still running and shuts down the underlying connection at disable. When the
-database cannot be reached or its tables cannot be created, MCBackpack logs why and disables
-itself.
+`MCBackpackProvider` is the one API of the plugin: each function only delegates.
+`MCBackpackPlugin` wraps the configured database in `TrackedBackpackDB`, builds the provider
+over it, wires the listeners and the `/bp` command, and registers the provider with Bukkit's
+services manager. At disable it stores the open backpacks, unregisters the provider, and
+closes the database, which first waits for changes still running. When the database cannot be
+reached or its tables cannot be created, MCBackpack logs why and disables itself.
 
-For the `central` backend the provider additionally probes the server's unauthenticated
+For the `central` backend the plugin additionally probes the server's unauthenticated
 `/health` endpoint, retrying every 10 seconds while the server is unreachable. During an
 outage players cannot open backpacks and are told to try again shortly; opening resumes
 automatically once the server responds.

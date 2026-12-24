@@ -1,130 +1,140 @@
 package io.github.mcvalac.mcbackpack.common;
 
-import io.github.mcvalac.mcbackpack.api.IMCBackpackProvider;
-import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+
 import java.util.List;
-import java.util.Set;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
- * Concrete implementation of the {@link IMCBackpackProvider} interface.
- * <p>
- * This class acts as the bridge between the high-level API and the low-level database layer.
- * It delegates all storage operations to the specific {@link IMCBackpackDB} implementation.
- * </p>
+ * The one API of MCBackpack. Get it from Bukkit's services manager:
+ * {@code getServer().getServicesManager().load(MCBackpackProvider.class)}, which gives null
+ * while MCBackpack is not running.
+ *
+ * <p>Every function returns at once and may be called on a game thread. A future completes
+ * on a storage thread (or at once on the calling thread for a null owner), so go back to the
+ * player's scheduler before you use the Bukkit API.</p>
+ *
+ * <p>A change ({@code create}, {@code setPwd}, {@code save}, {@code setTexture}) completes
+ * exceptionally when it was not stored, also when no such backpack exists. Every other future
+ * answers null, false or an empty list when the backend cannot be read.</p>
  */
-public class MCBackpackProvider implements IMCBackpackProvider {
+public final class MCBackpackProvider {
 
-    /** Static singleton instance for global access. */
-    private static MCBackpackProvider instance;
-
-    private static final Logger LOGGER = Logger.getLogger("MCBackpack");
-    private static final long CLOSE_TIMEOUT_SECONDS = 30;
-
-    /** The changes the database has not finished. */
-    private final Set<CompletableFuture<?>> running = ConcurrentHashMap.newKeySet();
-
-    /** The underlying database implementation used for persistence. */
     private final IMCBackpackDB database;
 
     /**
-     * Constructs the provider with a specific database implementation.
+     * Creates the provider. Only MCBackpack does this.
      *
-     * @param database The database instance to use.
+     * @param database Where backpacks are stored.
      */
     public MCBackpackProvider(IMCBackpackDB database) {
-        this.database = database;
-        instance = this; // Assign singleton
+        this.database = Objects.requireNonNull(database, "database");
     }
 
     /**
-     * Retrieves the singleton instance of the provider.
+     * Creates a backpack record. It does not give anyone an item.
      *
-     * @return The active provider instance, or {@code null} if not initialized yet.
+     * @param uuid    The identifier of the new backpack.
+     * @param texture The Base64 head texture of the item; empty for none.
+     * @param size    The number of slots, a multiple of 9 from 9 to 54.
+     * @param owner   The account the backpack belongs to; null for a backpack the first account
+     *                that opens it claims.
+     * @return A future that completes once the record is stored, and fails when it was not.
      */
-    public static MCBackpackProvider getProvider() {
-        return instance;
-    }
-
-    @Override
     public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
-        return track(uuid, database.create(uuid, texture, size, owner));
+        return database.create(uuid, texture, size, owner);
     }
 
-    @Override
+    /**
+     * Records an owner on a backpack that has none. An owner that is already there stays.
+     *
+     * @param uuid  The backpack.
+     * @param owner The account to record.
+     * @return A future holding true when the owner was recorded.
+     */
     public CompletableFuture<Boolean> claim(String uuid, Account owner) {
-        return track(uuid, database.claim(uuid, owner));
+        return database.claim(uuid, owner);
     }
 
-    @Override
+    /**
+     * Lists the backpacks an account owns, oldest first.
+     *
+     * @param owner The account.
+     * @param limit The most backpacks to return, at least 1.
+     * @return A future holding the backpacks; empty when there are none or the backend cannot be read.
+     */
     public CompletableFuture<List<BackpackData>> listByAccount(Account owner, int limit) {
         return database.listByAccount(owner, limit);
     }
 
-    @Override
+    /**
+     * Reads a backpack. It opens no inventory.
+     *
+     * @param uuid The backpack.
+     * @return A future holding the backpack, or null when there is none or the backend cannot be read.
+     */
     public CompletableFuture<BackpackData> open(String uuid) {
         return database.open(uuid);
     }
 
-    @Override
+    /**
+     * Sets or replaces the password of a backpack. The old password is not checked.
+     *
+     * @param uuid     The backpack.
+     * @param password The password as typed; it is stored hashed.
+     * @return A future that completes once it is stored, and fails when it was not.
+     */
     public CompletableFuture<Void> setPwd(String uuid, String password) {
-        return track(uuid, database.setPwd(uuid, password));
+        return database.setPwd(uuid, password);
     }
 
-    @Override
+    /**
+     * Checks a password.
+     *
+     * @param uuid  The backpack.
+     * @param input The password as typed.
+     * @return A future holding true when it matches or the backpack has no password.
+     */
     public CompletableFuture<Boolean> checkPwd(String uuid, String input) {
         return database.checkPwd(uuid, input);
     }
 
-    @Override
+    /**
+     * Removes the password of a backpack.
+     *
+     * @param uuid  The backpack.
+     * @param input The password as typed; null removes it without a check.
+     * @return A future holding true when the backpack has no password now because of this call.
+     */
     public CompletableFuture<Boolean> deletePwd(String uuid, String input) {
-        return track(uuid, database.deletePwd(uuid, input));
+        return database.deletePwd(uuid, input);
     }
 
-    @Override
+    /**
+     * Replaces the stored contents of a backpack. A backpack that is open on a server writes
+     * its own contents when it closes, over what you saved; items you take from the stored
+     * contents of an open backpack are then duplicated.
+     *
+     * @param uuid          The backpack.
+     * @param contentBase64 The contents: a Base64 stream of BukkitObjectOutputStream holding the
+     *                      number of slots and then each item stack or null.
+     * @return A future that completes once they are stored, and fails when they were not.
+     */
     public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return track(uuid, database.save(uuid, contentBase64));
+        return database.save(uuid, contentBase64);
     }
 
-    @Override
+    /**
+     * Replaces the stored texture of a backpack. It does not change an item a player holds.
+     *
+     * @param uuid    The backpack.
+     * @param texture The Base64 head texture.
+     * @return A future that completes once it is stored, and fails when it was not.
+     */
     public CompletableFuture<Void> setTexture(String uuid, String texture) {
-        return track(uuid, database.setTexture(uuid, texture));
-    }
-
-    /** Waits for the changes still running, then closes the database. */
-    @Override
-    public void close() {
-        instance = null;
-        try {
-            CompletableFuture.allOf(running.toArray(CompletableFuture[]::new))
-                    .get(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            // The change that failed was logged when it did.
-        } catch (TimeoutException e) {
-            LOGGER.severe("Closing the backpack database with " + running.size() + " changes still running.");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        database.close();
-    }
-
-    /** Logs a change that fails, and keeps {@link #close()} waiting for it until it ends. */
-    private <T> CompletableFuture<T> track(String uuid, CompletableFuture<T> change) {
-        running.add(change);
-        change.whenComplete((result, error) -> {
-            running.remove(change);
-            if (error != null) {
-                LOGGER.log(Level.SEVERE, "Could not store a change of backpack " + uuid, error);
-            }
-        });
-        return change;
+        return database.setTexture(uuid, texture);
     }
 }

@@ -36,8 +36,7 @@ public final class MCIdentitySupport {
     }
 
     /**
-     * @return {@code true} if MCIdentity is present and its database is initialized and ready
-     *         to answer queries.
+     * @return {@code true} if MCIdentity is enabled and has registered its provider.
      */
     public static boolean isReady() {
         MCIdentityBridge resolved = bridge();
@@ -89,7 +88,7 @@ public final class MCIdentitySupport {
                 return null;
             }
 
-            bridge = MCIdentityBridge.resolve(corePlugin, Bukkit.getLogger()).orElse(null);
+            bridge = MCIdentityBridge.resolve(corePlugin, Bukkit.getServicesManager(), Bukkit.getLogger()).orElse(null);
             bindingFailed = bridge == null;
             return bridge;
         }

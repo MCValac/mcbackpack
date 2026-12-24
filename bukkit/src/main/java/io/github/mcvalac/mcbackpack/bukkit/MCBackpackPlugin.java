@@ -3,7 +3,7 @@ package io.github.mcvalac.mcbackpack.bukkit;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
-import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
+import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
@@ -24,6 +24,7 @@ import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.tools.BackpackTools;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
@@ -41,7 +42,9 @@ public final class MCBackpackPlugin extends JavaPlugin {
     /** How long a stopping server waits for the contents of open backpacks to be stored. */
     private static final Duration SAVE_TIMEOUT = Duration.ofSeconds(20);
 
-    private MCBackpackProvider provider;
+    /** The database with its running changes, which closes last. */
+    private TrackedBackpackDB database;
+
     private BackpackSessions sessions;
     private PlatformScheduler scheduler;
 
@@ -57,15 +60,14 @@ public final class MCBackpackPlugin extends JavaPlugin {
             return;
         }
 
-        IMCBackpackDB database;
         try {
-            database = BackpackDatabases.open(getConfig(), getDataFolder(), getLogger());
+            this.database = new TrackedBackpackDB(BackpackDatabases.open(getConfig(), getDataFolder(), getLogger()));
         } catch (RuntimeException e) {
             getLogger().log(Level.SEVERE, "Failed to initialize database. Disabling MCBackpack...", e);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        this.provider = new MCBackpackProvider(database);
+        MCBackpackProvider provider = new MCBackpackProvider(database);
 
         this.sessions = new BackpackSessions(provider, getLogger());
         this.scheduler = PlatformSchedulers.create(this);
@@ -74,7 +76,7 @@ public final class MCBackpackPlugin extends JavaPlugin {
             this.centralMonitor = new CentralServerMonitor(database, scheduler, getLogger());
         }
 
-        registerListeners(keys);
+        registerListeners(provider, keys);
         registerCommand(new MCBackpackCommandManager(this, provider, keys));
 
         // MCAgents is optional. When it runs, a player's agent can read that player's backpacks.
@@ -82,6 +84,7 @@ public final class MCBackpackPlugin extends JavaPlugin {
                 service.registerCategory(BackpackTools.CATEGORY_ID, BackpackTools.CATEGORY_DESCRIPTION));
         AgentServices.register(this, BackpackTools.all(new BukkitBackpackToolPort(this, provider, keys, scheduler)));
 
+        getServer().getServicesManager().register(MCBackpackProvider.class, provider, this, ServicePriority.Normal);
         getLogger().info("MCBackpack has been enabled!");
     }
 
@@ -94,13 +97,14 @@ public final class MCBackpackPlugin extends JavaPlugin {
         if (this.scheduler != null) {
             this.sessions.shutdown(this.scheduler::owns, getDataFolder().toPath().resolve("unsaved"), SAVE_TIMEOUT);
         }
-        if (this.provider != null) {
-            this.provider.close();
+        getServer().getServicesManager().unregisterAll(this);
+        if (this.database != null) {
+            this.database.close();
         }
         getLogger().info("MCBackpack has been disabled!");
     }
 
-    private void registerListeners(BackpackKeys keys) {
+    private void registerListeners(MCBackpackProvider provider, BackpackKeys keys) {
         PasswordInputManager passwords = new PasswordInputManager();
         BackpackCooldownManager cooldowns = new BackpackCooldownManager(REOPEN_COOLDOWN);
         BackpackOpener opener = new BackpackOpener(provider, sessions, passwords, scheduler, getLogger());
@@ -120,14 +124,5 @@ public final class MCBackpackPlugin extends JavaPlugin {
         PluginCommand command = getCommand("bp");
         command.setExecutor((sender, cmd, label, args) -> commands.dispatch(sender, args));
         command.setTabCompleter(new MCBackpackTabCompleter(commands));
-    }
-
-    /**
-     * Gets where backpacks are stored, for other plugins.
-     *
-     * @return The provider, or {@code null} when MCBackpack is not running.
-     */
-    public MCBackpackProvider getProvider() {
-        return this.provider;
     }
 }
