@@ -51,8 +51,7 @@ database:
 | `central` | MCEngine central server | `central_server` |
 
 The SQLite and MySQL JDBC drivers ship with the server; the PostgreSQL driver and MongoDB
-client are declared in the `libraries` block of `plugin.yml` and downloaded at
-runtime.
+client come with MCLibs, and the server downloads them on the first start.
 
 ---
 

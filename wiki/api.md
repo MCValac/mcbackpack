@@ -64,15 +64,15 @@ bundle/shade it — use the `compileOnly` configuration. The published coordinat
 // build.gradle
 dependencies {
     // MCBackpack — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcvalac:mcbackpack-api:4.0.0'      // models and the storage contract
-    compileOnly 'io.github.mcvalac:mcbackpack-common:4.0.0'   // MCBackpackProvider + data layer
-    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.0.0'   // shared Bukkit implementation
+    compileOnly 'io.github.mcvalac:mcbackpack-api:4.1.0'      // models and the storage contract
+    compileOnly 'io.github.mcvalac:mcbackpack-common:4.1.0'   // MCBackpackProvider + data layer
+    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.1.0'   // shared Bukkit implementation
 
     // MCLibs — Account, the owner type of the API, comes from here.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.2.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
 
     // Your own server platform API (example)
-    compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
+    compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
 }
 ```
 

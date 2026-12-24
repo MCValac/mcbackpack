@@ -23,7 +23,7 @@ updated: 2026-12-24
 - `depend: [MCLibs]` and `softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]`; see [[host-bridges]].
 - Command `bp` with alias `backpack`.
 - Permissions: `mcbackpack.create`, `mcbackpack.texture`, `mcbackpack.get` (default `op`), and one node per AI tool, `mcbackpack.tool.{tool_name}`, as children of `mcbackpack.tool.*`.
-- `libraries:` lists the runtime-downloaded drivers (`HikariCP`, `gson`, `sqlite-jdbc`, `postgresql`, `mongodb-driver-sync`).
+- There is no `libraries:` block: MCLibs provides HikariCP and the database drivers, and the server Gson.
 
 ## config.yml
 
