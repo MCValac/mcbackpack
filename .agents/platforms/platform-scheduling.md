@@ -14,7 +14,7 @@ updated: 2026-12-22
 
 # Platform Scheduling
 
-- `MCBackpackPlugin` creates one MCLibs `PlatformScheduler` with `PlatformSchedulers.create(this)` and passes it to the classes that need it. No code names a Folia type or calls the Bukkit scheduler.
+- `MCBackpackLifecycle` creates one MCLibs `PlatformScheduler` with `PlatformSchedulers.create(plugin)` and passes it to the classes that need it. No code names a Folia type or calls the Bukkit scheduler.
 - Every storage call answers off the game threads. Code that then touches a player or an inventory goes through `scheduler.runForEntity(player, task, retired)`; the `retired` task runs instead when the player has left.
 - On Folia each player belongs to a region with its own thread, so two players' handlers can run at the same time. State shared between players lives in concurrent maps.
 - The central server is probed with `runAsyncTimer`.

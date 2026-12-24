@@ -83,7 +83,7 @@ reads backpacks through `BackpackToolPort`, which `bukkit` implements. See
 
 ### bukkit
 
-The plugin on every server: the `MCBackpackPlugin` entry point, commands (the `/bp` command
+The plugin on every server: `MCBackpackLifecycle`, commands (the `/bp` command
 tree), listeners (interaction/GUI), managers, the tab completer, `InventorySerialization`,
 and the optional MCIdentity profession helper. It compiles against the Spigot API and never
 references Paper or Folia specific APIs. MCIdentity is bound by reflection
@@ -169,7 +169,7 @@ are kept until they are stored. A read it refuses finds nothing.
 ## 5. Provider lifecycle
 
 `MCBackpackProvider` is the one API of the plugin: each function only delegates.
-`MCBackpackPlugin` wraps the configured database in `TrackedBackpackDB`, builds the provider
+`MCBackpackLifecycle` wraps the configured database in `TrackedBackpackDB`, builds the provider
 over it, wires the listeners and the `/bp` command, and registers the provider with Bukkit's
 services manager. At disable it stores the open backpacks, unregisters the provider, and
 closes the database, which first waits for changes still running. When the database cannot be

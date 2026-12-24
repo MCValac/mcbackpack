@@ -9,7 +9,7 @@ metadata:
 
 # Add an AI Tool
 
-The `tools` module is pure Java. `MCBackpackPlugin` registers `BackpackTools.all` with MCAgents through the MCLibs `AgentServices`. Tools only read, and only the caller's own backpacks.
+The `tools` module is pure Java. `MCBackpackLifecycle` registers `BackpackTools.all` with MCAgents through the MCLibs `AgentServices`. Tools only read, and only the caller's own backpacks.
 
 ## When to Use
 
