@@ -38,8 +38,8 @@ Stores a new backpack that the player owns, then gives the item that opens it.
 
    dependencies {
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
-       compileOnly 'io.github.mcvalac:mcbackpack-api:4.2.0'
-       compileOnly 'io.github.mcvalac:mcbackpack-common:4.2.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-api:4.2.1'
+       compileOnly 'io.github.mcvalac:mcbackpack-common:4.2.1'
        compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
        compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.5.0'
    }
