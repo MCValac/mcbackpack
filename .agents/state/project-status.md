@@ -13,6 +13,7 @@ updated: 2026-12-24
 
 ## Implemented Capabilities
 
+- Seven published skills under `skills/`: complete.
 - One API file, `MCBackpackProvider`, registered with Bukkit's services manager: complete, see [[0006-one-api-file]].
 - Backpacks owned by the player account, keyed by `(account_type, account_uuid)`: complete, see [[0002-own-backpacks-by-player-account]].
 - Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb` and `central`: complete, see [[plugin-descriptors#config.yml]].
@@ -26,7 +27,7 @@ updated: 2026-12-24
 
 | Check | Command | Last Result | Verified |
 |---|---|---|---|
-| Build and unit tests | `./gradlew build` | passed, 50 tests | 2026-12-22 |
+| Build and unit tests | `./gradlew build` | passed, 52 tests | 2026-12-24 |
 
 ## Versions and Environment
 

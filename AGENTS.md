@@ -28,6 +28,7 @@ updated: 2026-12-24
 | `tools/` | Pure-Java MCAgents AI tools. |
 | `bukkit/` | The plugin on every server: entry point, commands, listeners. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. |
+| `skills/` | Published skills for developers of other plugins. |
 | `wiki/`, `README.md` | Human documentation. |
 | `.github/workflows/` | Publish and release workflows. |
 
@@ -68,12 +69,25 @@ updated: 2026-12-24
 
 ## Skills
 
+For changing this repository:
+
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new function of the API
 - [Build and Test](.agents/skills/build-and-test/SKILL.md): before committing code or resources
 - [Cut a Release](.agents/skills/cut-a-release/SKILL.md): publish a new version
 - [Add a Backpack Subcommand](.agents/skills/add-subcommand/SKILL.md): new command branch
 - [Add a Database Backend](.agents/skills/add-database-backend/SKILL.md): new storage backend
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+For developers of other plugins (published):
+
+- [Give a Player a New Backpack](skills/mcbackpack-create-backpack/SKILL.md)
+- [List the Backpacks of an Account](skills/mcbackpack-list-backpacks/SKILL.md)
+- [Read the Contents of a Backpack](skills/mcbackpack-read-backpack/SKILL.md)
+- [Fill a Backpack with Items](skills/mcbackpack-fill-backpack/SKILL.md)
+- [Manage a Backpack Password](skills/mcbackpack-manage-password/SKILL.md)
+- [Change the Texture of a Backpack](skills/mcbackpack-change-texture/SKILL.md)
+- [Claim a Backpack without an Owner](skills/mcbackpack-claim-backpack/SKILL.md)
 
 ## State and History
 
