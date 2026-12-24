@@ -64,11 +64,6 @@ final class MCBackpackLifecycle {
     /** Starts the plugin. */
     void start() {
         plugin.saveDefaultConfig();
-        if (!plugin.getConfig().getBoolean("enable", false)) {
-            plugin.getLogger().info("MCBackpack is disabled in config.yml (enable: false). Skipping startup.");
-            plugin.getServer().getPluginManager().disablePlugin(plugin);
-            return;
-        }
 
         try {
             this.database = new TrackedBackpackDB(BackpackDatabases.open(plugin.getConfig(), plugin.getDataFolder(), plugin.getLogger()));

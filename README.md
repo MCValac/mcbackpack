@@ -30,9 +30,8 @@ Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. Se
 
 ## Configuration
 
-MCBackpack generates a `config.yml` with an `enable` flag (read first — the plugin stays
-inactive until it is `true`), a `database` backend selector (SQLite, MySQL, PostgreSQL,
-MongoDB, or Central), and a `central_server` block. See [`wiki/configuration.md`](wiki/configuration.md)
+MCBackpack starts with SQLite and needs no setup. Its `config.yml` has a `database` backend selector
+(SQLite, MySQL, PostgreSQL, MongoDB, or Central) and a `central_server` block. See [`wiki/configuration.md`](wiki/configuration.md)
 for every option and the full default file.
 
 ## Developer API
