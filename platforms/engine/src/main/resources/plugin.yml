@@ -3,6 +3,7 @@ version: ${version}
 main: io.github.mcvalac.mcbackpack.bukkit.MCBackpackPlugin
 api-version: '1.20'
 author: MCValac
+website: https://github.com/MCValac/mcbackpack
 description: Universal MCBackpack plugin for SpigotMC, PaperMC, and FoliaMC.
 folia-supported: true
 depend: [MCLibs]
@@ -35,4 +36,7 @@ permissions:
     default: op
   mcbackpack.get:
     description: Get backpack model-data applicators.
+    default: op
+  mcbackpack.version:
+    description: Check for a newer version with /bp version check
     default: op

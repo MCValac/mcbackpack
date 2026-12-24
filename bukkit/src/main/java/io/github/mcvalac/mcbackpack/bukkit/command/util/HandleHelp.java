@@ -45,6 +45,9 @@ public class HandleHelp implements IBackpackCommandHandle {
                 sender.sendMessage(ChatColor.YELLOW + "/bp " + name + " " + ChatColor.GRAY + handle.getHelp());
             }
         }
+        if (sender.hasPermission("mcbackpack.version")) {
+            sender.sendMessage(ChatColor.YELLOW + "/bp version check " + ChatColor.GRAY + "- Check for a newer version");
+        }
     }
 
     /**

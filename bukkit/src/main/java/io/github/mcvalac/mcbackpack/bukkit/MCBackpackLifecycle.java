@@ -3,6 +3,7 @@ package io.github.mcvalac.mcbackpack.bukkit;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
@@ -133,5 +134,6 @@ final class MCBackpackLifecycle {
         PluginCommand command = plugin.getCommand("bp");
         command.setExecutor((sender, cmd, label, args) -> commands.dispatch(sender, args));
         command.setTabCompleter(new MCBackpackTabCompleter(commands));
+        PluginVersions.enable(plugin, "bp", "mcbackpack.version");
     }
 }
