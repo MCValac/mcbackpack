@@ -10,16 +10,18 @@ import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.db.StoredAccount;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Stores backpacks on the MCBackpack <em>central server</em>, one REST deployment every game
+ * Stores backpacks on the MCEngine <em>central server</em>, one REST deployment every game
  * server of a network points at (see {@code central_server} in {@code config.yml}).
  * <p>
- * All routes are versioned under {@code /v1} and authenticated with a bearer token. The
+ * All routes are under {@code /api/mcbackpack} and authenticated with a bearer token. The
  * server never returns the stored password hash: reads report a boolean {@code hasPassword}
  * flag instead, which is mapped onto a non-verifiable {@link #REMOTE_PWD_SENTINEL sentinel}
  * so callers can detect protection without the hash ever leaving the server.
@@ -36,7 +38,8 @@ public class MCBackpackCentral implements IMCBackpackDB {
     /** Default backpack size returned when the server omits it. */
     private static final int DEFAULT_SIZE = 27;
 
-    private static final String BACKPACKS = "/v1/backpacks";
+    private static final String PREFIX = "/api/mcbackpack";
+    private static final String BACKPACKS = PREFIX + "/backpacks";
 
     private final CentralHttpClient client;
 
@@ -44,7 +47,7 @@ public class MCBackpackCentral implements IMCBackpackDB {
      * Creates the backend from the {@code central_server} block of {@code config.yml}.
      *
      * @param url            base URL of the central server.
-     * @param token          bearer token matching the server's {@code SERVER_API_TOKEN}.
+     * @param token          the server's {@code MCCENTRAL_SERVER_API_KEY}.
      * @param timeoutSeconds per-request HTTP timeout, in seconds.
      * @throws IllegalArgumentException When the URL or the token is missing or malformed.
      */
@@ -60,10 +63,6 @@ public class MCBackpackCentral implements IMCBackpackDB {
         return call("GET", path(uuid, ""), null).thenApply(r -> r == null || !r.has("uuid") ? null : backpack(r));
     }
 
-    /**
-     * Creates the backpack with its owner as {@code accountType} and {@code accountUuid};
-     * a central server that does not know the two fields ignores them.
-     */
     @Override
     public CompletableFuture<Void> create(String uuid, String texture, int size, Account owner) {
         JsonObject body = owner == null ? new JsonObject() : owner(owner);
@@ -74,8 +73,8 @@ public class MCBackpackCentral implements IMCBackpackDB {
     }
 
     /**
-     * Calls {@code PUT /v1/backpacks/{uuid}/owner}, which records the owner only when the
-     * backpack has none. A server without the route answers 404, read as "not claimed".
+     * Calls {@code PUT /api/mcbackpack/backpacks/{uuid}/owner}, which records the owner only
+     * when the backpack has none.
      */
     @Override
     public CompletableFuture<Boolean> claim(String uuid, Account owner) {
@@ -86,16 +85,16 @@ public class MCBackpackCentral implements IMCBackpackDB {
     }
 
     /**
-     * Calls {@code GET /v1/accounts/{type}/{uuid}/backpacks?limit=}, which answers
-     * {@code {"backpacks":[...]}} in the shape {@code GET /v1/backpacks/{uuid}} uses. A server
-     * without the route answers 404, read as no backpacks.
+     * Calls {@code GET /api/mcbackpack/accounts/{type}/{uuid}/backpacks?limit=}, which answers
+     * {@code {"backpacks":[...]}} in the shape {@link #open(String)} reads.
      */
     @Override
     public CompletableFuture<List<BackpackData>> listByAccount(Account owner, int limit) {
         if (owner == null) {
             return CompletableFuture.completedFuture(List.of());
         }
-        String path = "/v1/accounts/" + owner.type() + "/" + owner.uuid() + "/backpacks?limit=" + Math.max(1, limit);
+        String path = PREFIX + "/accounts/" + owner.type() + "/" + owner.uuid()
+                + "/backpacks?limit=" + Math.max(1, limit);
         return call("GET", path, null).thenApply(r -> {
             List<BackpackData> found = new ArrayList<>();
             if (r != null && r.has("backpacks") && r.get("backpacks").isJsonArray()) {
@@ -201,8 +200,9 @@ public class MCBackpackCentral implements IMCBackpackDB {
                 StoredAccount.read(string(r, "accountType", null), string(r, "accountUuid", null)));
     }
 
+    /** The identifier comes from an item, so it is encoded: it must not name another route. */
     private static String path(String uuid, String route) {
-        return BACKPACKS + "/" + uuid + route;
+        return BACKPACKS + "/" + URLEncoder.encode(uuid, StandardCharsets.UTF_8) + route;
     }
 
     private static JsonObject field(String key, String value) {

@@ -48,7 +48,7 @@ database:
 | `mysql` (or `mariadb`) | External MySQL/MariaDB | `database.mysql` |
 | `postgresql` (or `postgres`) | External PostgreSQL | `database.postgresql` |
 | `mongodb` (or `mongo`) | External MongoDB | `database.mongodb` |
-| `central` | MCBackpack central REST server | `central_server` |
+| `central` | MCEngine central server | `central_server` |
 
 The SQLite and MySQL JDBC drivers ship with the server; the PostgreSQL driver and MongoDB
 client are declared in the `libraries` block of `plugin.yml` and downloaded at
@@ -115,9 +115,12 @@ database:
 ## 7. Central REST server
 
 Set `database.type: central` to store all backpack data in a single
-[**MCBackpack central server**](https://github.com/MCValac/server-expressjs) — a REST
+[**MCEngine central server**](https://github.com/MCEngine/server-axum), a REST
 deployment shared by every game server on the network, so backpacks stay consistent across
 servers instead of each server holding its own database.
+
+It must be version **1.0.0 or newer**. An older central server does not know MCBackpack: it
+answers every request with 404, so no backpack can be created or opened.
 
 ```yaml
 database:
@@ -126,16 +129,16 @@ database:
 central_server:
   # Base URL of the central server (no trailing slash)
   url: "https://server.com"
-  # Bearer token matching the central server SERVER_API_TOKEN value
+  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10
 ```
 
 - **`url`** — the central server's base URL, with no trailing slash. All requests are made
-  under `<url>/v1/backpacks`.
+  under `<url>/api/mcbackpack`.
 - **`token`** — the bearer token presented on every request. It must match the central
-  server's `SERVER_API_TOKEN` (the read-write server credential). MCBackpack does not start
+  server's `MCCENTRAL_SERVER_API_KEY`. MCBackpack does not start
   the `central` backend while `url` or `token` is empty.
 - **`timeout_seconds`** — per-request HTTP timeout. Requests that exceed it fail safely
   without breaking gameplay.
@@ -151,9 +154,8 @@ told the server is unavailable and to try again shortly. Opening resumes automat
 soon as the server is reachable again. This applies only to `database.type: central`; the
 local database backends are always available.
 
-See the central server's own documentation for deployment and API details:
-[environment variables](https://github.com/MCValac/server-expressjs/blob/master/wiki/environment.md)
-and the [REST API guide](https://github.com/MCValac/server-expressjs/blob/master/wiki/api.md).
+How to run the central server is described in
+[its repository](https://github.com/MCEngine/server-axum).
 
 ---
 

@@ -55,8 +55,8 @@ The module is published as `io.github.mcvalac:mcbackpack-tools`.
 
 - MCAgents has no way to unregister a tool. After reloading MCBackpack alone, the old tools
   answer with an error until MCAgents restarts as well.
-- On the central backend, listing needs the central server's
-  `GET /v1/accounts/{type}/{uuid}/backpacks` route; a server without it lists nothing.
+- The central backend needs `MCEngine/server-axum` 1.0.0 or newer. While the server cannot be
+  read, the tools find no backpacks.
 
 ## Permissions
 

@@ -16,7 +16,7 @@ updated: 2026-12-24
 - Seven published skills under `skills/`: complete.
 - One API file, `MCBackpackProvider`, registered with Bukkit's services manager: complete, see [[0006-one-api-file]].
 - Backpacks owned by the player account, keyed by `(account_type, account_uuid)`: complete, see [[0002-own-backpacks-by-player-account]].
-- Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb` and `central`: complete, see [[plugin-descriptors#config.yml]].
+- Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb` and `central`: complete, see [[plugin-descriptors#config.yml]]. `central` needs `MCEngine/server-axum` 1.0.0 or newer, see [[0007-central-routes-under-api-mcbackpack]].
 - Shared `accounts` table with a foreign key from `mcbackpacks`: complete, see [[0004-reference-shared-accounts-table]].
 - Read-only MCAgents tools with one permission node each: complete, see [[host-bridges#MCAgents]].
 - Worn-profession lookup through MCIdentity: complete, see [[host-bridges#MCIdentity]].
@@ -27,7 +27,7 @@ updated: 2026-12-24
 
 | Check | Command | Last Result | Verified |
 |---|---|---|---|
-| Build and unit tests | `./gradlew build` | passed, 52 tests | 2026-12-24 |
+| Build and unit tests | `./gradlew build` | passed, 56 tests | 2026-12-24 |
 
 ## Versions and Environment
 
@@ -38,4 +38,4 @@ updated: 2026-12-24
 
 ## Last Change
 
-- [[2026-12-24-provider-api|Provider API]]
+- [[2026-12-24-central-server|Central Server]]

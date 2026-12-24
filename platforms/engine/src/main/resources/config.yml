@@ -6,7 +6,7 @@ enable: false
 
 # Backpack data storage backend.
 # type: sqlite (default, zero configuration local file), mysql, postgresql,
-# mongodb, or central (the MCBackpack central REST server configured below).
+# mongodb, or central (the MCEngine central server configured below).
 database:
   type: sqlite
   sqlite:
@@ -29,11 +29,12 @@ database:
     database: "mcbackpack"
 
 # Central server owning all backpack data, used when database.type is
-# "central". Every game server on the network points at the same deployment.
+# "central". Every game server on the network points at the same
+# MCEngine/server-axum deployment, version 1.0.0 or newer.
 central_server:
   # Base URL of the central server (no trailing slash)
   url: "https://server.com"
-  # Bearer token matching the central server SERVER_API_TOKEN value
+  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10
