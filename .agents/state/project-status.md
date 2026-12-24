@@ -22,6 +22,7 @@ updated: 2026-12-24
 - Worn-profession lookup through MCIdentity: complete, see [[host-bridges#MCIdentity]].
 - Backpacks reserved while open, with contents kept until they are stored: complete, see [[backpack-sessions]].
 - Universal jar for SpigotMC, PaperMC and FoliaMC: complete, see [[module-layout]].
+- `/bp version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 
