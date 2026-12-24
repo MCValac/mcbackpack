@@ -41,7 +41,7 @@ The root `build.gradle` applies the `io.github.mcengine.build-logic` convention 
 
 ## Rules and Invariants
 
-- Database drivers (`sqlite-jdbc`, `postgresql`, `mongodb-driver-sync`), `HikariCP` and `gson` are never on the runtime class path; they are listed under `libraries:` in `plugin.yml`. Never shade them. See [[plugin-descriptors]].
+- Database drivers (`sqlite-jdbc`, `postgresql`, `mongodb-driver-sync`), `HikariCP` and `gson` are never on the runtime class path; MCLibs provides them, and the server `gson`. Never shade them. See [[plugin-descriptors]].
 - Never change `project-version` without the owner's approval; see [[release-workflows#^version-carriers]].
 - A setting every MCEngine plugin needs belongs in the convention plugin, not in a build file here.
 - MCLibs is the only server plugin a `build.gradle` names, always `compileOnly`; see [[0005-shared-code-from-mclibs]].

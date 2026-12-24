@@ -23,11 +23,11 @@ see [Configuration](configuration.md); for build and publishing variables see
 | Requirement | Version | Notes |
 |---|---|---|
 | JDK | 25 | The Gradle toolchain provisions it automatically. |
-| Gradle | 9.5.0 | Use the bundled wrapper (`./gradlew`); no local install needed. |
+| Gradle | 9.9.4 | Use the bundled wrapper (`./gradlew`); no local install needed. |
 | GitHub Packages access | — | Needed to read the MCLibs libraries and to publish. See [Environment Variables](environment.md). |
 
-The build compiles against Minecraft 26.3 (`spigot-api` 26.3) and the
-[MCLibs](https://github.com/MCEngine/plugin-libs) 0.1.0 libraries. The shared build logic (Java 25
+The build compiles against Minecraft 26.4 (`spigot-api` 26.4) and the
+[MCLibs](https://github.com/MCEngine/plugin-libs) 0.4.0 libraries. The shared build logic (Java 25
 toolchain, UTF-8, GitHub Packages publishing, Shadow) comes from the
 [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.3.0
 convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_ACTOR` and
@@ -41,7 +41,7 @@ convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_AC
 | Requirement | Version | Notes |
 |---|---|---|
 | Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar runs on all three. |
-| [MCLibs](https://github.com/MCEngine/plugin-libs) | 0.1.0 or newer | A required plugin. The server does not load MCBackpack without it. |
+| [MCLibs](https://github.com/MCEngine/plugin-libs) | 0.4.0 or newer | A required plugin. The server does not load MCBackpack without it. |
 | Minecraft | `api-version: '1.20'` or newer | Declared in the engine `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 
@@ -77,8 +77,8 @@ prerequisites:
 |---|---|---|
 | SQLite (default) | None — a local file is created in the plugin data folder. | Bundled with the server. |
 | MySQL / MariaDB | A reachable MySQL or MariaDB server. | JDBC driver bundled with the server. |
-| PostgreSQL | A reachable PostgreSQL server. | Declared in `plugin.yml` `libraries`, downloaded at runtime. |
-| MongoDB | A reachable MongoDB deployment. | Declared in `plugin.yml` `libraries`, downloaded at runtime. |
+| PostgreSQL | A reachable PostgreSQL server. | Comes with MCLibs, downloaded on the first start. |
+| MongoDB | A reachable MongoDB deployment. | Comes with MCLibs, downloaded on the first start. |
 | Central | A reachable [MCEngine central server](https://github.com/MCEngine/server-axum) 1.0.0 or newer. | Built-in REST client. |
 
 See [Configuration](configuration.md) for the full option list of each backend.

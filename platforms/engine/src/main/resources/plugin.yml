@@ -36,10 +36,3 @@ permissions:
   mcbackpack.get:
     description: Get backpack model-data applicators.
     default: op
-
-libraries:
-  - com.zaxxer:HikariCP:7.0.2
-  - com.google.code.gson:gson:2.14.0
-  - org.xerial:sqlite-jdbc:3.53.0.0
-  - org.postgresql:postgresql:42.7.11
-  - org.mongodb:mongodb-driver-sync:5.7.0
