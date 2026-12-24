@@ -15,8 +15,8 @@ updated: 2026-12-24
 
 ## Tech Stack
 
-- Java 25 toolchain from the `io.github.mcengine.build-logic` 0.4.1 convention plugin (`build.gradle`).
-- Gradle wrapper, Shadow for the engine jar, JUnit tests in every module but `api`.
+- Java 25 toolchain from the `io.github.mcengine.build-logic` 0.5.0 convention plugin (`build.gradle`).
+- Gradle wrapper, Shadow for the server jar, JUnit tests in every module but `api`.
 - Minecraft API 26.4 (`spigot-api`) and MCLibs 0.5.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
@@ -26,8 +26,7 @@ updated: 2026-12-24
 | `api/` | Interfaces and data models only. |
 | `common/` | `MCBackpackProvider` (the one API file), storage backends, password hashing, central REST backend. |
 | `tools/` | Pure-Java MCAgents AI tools. |
-| `bukkit/` | The plugin on every server: entry point, commands, listeners. |
-| `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. |
+| `bukkit/` | The plugin on every server: entry point, commands, listeners. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `skills/` | Published skills for developers of other plugins. |
 | `wiki/`, `README.md` | Human documentation. |
 | `.github/workflows/` | Publish and release workflows. |
@@ -51,7 +50,7 @@ updated: 2026-12-24
 
 ### Architecture and Integrations
 
-- [Module Layout and Boundaries](.agents/architecture/module-layout.md): the five modules and what each may depend on
+- [Module Layout and Boundaries](.agents/architecture/module-layout.md): the four modules and what each may depend on
 - [Backpack Sessions](.agents/bukkit/backpack-sessions.md): how items are kept safe from open to stored
 - [Host Bridges](.agents/bukkit/host-bridges.md): MCLibs, MCIdentity and MCAgents
 

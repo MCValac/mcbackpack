@@ -20,9 +20,9 @@ metadata:
 
 ## Steps
 
-1. `./gradlew build` builds everything, runs all tests and builds the engine jar.
+1. `./gradlew build` builds everything, runs all tests and builds the server jar.
 2. `./gradlew test` runs only the tests.
 
 ## Verification
 
-- `BUILD SUCCESSFUL`, and `MCBackpack-{version}.jar` is in `platforms/engine/build/libs/`.
+- `BUILD SUCCESSFUL`, and `MCBackpack-{version}.jar` is in `build/libs/`.

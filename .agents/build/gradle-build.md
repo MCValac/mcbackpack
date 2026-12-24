@@ -14,7 +14,7 @@ source-paths:
   - gradle.properties
   - gradle/
   - "*/build.gradle"
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Gradle Build
@@ -26,7 +26,7 @@ The root `build.gradle` applies the `io.github.mcengine.build-logic` convention 
 | Path | Role |
 |---|---|
 | `build.gradle` | Applies the convention plugin. `mcengineBuild` sets `pluginName` to `MCBackpack` names the MCLibs package repository in `packageRepositories`, and adds `tools` to `publishedModules`. |
-| `settings.gradle` | Applies the Foojay toolchain resolver `1.0.0`, sets `rootProject.name = 'mcbackpack'` and lists the five modules. |
+| `settings.gradle` | Applies the Foojay toolchain resolver `1.0.0`, sets `rootProject.name = 'mcbackpack'` and lists the four modules. |
 | `gradle.properties` | Project identity and `project-version`; configuration cache, parallel and caching on. See [[gradle-properties]]. |
 | `gradle/wrapper/` | The committed Gradle wrapper. Always use `./gradlew`. |
 | `{module}/build.gradle` | The MCLibs library each of `api`, `common`, `tools` and `bukkit` compiles against, and the drivers of `common`. The convention plugin adds `spigot-api` to `bukkit` and the sibling modules. |
@@ -36,7 +36,7 @@ The root `build.gradle` applies the `io.github.mcengine.build-logic` convention 
 - `common/src/test/java`: `SQLiteBackpackTest` and `SQLiteSharedAccountsTest` run on a real SQLite file, `SqlDialectTest` pins the MySQL and PostgreSQL statements, `MCBackpackCentralTest` runs against a local HTTP stub, `PasswordHasherTest` pins a stored hash, `StoredAccountTest`, and `MCBackpackProviderTest`, which closes with changes still running.
 - `tools/src/test/java`: `BackpackToolsTest`, and `ToolPermissionTest`, which locks the permission nodes.
 - `bukkit/src/test/java`: `BackpackSessionsTest`, `BackpackOpenerTest`, `LHandleCreateBackpackTest`, `HandleInventoryRestrictTest` and `PasswordInputManagerTest`, with Mockito in place of a server.
-- `platforms/engine/src/test/java`: `PluginDescriptorTest` checks `plugin.yml` against the code.
+- `bukkit/src/test/java`: `PluginDescriptorTest` checks `plugin.yml` against the code.
 - MySQL, PostgreSQL and MongoDB are never connected to by a test.
 
 ## Rules and Invariants
