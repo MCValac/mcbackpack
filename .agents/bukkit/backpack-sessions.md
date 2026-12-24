@@ -10,8 +10,8 @@ related:
 source-paths:
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/session/
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/listener/util/HandleInventoryClose.java
-  - common/src/main/java/io/github/mcvalac/mcbackpack/common/MCBackpackProvider.java
-updated: 2026-12-22
+  - common/src/main/java/io/github/mcvalac/mcbackpack/common/db/TrackedBackpackDB.java
+updated: 2026-12-24
 ---
 
 # Backpack Sessions
@@ -22,7 +22,7 @@ updated: 2026-12-22
 2. A locked backpack is released again and its identifier is kept in `PasswordInputManager`. The right password starts over at step 1, so the contents shown are the current ones.
 3. `HandleInventoryClose` hands the inventory to `BackpackSessions.close`. The contents stay in memory until the database confirms them, and only then may the backpack open again.
 4. Contents that could not be stored stay in memory. The next open shows them instead of the stored ones, and the next close stores them.
-5. `MCBackpackPlugin.onDisable` calls `BackpackSessions.shutdown`: it closes the open inventories, stores everything kept, waits up to 20 seconds, and writes what is left to `plugins/MCBackpack/unsaved/{uuid}.txt`. Then `MCBackpackProvider.close` waits for the other changes and closes the database.
+5. `MCBackpackPlugin.onDisable` calls `BackpackSessions.shutdown`: it closes the open inventories, stores everything kept, waits up to 20 seconds, and writes what is left to `plugins/MCBackpack/unsaved/{uuid}.txt`. Then the provider is unregistered and `TrackedBackpackDB.close` waits for the other changes and closes the database.
 
 ## Rules and Invariants
 

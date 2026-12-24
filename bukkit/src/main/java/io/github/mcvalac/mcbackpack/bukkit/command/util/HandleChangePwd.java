@@ -43,7 +43,7 @@ public class HandleChangePwd extends HeldBackpackCommand {
                 player.sendMessage(ChatColor.RED + "Old password is incorrect.");
                 return;
             }
-            Replies.send(player, provider.changePwd(data.getUuid(), args[1]),
+            Replies.send(player, provider.setPwd(data.getUuid(), args[1]),
                     "Backpack password changed.", "The password could not be changed. Please try again.");
         });
     }

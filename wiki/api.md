@@ -64,12 +64,12 @@ bundle/shade it — use the `compileOnly` configuration. The published coordinat
 // build.gradle
 dependencies {
     // MCBackpack — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcvalac:mcbackpack-api:3.0.0'      // interfaces & models
-    compileOnly 'io.github.mcvalac:mcbackpack-common:3.0.0'   // MCBackpackProvider + data layer
-    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:3.0.0'   // shared Bukkit implementation
+    compileOnly 'io.github.mcvalac:mcbackpack-api:4.0.0'      // models and the storage contract
+    compileOnly 'io.github.mcvalac:mcbackpack-common:4.0.0'   // MCBackpackProvider + data layer
+    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.0.0'   // shared Bukkit implementation
 
     // MCLibs — Account, the owner type of the API, comes from here.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.2.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
@@ -98,17 +98,15 @@ depend: [MCBackpack]        # use softdepend if MCBackpack is optional
 
 ## 2. API Usage
 
-All backpack data flows through `io.github.mcvalac.mcbackpack.common.MCBackpackProvider`, a
-singleton created by MCBackpack when its database comes up. Retrieve it via the static
-accessor:
+All backpack data flows through `io.github.mcvalac.mcbackpack.common.MCBackpackProvider`,
+the one API of the plugin. MCBackpack registers it with Bukkit's services manager:
 
 ```java
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import io.github.mcvalac.mcbackpack.api.IMCBackpackProvider;
 
-IMCBackpackProvider provider = MCBackpackProvider.getProvider();
+MCBackpackProvider provider = getServer().getServicesManager().load(MCBackpackProvider.class);
 if (provider == null) {
-    // MCBackpack has no database configured yet — do not touch the API.
+    // MCBackpack is not running.
     return;
 }
 ```
@@ -118,7 +116,7 @@ if (provider == null) {
 > server thread (Bukkit scheduler, or the region/global scheduler on Folia) before calling any
 > thread-confined Bukkit API such as inventories or entities.
 
-> **Failures.** A future of a change (`create`, `setPwd`, `changePwd`, `save`, `setTexture`)
+> **Failures.** A future of a change (`create`, `setPwd`, `save`, `setTexture`)
 > completes exceptionally when the change was not stored. Handle that before you remove items
 > or tell a player it worked. The other calls answer `null`, `false` or an empty list when the
 > database cannot be read.
@@ -131,7 +129,8 @@ import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 String backpackUuid = java.util.UUID.randomUUID().toString();
 
 // Create a new backpack record: a 27-slot backpack with the given head texture.
-provider.create(backpackUuid, base64Texture, 27);
+// A null owner means the first account that opens it claims it.
+provider.create(backpackUuid, base64Texture, 27, null);
 
 // Read it back.
 provider.open(backpackUuid).thenAccept(data -> {
@@ -164,7 +163,6 @@ backends never return the stored hash — always verify through `checkPwd` rathe
 ```java
 provider.setPwd(backpackUuid, rawPassword);                 // set, replacing any old one
 provider.checkPwd(backpackUuid, rawInput).thenAccept(ok -> { /* true when correct */ });
-provider.changePwd(backpackUuid, newRawPassword);           // replace
 provider.deletePwd(backpackUuid, rawInput)                  // remove; pass null to force (op)
         .thenAccept(removed -> { /* true when removed */ });
 ```
@@ -197,94 +195,8 @@ provider.listByAccount(owner, 50).thenAccept(backpacks -> { /* BackpackData list
 provider.claim(backpackUuid, owner).thenAccept(claimed -> { /* true when recorded */ });
 ```
 
-<details>
-<summary><strong>Full <code>IMCBackpackProvider</code> method reference</strong></summary>
-
-<details>
-<summary><code>create(String uuid, String texture, int size)</code></summary>
-
-- **Description**: Creates a new backpack record.
-- **Return Type**: `CompletableFuture<Void>`
-</details>
-
-<details>
-<summary><code>create(String uuid, String texture, int size, Account owner)</code></summary>
-
-- **Description**: Creates a new backpack record owned by an account.
-- **Return Type**: `CompletableFuture<Void>`
-</details>
-
-<details>
-<summary><code>claim(String uuid, Account owner)</code></summary>
-
-- **Description**: Records the owner on a backpack that has none; a backpack that already has an owner is left as it is.
-- **Return Type**: `CompletableFuture<Boolean>` (true when the owner was recorded)
-</details>
-
-<details>
-<summary><code>listByAccount(Account owner, int limit)</code></summary>
-
-- **Description**: Lists up to `limit` backpacks the account owns, oldest first.
-- **Return Type**: `CompletableFuture<List<BackpackData>>`
-</details>
-
-<details>
-<summary><code>open(String uuid)</code></summary>
-
-- **Description**: Loads a backpack.
-- **Return Type**: `CompletableFuture<BackpackData>` (null when not found)
-</details>
-
-<details>
-<summary><code>setPwd(String uuid, String rawPassword)</code></summary>
-
-- **Description**: Sets the password for a backpack (the backend hashes it).
-- **Return Type**: `CompletableFuture<Void>`
-</details>
-
-<details>
-<summary><code>checkPwd(String uuid, String rawInput)</code></summary>
-
-- **Description**: Verifies raw input against the stored password via the active backend.
-- **Return Type**: `CompletableFuture<Boolean>`
-</details>
-
-<details>
-<summary><code>changePwd(String uuid, String newRawPassword)</code></summary>
-
-- **Description**: Replaces the stored password with a new one.
-- **Return Type**: `CompletableFuture<Void>`
-</details>
-
-<details>
-<summary><code>deletePwd(String uuid, String rawInput)</code></summary>
-
-- **Description**: Removes password protection when the input matches; pass `null` to force removal (admin path).
-- **Return Type**: `CompletableFuture<Boolean>`
-</details>
-
-<details>
-<summary><code>save(String uuid, String contentBase64)</code></summary>
-
-- **Description**: Persists the serialized inventory contents.
-- **Return Type**: `CompletableFuture<Void>`
-</details>
-
-<details>
-<summary><code>setTexture(String uuid, String texture)</code></summary>
-
-- **Description**: Updates the backpack's Base64 head texture.
-- **Return Type**: `CompletableFuture<Void>`
-</details>
-
-<details>
-<summary><code>close()</code></summary>
-
-- **Description**: Shuts down the provider and its underlying database connection.
-- **Return Type**: `void`
-</details>
-
-</details>
+The Javadoc of `MCBackpackProvider` describes every function. The [`skills/`](../skills)
+folder has a complete example for each job.
 
 `BackpackData` (package `io.github.mcvalac.mcbackpack.api.model`) is an immutable snapshot with
 `getUuid()`, `getTexture()`, `getPwdHash()`, `getSize()`, `getContent()`, `isLocked()`, and
@@ -326,16 +238,17 @@ for it — the only declaration is `softdepend` in the engine's `plugin.yml`:
 softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]
 ```
 
-The binding is resolved at runtime by `MCIdentityBridge`, which looks the provider up
-reflectively through the MCIdentity plugin's own classloader:
+The binding is resolved at runtime by `MCIdentityBridge`, which loads the provider class
+through the MCIdentity plugin's own classloader and takes the service from Bukkit:
 
 ```java
 ClassLoader loader = corePlugin.getClass().getClassLoader();
 Class<?> provider = Class.forName("io.github.mcoriax.mcidentity.common.MCIdentityProvider", false, loader);
+Object service = Bukkit.getServicesManager().load(provider);
 ```
 
-`softdepend` guarantees MCIdentity is loaded first when it is installed, which makes its classes
-reachable from that classloader. Two consequences follow:
+It needs MCIdentity 7.0.0 or newer. `softdepend` guarantees MCIdentity is loaded first when it
+is installed. Two consequences follow:
 
 - **MCIdentity's registry is never read.** The build resolves nothing from MCOriax's
   packages.

@@ -20,7 +20,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 
 ## Architecture
 
-- `api`: Core interfaces and data models (`IMCBackpackProvider`, `IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
+- `api`: Core interfaces and data models (`IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
 - `tools`: The AI tools MCAgents runs. Pure Java.
 - `common`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, Central) and the core `MCBackpackProvider`. Pure Java.
 - `bukkit`: The plugin itself (`MCBackpackPlugin`, commands, listeners, managers, tab completer, utilities). Compiles against the plain Spigot API and MCLibs.
@@ -37,7 +37,7 @@ for every option and the full default file.
 
 ## Developer API
 
-MCBackpack exposes its provider and data layer to other plugins through the published `api`, `common`, and `bukkit` artifacts. See [`wiki/api.md`](wiki/api.md) for dependency import, provider usage, and the MCIdentity profession guide.
+MCBackpack exposes its provider, `MCBackpackProvider` (get it from Bukkit's services manager), and data layer to other plugins through the published `api`, `common`, and `bukkit` artifacts. See [`wiki/api.md`](wiki/api.md) for dependency import, provider usage, and the MCIdentity profession guide.
 
 ## Requirements
 

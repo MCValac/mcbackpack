@@ -9,7 +9,7 @@ related:
 source-paths:
   - wiki/
   - README.md
-updated: 2026-12-04
+updated: 2026-12-24
 ---
 
 # Wiki Sync Rules
@@ -20,7 +20,7 @@ updated: 2026-12-04
 
 | Page | Topic | Update when |
 |---|---|---|
-| `wiki/api.md` | Developer API: dependency import, provider usage, Bukkit integration, MCIdentity profession guide | `api` or `IMCBackpackProvider` changes |
+| `wiki/api.md` | Developer API: dependency import, provider usage, Bukkit integration, MCIdentity profession guide | `api` or `MCBackpackProvider` changes |
 | `wiki/configuration.md` | `config.yml`: the `enable` flag, every storage backend, the central server | a `config.yml` key or backend changes |
 | `wiki/environment.md` | Build and publishing environment: GitHub Packages credentials and `gradle.properties` | an environment variable or Gradle property changes |
 | `wiki/requirements.md` | Build, runtime, dependency and functional requirements | requirements or the `/bp` subcommand list change |

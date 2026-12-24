@@ -15,7 +15,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Module Layout and Boundaries
@@ -28,8 +28,8 @@ wired with `project(':name')` references, never with published coordinates.
 
 | Module | Path | Publishes | Holds |
 |---|---|---|---|
-| api | `api/` | yes | Interfaces and data models only: `IMCBackpackProvider`, `api.db.IMCBackpackDB`, `api.model.BackpackData`. |
-| common | `common/` | yes | `MCBackpackProvider`, the backends in `common.db.*` (`sql.AbstractSqlBackpackDB` with one `SqlDialect` per database behind SQLite, MySQL and PostgreSQL; MongoDB), `common.security.PasswordHasher` and the central REST backend in `common.central`. |
+| api | `api/` | yes | Interfaces and data models only: `api.db.IMCBackpackDB`, `api.model.BackpackData`. |
+| common | `common/` | yes | `MCBackpackProvider` (the one API file, [[0006-one-api-file]]), `common.db.TrackedBackpackDB`, the backends in `common.db.*` (`sql.AbstractSqlBackpackDB` with one `SqlDialect` per database behind SQLite, MySQL and PostgreSQL; MongoDB), `common.security.PasswordHasher` and the central REST backend in `common.central`. |
 | tools | `tools/` | yes | Pure Java AI tools (`MyBackpacksTool`, `HeldBackpackTool`) on the MCLibs `AgentTool` contract, and `BackpackToolPort`, what they read from the server. |
 | bukkit | `bukkit/` | yes | The plugin on every server, on the plain Spigot API: `MCBackpackPlugin`, `BackpackDatabases`, commands, listeners, managers, the tab completer, `bukkit.session` (open backpacks, see [[backpack-sessions]]), `bukkit.item` (item keys and edits), `bukkit.util`, `bukkit.integration` (MCIdentity) and `bukkit.agents` (the tools' server port). |
 | engine | `platforms/engine/` | no | `plugin.yml` and `config.yml`, no Java but `PluginDescriptorTest`. Shades the other modules into `MCBackpack-{version}.jar`, the only distributed jar. |

@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered list of the significant technical decisions recorded for the mcbackpack repository, with their status.
 tags:
   - agents/decision
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Decisions Index
@@ -13,3 +13,4 @@ updated: 2026-12-22
 - 0003: [[0003-bind-optional-plugins-by-reflection|Bind optional plugins by reflection]] (superseded by 0005)
 - 0004: [[0004-reference-shared-accounts-table|Reference the shared accounts table]] (accepted)
 - 0005: [[0005-shared-code-from-mclibs|Shared code from MCLibs]] (accepted)
+- 0006: [[0006-one-api-file|One API file]] (accepted)
