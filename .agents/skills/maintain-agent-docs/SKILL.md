@@ -4,7 +4,7 @@ description: How the agent docs of mcbackpack are organized and how to keep them
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status open-work history-index"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Maintain Agent Docs
@@ -30,7 +30,8 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcbackpack.
 | `.agents/conventions/` | Code style. |
 | `.agents/platforms/` | Plugin descriptor and per-platform concurrency. |
 | `.agents/wiki/` | Rules for syncing `wiki/` and `README.md`. |
-| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures for changing this repository, one folder per skill. |
+| `skills/{skill-id}/SKILL.md` | Published procedures for developers of other plugins. Public contract only. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |
@@ -42,7 +43,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcbackpack.
 ## Steps
 
 1. Read `AGENTS.md`, then [[project-status]], [[open-work]] and [[known-issues]], then the docs whose `source-paths` cover the files you will change.
-2. While working, fix every doc a change makes inaccurate. Update `AGENTS.md` when a directory, module or `.agents/` file is added, moved or removed.
+2. While working, fix every doc a change makes inaccurate. Each skill works with only its own file. When a provider function changes, the `skills/` file that shows it changes in the same commit. Update `AGENTS.md` when a directory, module or `.agents/` file is added, moved or removed.
 3. Record unfinished work in [[open-work]] and remove finished items. Record new bugs in [[known-issues]] and remove fixed ones.
 4. Record significant technical choices as a new `{NNNN}-{slug}.md` in `.agents/decisions/` and add it to [[decisions-index]].
 5. Write a history entry `.agents/history/{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md` and add it at the top of [[history-index]]. Never rewrite old entries.
@@ -51,7 +52,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcbackpack.
 8. Check that file names are unique, every wikilink resolves, and every file begins with `---`.
    ```bash
    find .agents -name '*.md' -exec basename {} \; | sort | uniq -d
-   for f in AGENTS.md $(find .agents -name '*.md' -not -path '.agents/plans/*'); do head -n1 "$f" | grep -qx -- '---' || echo "$f"; done
+   for f in AGENTS.md $(find .agents skills -name '*.md' -not -path '.agents/plans/*'); do head -n1 "$f" | grep -qx -- '---' || echo "$f"; done
    ```
 
 ## Related
