@@ -9,7 +9,7 @@ related:
   - "[[module-layout]]"
 source-paths:
   - platforms/engine/src/main/resources/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Plugin Descriptors
@@ -27,7 +27,7 @@ updated: 2026-12-22
 
 ## config.yml
 
-- `enable` (default `false`), `database.type` (default `sqlite`) with `database.sqlite`, `mysql`, `postgresql` and `mongodb` blocks, and `central_server` (`url`, `token`).
+- `enable` (default `false`), `database.type` (default `sqlite`) with `database.sqlite`, `mysql`, `postgresql` and `mongodb` blocks, and `central_server` (`url`, `token`, `timeout_seconds`). The token is the `MCCENTRAL_SERVER_API_KEY` of `MCEngine/server-axum` 1.0.0 or newer.
 
 ## Rules and Invariants
 

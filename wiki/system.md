@@ -159,10 +159,10 @@ registers owners the same way in an `accounts` collection with the same four fie
 unique index over the pair. The central backend leaves accounts to the server.
 MCBackpack never creates `account_property`, which belongs to MCMultiverse and MCRealm.
 
-The central backend sends the owner on `POST /v1/backpacks`, claims with
-`PUT /v1/backpacks/{uuid}/owner`, and lists with
-`GET /v1/accounts/{type}/{uuid}/backpacks?limit=`. A central server without those routes
-answers 404, which MCBackpack reads as "nothing claimed" and "no backpacks".
+The central backend calls `/api/mcbackpack` on `MCEngine/server-axum` 1.0.0 or newer. It sends
+the owner on `POST /backpacks`, claims with `PUT /backpacks/{uuid}/owner`, and lists with
+`GET /accounts/{type}/{uuid}/backpacks?limit=`. A change the server refuses fails, so contents
+are kept until they are stored. A read it refuses finds nothing.
 
 ---
 

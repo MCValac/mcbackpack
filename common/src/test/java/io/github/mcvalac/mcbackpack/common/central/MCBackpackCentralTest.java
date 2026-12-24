@@ -61,7 +61,7 @@ class MCBackpackCentralTest {
 
         BackpackData data = central.open(ID).join();
 
-        assertEquals("GET /v1/backpacks/" + ID + " ", request);
+        assertEquals("GET /api/mcbackpack/backpacks/" + ID + " ", request);
         assertEquals("Bearer t", token);
         assertEquals("tex", data.getTexture());
         assertEquals(54, data.getSize());
@@ -76,26 +76,26 @@ class MCBackpackCentralTest {
         assertNull(central.open(ID).join());
         assertFalse(central.claim(ID, OWNER).join());
         assertTrue(central.listByAccount(OWNER, 5).join().isEmpty());
-        assertEquals("GET /v1/accounts/player/" + OWNER.uuid() + "/backpacks?limit=5 ", request);
+        assertEquals("GET /api/mcbackpack/accounts/player/" + OWNER.uuid() + "/backpacks?limit=5 ", request);
     }
 
     @Test
     void changesUseTheirRoutes() {
         central.create(ID, "tex", 9, OWNER).join();
-        assertEquals("POST /v1/backpacks {\"accountType\":\"player\",\"accountUuid\":\"" + OWNER.uuid()
+        assertEquals("POST /api/mcbackpack/backpacks {\"accountType\":\"player\",\"accountUuid\":\"" + OWNER.uuid()
                 + "\",\"uuid\":\"" + ID + "\",\"texture\":\"tex\",\"size\":9}", request);
         central.save(ID, "abc").join();
-        assertEquals("PUT /v1/backpacks/" + ID + "/contents {\"contents\":\"abc\"}", request);
+        assertEquals("PUT /api/mcbackpack/backpacks/" + ID + "/contents {\"contents\":\"abc\"}", request);
         central.setTexture(ID, "tex").join();
-        assertEquals("PUT /v1/backpacks/" + ID + "/texture {\"texture\":\"tex\"}", request);
+        assertEquals("PUT /api/mcbackpack/backpacks/" + ID + "/texture {\"texture\":\"tex\"}", request);
         central.setPwd(ID, "secret").join();
-        assertEquals("PUT /v1/backpacks/" + ID + "/password {\"rawPassword\":\"secret\"}", request);
+        assertEquals("PUT /api/mcbackpack/backpacks/" + ID + "/password {\"rawPassword\":\"secret\"}", request);
 
         reply = "{\"valid\":true,\"success\":true}";
         assertTrue(central.checkPwd(ID, "secret").join());
-        assertEquals("POST /v1/backpacks/" + ID + "/password/verify {\"rawPassword\":\"secret\"}", request);
+        assertEquals("POST /api/mcbackpack/backpacks/" + ID + "/password/verify {\"rawPassword\":\"secret\"}", request);
         assertTrue(central.deletePwd(ID, null).join());
-        assertEquals("DELETE /v1/backpacks/" + ID + "/password {\"force\":true}", request);
+        assertEquals("DELETE /api/mcbackpack/backpacks/" + ID + "/password {\"force\":true}", request);
     }
 
     @Test
@@ -107,6 +107,44 @@ class MCBackpackCentralTest {
             assertThrows(CompletionException.class, () -> central.setPwd(ID, "secret").join());
             assertThrows(CompletionException.class, () -> central.setTexture(ID, "tex").join());
         }
+    }
+
+    @Test
+    void aFailedReadOrPasswordCheckIsNeverAYes() {
+        for (int refused : new int[] {401, 404, 500}) {
+            status = refused;
+            reply = "{\"valid\":true,\"success\":true,\"claimed\":true,\"uuid\":\"" + ID + "\"}";
+            assertNull(central.open(ID).join());
+            assertFalse(central.checkPwd(ID, "secret").join());
+            assertFalse(central.deletePwd(ID, "secret").join());
+            assertFalse(central.claim(ID, OWNER).join());
+        }
+    }
+
+    @Test
+    void aSaveIsNotLostSilentlyWhenTheServerIsGone() {
+        server.stop(0);
+        assertThrows(CompletionException.class, () -> central.save(ID, "abc").join());
+        assertThrows(CompletionException.class, () -> central.create(ID, "tex", 9, OWNER).join());
+        assertNull(central.open(ID).join());
+    }
+
+    @Test
+    void theOwnerIsClaimedAndTheAccountListed() {
+        reply = "{\"claimed\":true}";
+        assertTrue(central.claim(ID, OWNER).join());
+        assertEquals("PUT /api/mcbackpack/backpacks/" + ID + "/owner {\"accountType\":\"player\",\"accountUuid\":\""
+                + OWNER.uuid() + "\"}", request);
+        reply = "{\"backpacks\":[{\"uuid\":\"" + ID + "\",\"textureValue\":\"tex\",\"size\":9}]}";
+        BackpackData listed = central.listByAccount(OWNER, 5).join().getFirst();
+        assertEquals(9, listed.getSize());
+        assertFalse(listed.isLocked());
+    }
+
+    @Test
+    void aForgedIdentifierStaysInItsPlace() {
+        central.open("../x?y").join();
+        assertEquals("GET /api/mcbackpack/backpacks/..%2Fx%3Fy ", request);
     }
 
     @Test

@@ -14,3 +14,4 @@ updated: 2026-12-24
 - 0004: [[0004-reference-shared-accounts-table|Reference the shared accounts table]] (accepted)
 - 0005: [[0005-shared-code-from-mclibs|Shared code from MCLibs]] (accepted)
 - 0006: [[0006-one-api-file|One API file]] (accepted)
+- 0007: [[0007-central-routes-under-api-mcbackpack|Central routes under /api/mcbackpack]] (accepted)

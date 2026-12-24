@@ -43,6 +43,7 @@ updated: 2026-12-24
 ## External Integrations
 
 - MCLibs (`MCEngine/plugin-libs`) is required; MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
+- The central server (`MCEngine/server-axum`, 1.0.0 or newer), under `/api/mcbackpack`: [Decision 0007](.agents/decisions/0007-central-routes-under-api-mcbackpack.md).
 - MCEngine `build-logic` plugin and shared workflows: [Gradle Build](.agents/build/gradle-build.md), [Release Workflows](.agents/ci/release-workflows.md).
 
 ## Documentation

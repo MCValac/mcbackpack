@@ -11,7 +11,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 ## Features
 
 - **Multi-Platform Support**: A single universal jar runs on **PaperMC**, **SpigotMC**, and **FoliaMC**, from one plugin class. [MCLibs](https://github.com/MCEngine/plugin-libs) picks the right scheduler for the server.
-- **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and a **Central** REST server backend for persistent storage of backpack data.
+- **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and the **MCEngine central server** ([`MCEngine/server-axum`](https://github.com/MCEngine/server-axum) 1.0.0 or newer) for persistent storage of backpack data.
 - **Built-in Backpack Experience**: The `/bp` command (create, texture, model data, and password subcommands), interaction/GUI listeners, and password protection ship with the plugin.
 - **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations.
 - **Account Owners**: Every backpack records its owner as `account_type` + `account_uuid`, registered in the `accounts` table shared with MCMultiverse, MCRealm and the other account-keyed plugins.

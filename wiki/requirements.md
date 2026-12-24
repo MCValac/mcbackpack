@@ -79,7 +79,7 @@ prerequisites:
 | MySQL / MariaDB | A reachable MySQL or MariaDB server. | JDBC driver bundled with the server. |
 | PostgreSQL | A reachable PostgreSQL server. | Declared in `plugin.yml` `libraries`, downloaded at runtime. |
 | MongoDB | A reachable MongoDB deployment. | Declared in `plugin.yml` `libraries`, downloaded at runtime. |
-| Central | A reachable [MCBackpack central server](https://github.com/MCValac/server-expressjs) over HTTP. | Built-in REST client. |
+| Central | A reachable [MCEngine central server](https://github.com/MCEngine/server-axum) 1.0.0 or newer. | Built-in REST client. |
 
 See [Configuration](configuration.md) for the full option list of each backend.
 
