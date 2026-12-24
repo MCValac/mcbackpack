@@ -1,0 +1,137 @@
+package io.github.mcvalac.mcbackpack.bukkit;
+
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
+import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
+import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
+import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
+import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleChatInput;
+import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryClose;
+import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryOpen;
+import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryRestrict;
+import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleChangeModelData;
+import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleChangeTexture;
+import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleCreateBackpack;
+import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
+import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
+import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackOpener;
+import io.github.mcvalac.mcbackpack.bukkit.session.BackpackSessions;
+import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
+import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
+import io.github.mcvalac.mcbackpack.tools.BackpackTools;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.logging.Level;
+
+/**
+ * MCBackpack's start and stop on SpigotMC, PaperMC and Folia.
+ */
+final class MCBackpackLifecycle {
+
+    /** How long a player waits after closing a backpack. */
+    private static final Duration REOPEN_COOLDOWN = Duration.ofSeconds(2);
+
+    /** How long a stopping server waits for the contents of open backpacks to be stored. */
+    private static final Duration SAVE_TIMEOUT = Duration.ofSeconds(20);
+
+    private final JavaPlugin plugin;
+
+    /** The database with its running changes, which closes last. */
+    private TrackedBackpackDB database;
+
+    private BackpackSessions sessions;
+    private PlatformScheduler scheduler;
+
+    /** Watches the central server; null for a local database. */
+    private CentralServerMonitor centralMonitor;
+
+    /**
+     * @param plugin The plugin this starts and stops.
+     */
+    MCBackpackLifecycle(JavaPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    /** Starts the plugin. */
+    void start() {
+        plugin.saveDefaultConfig();
+        if (!plugin.getConfig().getBoolean("enable", false)) {
+            plugin.getLogger().info("MCBackpack is disabled in config.yml (enable: false). Skipping startup.");
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
+        }
+
+        try {
+            this.database = new TrackedBackpackDB(BackpackDatabases.open(plugin.getConfig(), plugin.getDataFolder(), plugin.getLogger()));
+        } catch (RuntimeException e) {
+            plugin.getLogger().log(Level.SEVERE, "Failed to initialize database. Disabling MCBackpack...", e);
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
+        }
+        MCBackpackProvider provider = new MCBackpackProvider(database);
+
+        this.sessions = new BackpackSessions(provider, plugin.getLogger());
+        this.scheduler = PlatformSchedulers.create(plugin);
+        BackpackKeys keys = new BackpackKeys(plugin);
+        if (database.isRemote()) {
+            this.centralMonitor = new CentralServerMonitor(database, scheduler, plugin.getLogger());
+        }
+
+        registerListeners(provider, keys);
+        registerCommand(new MCBackpackCommandManager(plugin, provider, keys));
+
+        // MCAgents is optional. When it runs, a player's agent can read that player's backpacks.
+        AgentServices.find(plugin).ifPresent(service ->
+                service.registerCategory(BackpackTools.CATEGORY_ID, BackpackTools.CATEGORY_DESCRIPTION));
+        AgentServices.register(plugin, BackpackTools.all(new BukkitBackpackToolPort(plugin, provider, keys, scheduler)));
+
+        plugin.getServer().getServicesManager().register(MCBackpackProvider.class, provider, plugin, ServicePriority.Normal);
+        plugin.getLogger().info("MCBackpack has been enabled!");
+    }
+
+    /** Stops the plugin, also after a refused or failed start. */
+    void stop() {
+        if (this.centralMonitor != null) {
+            this.centralMonitor.stop();
+        }
+        // Bukkit disables plugins before it closes the inventories of players.
+        if (this.scheduler != null) {
+            this.sessions.shutdown(this.scheduler::owns, plugin.getDataFolder().toPath().resolve("unsaved"), SAVE_TIMEOUT);
+        }
+        plugin.getServer().getServicesManager().unregisterAll(plugin);
+        if (this.database != null) {
+            this.database.close();
+        }
+        plugin.getLogger().info("MCBackpack has been disabled!");
+    }
+
+    private void registerListeners(MCBackpackProvider provider, BackpackKeys keys) {
+        PasswordInputManager passwords = new PasswordInputManager();
+        BackpackCooldownManager cooldowns = new BackpackCooldownManager(REOPEN_COOLDOWN);
+        BackpackOpener opener = new BackpackOpener(provider, sessions, passwords, scheduler, plugin.getLogger());
+        for (Listener listener : List.of(
+                new HandleInventoryOpen(keys, opener, passwords, cooldowns, centralMonitor),
+                new HandleInventoryClose(sessions, cooldowns),
+                new HandleChatInput(provider, passwords, opener, scheduler),
+                new HandleInventoryRestrict(keys),
+                new LHandleChangeTexture(provider, keys),
+                new LHandleChangeModelData(keys),
+                new LHandleCreateBackpack(provider, keys, scheduler))) {
+            plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+        }
+    }
+
+    private void registerCommand(MCBackpackCommandManager commands) {
+        PluginCommand command = plugin.getCommand("bp");
+        command.setExecutor((sender, cmd, label, args) -> commands.dispatch(sender, args));
+        command.setTabCompleter(new MCBackpackTabCompleter(commands));
+    }
+}

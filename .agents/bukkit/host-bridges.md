@@ -33,7 +33,7 @@ build file; see [[0005-shared-code-from-mclibs]].
 
 ## MCAgents
 
-- `MCBackpackPlugin` registers the category and the tools of the `tools` module through the
+- `MCBackpackLifecycle` registers the category and the tools of the `tools` module through the
   MCLibs `AgentServices`, which finds the `AgentService` a running MCAgents registered.
 - `bukkit.agents.BukkitBackpackToolPort` is the server port those tools read through.
 - Without MCAgents nothing is registered and the rest of the plugin runs normally.

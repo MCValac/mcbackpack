@@ -16,7 +16,7 @@ Records an account as the owner of a backpack that has none yet.
 
 ## Prerequisites
 
-- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.4.0 or newer on the server, with `enable: true` in `plugins/MCBackpack/config.yml`.
+- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.5.0 or newer on the server, with `enable: true` in `plugins/MCBackpack/config.yml`.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -40,8 +40,8 @@ Records an account as the owner of a backpack that has none yet.
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
        compileOnly 'io.github.mcvalac:mcbackpack-api:4.1.0'
        compileOnly 'io.github.mcvalac:mcbackpack-common:4.1.0'
-       compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
-       compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.4.0'
+       compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+       compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.5.0'
    }
    ```
 

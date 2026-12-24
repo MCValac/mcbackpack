@@ -17,7 +17,7 @@ updated: 2026-12-24
 
 - Java 25 toolchain from the `io.github.mcengine.build-logic` 0.4.1 convention plugin (`build.gradle`).
 - Gradle wrapper, Shadow for the engine jar, JUnit tests in every module but `api`.
-- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.4.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
+- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.5.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
 
@@ -35,6 +35,7 @@ updated: 2026-12-24
 ## Key Boundaries
 
 - `MCBackpackProvider` is the one API: it only delegates, and other plugins take it from the services manager: [Decision 0006](.agents/decisions/0006-one-api-file.md).
+- `MCBackpackPlugin` holds only what the server calls and hands it to `MCBackpackLifecycle`. Put API in `MCBackpackProvider`, never in the plugin class.
 - `api` and `common` never import a platform type: [Module Layout and Boundaries](.agents/architecture/module-layout.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentity never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
 - A backpack is reserved while it is open and its contents are kept until they are stored: [Backpack Sessions](.agents/bukkit/backpack-sessions.md).

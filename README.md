@@ -23,7 +23,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - `api`: Core interfaces and data models (`IMCBackpackDB`, `BackpackData`). Pure Java, interfaces and data models only.
 - `tools`: The AI tools MCAgents runs. Pure Java.
 - `common`: Platform-independent logic, including the database implementations (SQLite, MySQL, PostgreSQL, MongoDB, Central) and the core `MCBackpackProvider`. Pure Java.
-- `bukkit`: The plugin itself (`MCBackpackPlugin`, commands, listeners, managers, tab completer, utilities). Compiles against the plain Spigot API and MCLibs.
+- `bukkit`: The plugin itself (`MCBackpackLifecycle`, commands, listeners, managers, tab completer, utilities). Compiles against the plain Spigot API and MCLibs.
 - `platforms/engine`: `plugin.yml`, `config.yml` and the single universal plugin jar.
 
 Only `api`, `common`, `tools`, and `bukkit` are published to GitHub Packages. Server owners install the universal jar.
@@ -48,7 +48,7 @@ list, read and fill backpacks, manage passwords, change textures and claim backp
 
 - **Build**: JDK 25 (the Gradle toolchain provisions it), and Gradle (the bundled wrapper targets 9.9.4). The build compiles against Minecraft 26.4 and needs a GitHub token to read the MCLibs libraries; see [`wiki/environment.md`](wiki/environment.md).
 - **Runtime**: A SpigotMC, PaperMC, or FoliaMC server on a compatible Minecraft version (`api-version: '1.20'` or newer).
-- **Required plugin**: [MCLibs](https://github.com/MCEngine/plugin-libs) 0.4.0 or newer. The server does not load MCBackpack without it.
+- **Required plugin**: [MCLibs](https://github.com/MCEngine/plugin-libs) 0.5.0 or newer. The server does not load MCBackpack without it.
 - **Optional**: [MCIdentity](https://github.com/MCOriax/mcidentity) installed alongside MCBackpack to read the worn profession, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
 - **External database (optional)**: A reachable MySQL, PostgreSQL, or MongoDB deployment when using those backends; SQLite requires no setup.
 
