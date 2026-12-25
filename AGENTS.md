@@ -17,7 +17,7 @@ updated: 2026-12-24
 
 - Java 25 toolchain from the `io.github.mcengine.build-logic` 0.5.0 convention plugin (`build.gradle`).
 - Gradle wrapper, Shadow for the server jar, JUnit tests in every module but `api`.
-- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.5.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
+- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.7.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
 
