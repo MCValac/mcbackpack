@@ -30,7 +30,7 @@ database:
 
 # Central server owning all backpack data, used when database.type is
 # "central". Every game server on the network points at the same
-# MCEngine/server-axum deployment, version 1.0.0 or newer.
+# MCEngine/server-axum deployment, newer than version 1.0.0.
 central_server:
   # Base URL of the central server (no trailing slash). https, or http only to this machine.
   url: "https://server.com"

@@ -78,7 +78,7 @@ prerequisites:
 | MySQL / MariaDB | A reachable MySQL or MariaDB server. | JDBC driver bundled with the server. |
 | PostgreSQL | A reachable PostgreSQL server. | Comes with MCLibs, downloaded on the first start. |
 | MongoDB | A reachable MongoDB deployment. | Comes with MCLibs, downloaded on the first start. |
-| Central | A reachable [MCEngine central server](https://github.com/MCEngine/server-axum) 1.0.0 or newer. | Built-in REST client. |
+| Central | A reachable [MCEngine central server](https://github.com/MCEngine/server-axum) newer than 1.0.0. | Built-in REST client. |
 
 See [Configuration](configuration.md) for the full option list of each backend.
 

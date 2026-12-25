@@ -23,5 +23,6 @@ The interface `IMCBackpackProvider` repeated the class that implemented it, whic
 ## Consequences
 
 - Other plugins load the provider from the services manager.
+- `BackpackSessions` works on `IMCBackpackDB` directly: the lock of an open backpack is no API for other plugins, which change contents with `edit`.
 - `close`, `changePwd` and `create` without an owner are no longer part of the API.
 - `ProviderIsAnApiFileTest` fails when logic moves into the provider.

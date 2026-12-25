@@ -11,10 +11,10 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 ## Features
 
 - **Multi-Platform Support**: A single universal jar runs on **PaperMC**, **SpigotMC**, and **FoliaMC**, from one plugin class. [MCLibs](https://github.com/MCEngine/plugin-libs) picks the right scheduler for the server.
-- **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and the **MCEngine central server** ([`MCEngine/server-axum`](https://github.com/MCEngine/server-axum) 1.0.0 or newer) for persistent storage of backpack data.
+- **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and the **MCEngine central server** ([`MCEngine/server-axum`](https://github.com/MCEngine/server-axum) newer than 1.0.0) for persistent storage of backpack data.
 - **Built-in Backpack Experience**: The `/bp` command (create, texture, model data, and password subcommands), interaction/GUI listeners, and password protection ship with the plugin.
 - **Version Check**: `/bp version check` (node `mcbackpack.version`, operators) compares the running version with the newest `v{version}` tag of this repository. The plugin does the same once after every server start, and writes the result to the server log.
-- **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations.
+- **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations. Passwords are typed in chat, never in a command, and wrong ones are slowed down.
 - **Account Owners**: Every backpack records its owner as `account_type` + `account_uuid`, registered in the `accounts` table shared with MCMultiverse, MCRealm and the other account-keyed plugins.
 - **MCAgents Tools**: Soft-depends on [MCAgents](https://github.com/MCPaimon/mcagents); when present, a player's agent can list their own backpacks and read the one in their hand. See [`wiki/tools.md`](wiki/tools.md).
 - **MCIdentity Integration**: Soft-depends on [MCIdentity](https://github.com/MCOriax/mcidentity) to read the profession a player is wearing. Backpacks always belong to the player account, whatever profession is worn.
