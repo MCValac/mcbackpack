@@ -51,7 +51,7 @@ repositories {
 }
 ```
 
-MCLibs is published to `https://maven.pkg.github.com/MCEngine/plugin-libs`. Add a second
+MCLibs is published to `https://maven.pkg.github.com/MCEngine/mclibs`. Add a second
 `maven` block like the one above for it.
 
 ### 1.2 Declare the dependencies (`compileOnly`)
@@ -69,7 +69,7 @@ dependencies {
     compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.3.0'   // shared Bukkit implementation
 
     // MCLibs — Account, the owner type of the API, comes from here.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
@@ -218,8 +218,8 @@ The `bukkit` module is the plugin itself. For an integrating plugin it holds:
 - `io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentitySupport` — the profession helper
   of the next section.
 
-Head textures and scheduling come from [MCLibs](https://github.com/MCEngine/plugin-libs):
-`SkullTextures`, `StoredItems` and `PlatformSchedulers` in `plugin-libs-bukkit`.
+Head textures and scheduling come from [MCLibs](https://github.com/MCEngine/mclibs):
+`SkullTextures`, `StoredItems` and `PlatformSchedulers` in `mclibs-bukkit`.
 
 ---
 

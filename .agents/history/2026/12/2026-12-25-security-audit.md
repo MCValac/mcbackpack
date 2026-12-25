@@ -25,5 +25,6 @@ date: 2026-12-25
 
 ## Connections and AI
 
-- MCLibs 0.7.0: signed central requests with an issued key, no `http` to another machine, encrypted MySQL and PostgreSQL connections. `ssl: true` checks the certificate.
+- MCLibs 0.8.0: signed central requests with an issued key, no `http` to another machine, encrypted MySQL and PostgreSQL connections. `ssl: true` checks the certificate.
 - `mcbackpack_list_my_backpacks` shows contents only of backpacks the player carries, and decodes them off the game threads.
+- The MCLibs libraries are named `mclibs-*` from 0.8.0 on, because the owner renames the repository to `mclibs`.

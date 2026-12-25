@@ -10,7 +10,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 
 ## Features
 
-- **Multi-Platform Support**: A single universal jar runs on **PaperMC**, **SpigotMC**, and **FoliaMC**, from one plugin class. [MCLibs](https://github.com/MCEngine/plugin-libs) picks the right scheduler for the server.
+- **Multi-Platform Support**: A single universal jar runs on **PaperMC**, **SpigotMC**, and **FoliaMC**, from one plugin class. [MCLibs](https://github.com/MCEngine/mclibs) picks the right scheduler for the server.
 - **Robust Database Backends**: Support for **SQLite**, **MySQL**, **PostgreSQL**, **MongoDB**, and the **MCEngine central server** ([`MCEngine/server-axum`](https://github.com/MCEngine/server-axum) newer than 1.0.0) for persistent storage of backpack data.
 - **Built-in Backpack Experience**: The `/bp` command (create, texture, model data, and password subcommands), interaction/GUI listeners, and password protection ship with the plugin.
 - **Version Check**: `/bp version check` (node `mcbackpack.version`, operators) compares the running version with the newest `v{version}` tag of this repository. The plugin does the same once after every server start, and writes the result to the server log.
@@ -47,7 +47,7 @@ list, read and fill backpacks, manage passwords, change textures and claim backp
 
 - **Build**: JDK 25 (the Gradle toolchain provisions it), and Gradle (the bundled wrapper targets 9.9.4). The build compiles against Minecraft 26.4 and needs a GitHub token to read the MCLibs libraries; see [`wiki/environment.md`](wiki/environment.md).
 - **Runtime**: A SpigotMC, PaperMC, or FoliaMC server on a compatible Minecraft version (`api-version: '1.20'` or newer).
-- **Required plugin**: [MCLibs](https://github.com/MCEngine/plugin-libs) 0.7.0 or newer. The server does not load MCBackpack without it.
+- **Required plugin**: [MCLibs](https://github.com/MCEngine/mclibs) 0.8.0 or newer. The server does not load MCBackpack without it.
 - **Optional**: [MCIdentity](https://github.com/MCOriax/mcidentity) installed alongside MCBackpack to read the worn profession, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
 - **External database (optional)**: A reachable MySQL, PostgreSQL, or MongoDB deployment when using those backends; SQLite requires no setup.
 

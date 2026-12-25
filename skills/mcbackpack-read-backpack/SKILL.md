@@ -16,7 +16,7 @@ Loads the stored record of a backpack and decodes its items.
 
 ## Prerequisites
 
-- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.7.0 or newer on the server.
+- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.8.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -25,7 +25,7 @@ Loads the stored record of a backpack and decodes its items.
    repositories {
        mavenCentral()
        maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
-       ['MCValac/mcbackpack', 'MCEngine/plugin-libs'].each { repo ->
+       ['MCValac/mcbackpack', 'MCEngine/mclibs'].each { repo ->
            maven {
                url = "https://maven.pkg.github.com/${repo}"
                credentials {
@@ -41,8 +41,8 @@ Loads the stored record of a backpack and decodes its items.
        compileOnly 'io.github.mcvalac:mcbackpack-api:4.3.0'
        compileOnly 'io.github.mcvalac:mcbackpack-common:4.3.0'
        compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.3.0'
-       compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
-       compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.7.0'
+       compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+       compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
    }
    ```
 

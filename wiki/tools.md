@@ -43,7 +43,7 @@ player, so a tool can only ever read the caller's own backpacks.
 
 ## 3. How they are bound
 
-The tools implement `AgentTool` from [MCLibs](https://github.com/MCEngine/plugin-libs). On
+The tools implement `AgentTool` from [MCLibs](https://github.com/MCEngine/mclibs). On
 enable MCBackpack looks up the `AgentService` MCAgents registered and hands it the tools;
 an MCAgents version without that service gets none. The inventory of a player is read on the
 player's own thread, and stored contents off the game threads, so the tools are safe on Folia.

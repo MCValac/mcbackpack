@@ -21,8 +21,8 @@ provides:
 | `GITHUB_ACTOR` | Username. |
 | `GITHUB_TOKEN` | Password or token. A build needs the `read:packages` scope, publishing `write:packages`. |
 
-- A build resolves the MCLibs libraries (`io.github.mcengine:plugin-libs-*`) from the
-  `MCEngine/plugin-libs` package repository, named in `packageRepositories` in the root
+- A build resolves the MCLibs libraries (`io.github.mcengine:mclibs-*`) from the
+  `MCEngine/mclibs` package repository, named in `packageRepositories` in the root
   `build.gradle`.
 - Publishing uploads the library modules to the `MCValac/mcbackpack` package repository.
 

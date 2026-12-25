@@ -15,9 +15,9 @@ updated: 2026-12-24
 
 ## Tech Stack
 
-- Java 25 toolchain from the `io.github.mcengine.build-logic` 0.5.0 convention plugin (`build.gradle`).
+- Java 25 toolchain from the `io.github.mcengine.build-logic` 0.5.1 convention plugin (`build.gradle`).
 - Gradle wrapper, Shadow for the server jar, JUnit tests in every module but `api`.
-- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.7.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
+- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.8.0 (`mclibs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
 
@@ -42,7 +42,7 @@ updated: 2026-12-24
 
 ## External Integrations
 
-- MCLibs (`MCEngine/plugin-libs`) is required; MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
+- MCLibs (`MCEngine/mclibs`) is required; MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
 - The central server (`MCEngine/server-axum`, newer than 1.0.0), under `/api/mcbackpack`: [Decision 0007](.agents/decisions/0007-central-routes-under-api-mcbackpack.md).
 - MCEngine `build-logic` plugin and shared workflows: [Gradle Build](.agents/build/gradle-build.md), [Release Workflows](.agents/ci/release-workflows.md).
 

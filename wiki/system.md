@@ -32,7 +32,7 @@ universal plugin jar by isolating platform independent logic from the platform s
 
 Code other MCEngine family plugins also need — the scheduler, the AI contract, the shared
 `accounts` table, head textures, the central HTTP client — comes from the
-[MCLibs](https://github.com/MCEngine/plugin-libs) plugin, which must be installed.
+[MCLibs](https://github.com/MCEngine/mclibs) plugin, which must be installed.
 
 ---
 
