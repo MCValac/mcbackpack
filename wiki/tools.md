@@ -28,7 +28,8 @@ Both tools are filed under the MCAgents category `mcbackpack` and are read-only.
 The caller's account is the one their backpacks are recorded under (see
 [System Architecture §4.1](system.md#41-owner-accounts)): always the player account
 (`player` + the player UUID), whatever profession they wear. A backpack locked with a password is listed
-with its size only; its contents stay hidden.
+with its size only; its contents stay hidden. The list also hides the contents of a backpack the player
+does not carry, because the recorded owner stays the same when a backpack is sold.
 
 ---
 
@@ -42,10 +43,10 @@ player, so a tool can only ever read the caller's own backpacks.
 
 ## 3. How they are bound
 
-The tools implement `AgentTool` from [MCLibs](https://github.com/MCEngine/plugin-libs). On
+The tools implement `AgentTool` from [MCLibs](https://github.com/MCEngine/mclibs). On
 enable MCBackpack looks up the `AgentService` MCAgents registered and hands it the tools;
-an MCAgents version without that service gets none. Item stacks are read and decoded on the
-player's own thread, so the tools are safe on Folia.
+an MCAgents version without that service gets none. The inventory of a player is read on the
+player's own thread, and stored contents off the game threads, so the tools are safe on Folia.
 
 The module is published as `io.github.mcvalac:mcbackpack-tools`.
 
@@ -55,7 +56,7 @@ The module is published as `io.github.mcvalac:mcbackpack-tools`.
 
 - MCAgents has no way to unregister a tool. After reloading MCBackpack alone, the old tools
   answer with an error until MCAgents restarts as well.
-- The central backend needs `MCEngine/server-axum` 1.0.0 or newer. While the server cannot be
+- The central backend needs `MCEngine/server-axum` newer than 1.0.0. While the server cannot be
   read, the tools find no backpacks.
 
 ## Permissions

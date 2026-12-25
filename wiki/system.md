@@ -32,7 +32,7 @@ universal plugin jar by isolating platform independent logic from the platform s
 
 Code other MCEngine family plugins also need — the scheduler, the AI contract, the shared
 `accounts` table, head textures, the central HTTP client — comes from the
-[MCLibs](https://github.com/MCEngine/plugin-libs) plugin, which must be installed.
+[MCLibs](https://github.com/MCEngine/mclibs) plugin, which must be installed.
 
 ---
 
@@ -80,7 +80,7 @@ reads backpacks through `BackpackToolPort`, which `bukkit` implements. See
 ### bukkit
 
 The plugin on every server: `MCBackpackLifecycle`, commands (the `/bp` command
-tree), listeners (interaction/GUI), managers, the tab completer, `InventorySerialization`,
+tree), listeners (interaction/GUI), managers, password prompts, the tab completer
 and the optional MCIdentity profession helper. It compiles against the Spigot API and never
 references Paper or Folia specific APIs. MCIdentity is bound by reflection
 (`MCIdentityBridge`). It takes `tools` as `compileOnly`, so the published library does
@@ -154,10 +154,11 @@ registers owners the same way in an `accounts` collection with the same four fie
 unique index over the pair. The central backend leaves accounts to the server.
 MCBackpack never creates `account_property`, which belongs to MCMultiverse and MCRealm.
 
-The central backend calls `/api/mcbackpack` on `MCEngine/server-axum` 1.0.0 or newer. It sends
+The central backend calls `/api/mcbackpack` on `MCEngine/server-axum`. It sends
 the owner on `POST /backpacks`, claims with `PUT /backpacks/{uuid}/owner`, and lists with
-`GET /accounts/{type}/{uuid}/backpacks?limit=`. A change the server refuses fails, so contents
-are kept until they are stored. A read it refuses finds nothing.
+`GET /accounts/{type}/{uuid}/backpacks?limit=`. It locks an open backpack with
+`POST /backpacks/{uuid}/lock`, which needs a server newer than 1.0.0. A change the server refuses
+fails, so contents are kept until they are stored. A read it refuses finds nothing.
 
 ---
 
@@ -207,22 +208,36 @@ sequenceDiagram
     Sched-->>Player: open GUI on the server/region thread
 ```
 
-Writes (`save`, `setTexture`, `setPwd`, `changePwd`, `deletePwd`) follow the same pattern: the
+Writes (`edit`, `setTexture`, `setPwd`, `changePwd`, `deletePwd`) follow the same pattern: the
 provider performs the I/O asynchronously and the caller hops back to the server thread before
 touching any Bukkit API.
 
 ### Keeping items safe
 
-- While a backpack is open, and until its contents are stored, nobody else can open it. They
-  are told it is still in use.
-- When the contents cannot be stored, the player and the console are told, and MCBackpack
-  keeps them in memory. Opening the backpack again shows them, and closing it tries again.
+- A backpack opens only while the player holds it in one of their hands.
+- While a backpack is open, and until its contents are stored, it is locked in the database. Nobody
+  else can open it, on this or any other server that shares the database. When a server crashes, its
+  open backpacks can be opened again after 120 seconds.
+- When the contents cannot be stored, the player and the console are told. MCBackpack keeps them in
+  memory and in `plugins/MCBackpack/unsaved/{backpack uuid}.txt`, keeps the backpack closed and
+  tries again every 30 seconds.
 - When the server stops, MCBackpack stores every open backpack first. What the database still
-  refuses is written to `plugins/MCBackpack/unsaved/{backpack uuid}.txt`. To restore it, put
-  that text in the `content` column of the backpack in `mcbackpacks` while the server is
-  stopped, then delete the file.
+  refuses stays in that folder, and the next start stores it before the backpack can open. You
+  have nothing to do.
+- A file that ends in `.replaced` holds contents that came too late: another server opened the
+  backpack since. MCBackpack does not write them. Look at them before you delete the file.
+- Contents may have 16,000,000 characters after compression. If a backpack holds more, the
+  largest items go back to the player when it is closed.
 - A new backpack item is only made once its record is stored. If that fails, the creation item
   is not used up.
+
+### Passwords
+
+`/bp setpwd`, `/bp changepwd` and `/bp deletepwd` work on the backpack in the main hand. They take
+no password: MCBackpack asks for it, and the player types it in chat within 60 seconds, or `cancel`.
+Other players and the server log do not see that message. After five wrong passwords the next try
+has to wait 30 seconds, and twice as long after each further one, up to an hour. This counts for the
+player and for the backpack. Operators open and unlock a backpack without a password.
 
 ---
 

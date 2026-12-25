@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the mcbackpack repository.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # Known Issues
@@ -15,23 +15,16 @@ updated: 2026-12-22
 - **Workaround:** none.
 - **Evidence:** [[gradle-build#Tests]].
 
-## Two Servers on One Database Do Not Lock a Backpack ^no-cross-server-lock
+## A Crash Can Repeat an Inventory of Another Plugin ^crash-with-inventory-plugin
 
-- **Where:** `bukkit.session.BackpackSessions`
-- **Symptom:** the reservation of an open backpack is in memory. Two copies of the same item opened on two servers that share a database at the same moment overwrite each other's contents.
-- **Workaround:** none; a real item can only be on one server at a time.
-- **Evidence:** no storage contract has a lock, see [[backpack-sessions]].
-
-## Contents Not Stored Are Lost in a Crash ^unsaved-in-memory
-
-- **Where:** `bukkit.session.BackpackSessions`
-- **Symptom:** contents a failing database refused stay in memory until the backpack is closed again or the server stops. A crash before that loses them.
-- **Workaround:** repair the database, then have the player open and close the backpack.
-- **Evidence:** [[backpack-sessions#Flow]].
-
-## A Backpack Fits Inside a Bundle or Shulker Box ^nested-containers
-
-- **Where:** `bukkit.listener.util.HandleInventoryRestrict`
-- **Symptom:** only a backpack item itself is kept out of an open backpack. One inside a bundle or shulker box can be put in, also into itself, and is then out of reach.
+- **Where:** `bukkit.listener.util.HandleInventoryClose`
+- **Symptom:** the player file is saved when a backpack is closed, so a crash does not bring back items that are in the backpack now. With MCRealm or MCMultiverse the inventory is stored by that plugin at its own time. A crash before that can still repeat or lose the items moved last.
 - **Workaround:** none.
-- **Evidence:** `isBackpack` checks the item, not what it contains.
+- **Evidence:** no call reaches the page save of those plugins.
+
+## Wrong Passwords Are Forgotten at a Restart ^guess-limit-in-memory
+
+- **Where:** `bukkit.password.PasswordGuesses`
+- **Symptom:** the count is in the memory of one server.
+- **Workaround:** none; five free guesses for each restart or server do not help much.
+- **Evidence:** [[backpack-sessions#Passwords]].

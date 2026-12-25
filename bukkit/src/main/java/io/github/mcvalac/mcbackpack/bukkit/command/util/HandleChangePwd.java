@@ -4,8 +4,8 @@ import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.command.HeldBackpackCommand;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.bukkit.util.Replies;
+import io.github.mcvalac.mcbackpack.bukkit.password.PasswordDialog;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 /**
@@ -17,39 +17,26 @@ public class HandleChangePwd extends HeldBackpackCommand {
      * Creates the subcommand.
      *
      * @param provider Where backpacks are stored.
+     * @param dialog   Asks for passwords.
      * @param keys     The item keys.
      */
-    public HandleChangePwd(MCBackpackProvider provider, BackpackKeys keys) {
-        super(provider, keys);
+    public HandleChangePwd(MCBackpackProvider provider, PasswordDialog dialog, BackpackKeys keys) {
+        super(provider, dialog, keys);
     }
 
     @Override
-    protected int requiredArguments(Player player) {
-        return 2;
-    }
-
-    @Override
-    protected String usage() {
-        return "/bp changepwd <old_password> <new_password>";
-    }
-
-    @Override
-    protected void change(Player player, String[] args, BackpackData data) {
+    protected void change(Player player, BackpackData data) {
         if (!requirePassword(player, data)) {
             return;
         }
-        provider.checkPwd(data.getUuid(), args[0]).thenAccept(valid -> {
-            if (!valid) {
-                player.sendMessage(ChatColor.RED + "Old password is incorrect.");
-                return;
-            }
-            Replies.send(player, provider.setPwd(data.getUuid(), args[1]),
-                    "Backpack password changed.", "The password could not be changed. Please try again.");
-        });
+        dialog.askCurrent(player, data.getUuid(), old ->
+                dialog.ask(player, data.getUuid(), "Type the new password of this backpack in chat", password ->
+                        Replies.send(player, provider.setPwd(data.getUuid(), password), "Backpack password changed.",
+                                "The password could not be changed. Please try again.")));
     }
 
     @Override
     public String getHelp() {
-        return "<old> <new> - Change password for held backpack";
+        return "- Change the password of the held backpack";
     }
 }

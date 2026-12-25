@@ -36,14 +36,16 @@ class BackpackToolsTest {
         port.online.add(player);
         port.owned.add(new BackpackSummary("a", 27, false, 2, List.of("12 x diamond", "1 x bow")));
         port.owned.add(BackpackSummary.locked("b", 54));
+        port.owned.add(BackpackSummary.notCarried("c", 9, false));
 
         String answer = new MyBackpacksTool(port).execute(Map.of("limit", 99), caller).join();
 
         assertEquals(MyBackpacksTool.MAX_LIMIT, port.lastLimit);
-        assertTrue(answer.startsWith("Your backpacks (2):"));
+        assertTrue(answer.startsWith("Your backpacks (3):"));
         assertTrue(answer.contains("a: 27 slots, 2 used"));
         assertTrue(answer.contains("12 x diamond"));
         assertTrue(answer.contains("b: 54 slots, locked with a password (contents hidden)"));
+        assertTrue(answer.contains("c: 9 slots, not in your inventory (contents hidden)"));
     }
 
     @Test

@@ -41,7 +41,7 @@ final class BackpackDatabases {
                 logger.info("Using MySQL Database...");
                 yield new MCBackpackMySQL(
                         config.getString("database.mysql.host", "localhost"),
-                        String.valueOf(config.get("database.mysql.port", 3306)),
+                        config.getInt("database.mysql.port", 3306),
                         config.getString("database.mysql.database", "mcbackpack"),
                         config.getString("database.mysql.username", "root"),
                         config.getString("database.mysql.password", "mcbackpack"),
@@ -51,7 +51,7 @@ final class BackpackDatabases {
                 logger.info("Using PostgreSQL Database...");
                 yield new MCBackpackPostgreSQL(
                         config.getString("database.postgresql.host", "localhost"),
-                        String.valueOf(config.get("database.postgresql.port", 5432)),
+                        config.getInt("database.postgresql.port", 5432),
                         config.getString("database.postgresql.database", "mcbackpack"),
                         config.getString("database.postgresql.username", "postgres"),
                         config.getString("database.postgresql.password", "mcbackpack"),

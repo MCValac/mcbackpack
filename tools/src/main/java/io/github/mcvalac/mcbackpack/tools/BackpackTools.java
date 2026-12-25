@@ -71,6 +71,9 @@ public final class BackpackTools {
         if (summary.locked()) {
             return out.append(", locked with a password (contents hidden)").toString();
         }
+        if (summary.usedSlots() == BackpackSummary.HIDDEN) {
+            return out.append(", not in your inventory (contents hidden)").toString();
+        }
         out.append(", ").append(summary.usedSlots()).append(" used");
         for (String item : summary.items()) {
             out.append("\n    ").append(item);

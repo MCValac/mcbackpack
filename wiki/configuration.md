@@ -64,7 +64,11 @@ database:
     database: "mcbackpack"
     username: "root"
     password: "password"
+    ssl: false
 ```
+
+The connection is encrypted when the database server can. Set `ssl: true` to also refuse a server
+without a valid certificate for the host. Use it for a database on another machine.
 
 ---
 
@@ -79,7 +83,10 @@ database:
     database: "mcbackpack"
     username: "postgres"
     password: "password"
+    ssl: false
 ```
+
+`ssl` works as for MySQL.
 
 ---
 
@@ -102,17 +109,17 @@ Set `database.type: central` to store all backpack data in a single
 deployment shared by every game server on the network, so backpacks stay consistent across
 servers instead of each server holding its own database.
 
-It must be version **1.0.0 or newer**. An older central server does not know MCBackpack: it
-answers every request with 404, so no backpack can be created or opened.
+It must be **newer than version 1.0.0**: MCBackpack locks open backpacks on it. On an older one
+no backpack can be opened.
 
 ```yaml
 database:
   type: central
 
 central_server:
-  # Base URL of the central server (no trailing slash)
+  # Base URL of the central server (no trailing slash). https, or http only to this machine.
   url: "https://server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # A key of the central server. Recommended: an issued key (mcc_...), one per game server
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10
@@ -120,9 +127,11 @@ central_server:
 
 - **`url`** — the central server's base URL, with no trailing slash. All requests are made
   under `<url>/api/mcbackpack`.
-- **`token`** — the bearer token presented on every request. It must match the central
-  server's `MCCENTRAL_SERVER_API_KEY`. MCBackpack does not start
-  the `central` backend while `url` or `token` is empty.
+- **`token`** — a key of the central server. Use an issued key (`mcc_...`), one per game server,
+  with only the scope `mcbackpack`: it signs every request, and the key itself never travels. The
+  master key (`MCCENTRAL_SERVER_API_KEY`) also works, but opens the data of every plugin.
+  MCBackpack does not start while `url` or `token` is empty, or while `url` is an `http` address
+  of another machine.
 - **`timeout_seconds`** — per-request HTTP timeout. Requests that exceed it fail safely
   without breaking gameplay.
 
@@ -155,12 +164,14 @@ database:
     database: "mcbackpack"
     username: "root"
     password: "password"
+    ssl: false
   postgresql:
     host: "localhost"
     port: 5432
     database: "mcbackpack"
     username: "postgres"
     password: "password"
+    ssl: false
   mongodb:
     uri: "mongodb://localhost:27017"
     database: "mcbackpack"

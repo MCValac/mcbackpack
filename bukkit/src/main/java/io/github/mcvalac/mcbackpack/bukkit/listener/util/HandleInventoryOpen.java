@@ -3,7 +3,7 @@ package io.github.mcvalac.mcbackpack.bukkit.listener.util;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
 import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
-import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
+import io.github.mcvalac.mcbackpack.bukkit.password.PasswordPrompts;
 import io.github.mcvalac.mcbackpack.bukkit.session.BackpackOpener;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -21,7 +21,7 @@ public class HandleInventoryOpen implements Listener {
 
     private final BackpackKeys keys;
     private final BackpackOpener opener;
-    private final PasswordInputManager passwordManager;
+    private final PasswordPrompts prompts;
     private final BackpackCooldownManager cooldownManager;
     private final CentralServerMonitor centralMonitor;
 
@@ -30,16 +30,16 @@ public class HandleInventoryOpen implements Listener {
      *
      * @param keys            The item keys.
      * @param opener          Opens the backpack.
-     * @param passwordManager The players asked for a password.
+     * @param prompts         The players asked for a password.
      * @param cooldownManager The reopen cooldown.
      * @param centralMonitor  Watches the central server; null for a local database.
      */
     public HandleInventoryOpen(BackpackKeys keys, BackpackOpener opener,
-                               PasswordInputManager passwordManager, BackpackCooldownManager cooldownManager,
+                               PasswordPrompts prompts, BackpackCooldownManager cooldownManager,
                                CentralServerMonitor centralMonitor) {
         this.keys = keys;
         this.opener = opener;
-        this.passwordManager = passwordManager;
+        this.prompts = prompts;
         this.cooldownManager = cooldownManager;
         this.centralMonitor = centralMonitor;
     }
@@ -73,7 +73,7 @@ public class HandleInventoryOpen implements Listener {
                     + (long) Math.ceil(waitMillis / 1000.0) + "s)");
             return;
         }
-        if (passwordManager.isPending(player.getUniqueId())) {
+        if (prompts.isWaiting(player.getUniqueId())) {
             player.sendMessage(ChatColor.YELLOW + "Please enter your backpack password in chat");
             return;
         }

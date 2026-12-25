@@ -51,7 +51,7 @@ repositories {
 }
 ```
 
-MCLibs is published to `https://maven.pkg.github.com/MCEngine/plugin-libs`. Add a second
+MCLibs is published to `https://maven.pkg.github.com/MCEngine/mclibs`. Add a second
 `maven` block like the one above for it.
 
 ### 1.2 Declare the dependencies (`compileOnly`)
@@ -69,7 +69,7 @@ dependencies {
     compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.3.0'   // shared Bukkit implementation
 
     // MCLibs — Account, the owner type of the API, comes from here.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
@@ -116,7 +116,7 @@ if (provider == null) {
 > server thread (Bukkit scheduler, or the region/global scheduler on Folia) before calling any
 > thread-confined Bukkit API such as inventories or entities.
 
-> **Failures.** A future of a change (`create`, `setPwd`, `save`, `setTexture`)
+> **Failures.** A future of a change (`create`, `setPwd`, `edit`, `setTexture`)
 > completes exceptionally when the change was not stored. Handle that before you remove items
 > or tell a player it worked. The other calls answer `null`, `false` or an empty list when the
 > database cannot be read.
@@ -143,16 +143,23 @@ provider.open(backpackUuid).thenAccept(data -> {
 });
 ```
 
-### 2.2 Persist inventory contents
+### 2.2 Change the contents
 
 ```java
-// contentBase64 is a Base64-serialized ItemStack[] (see InventorySerialization in the
-// bukkit module).
-provider.save(backpackUuid, contentBase64).exceptionally(error -> {
-    // Not stored: keep the items.
+// The backpack is locked while the function runs. StoredItems comes from MCLibs.
+provider.edit(backpackUuid, stored -> {
+    ItemStack[] items = Arrays.copyOf(StoredItems.decode(stored, 27), 27);
+    items[0] = new ItemStack(Material.DIAMOND);
+    return StoredItems.encode(items);
+}).exceptionally(error -> {
+    // Not stored: keep the items. The cause is a BackpackLockedException while the backpack is
+    // open on any server.
     return null;
 });
 ```
+
+The function runs on a storage thread. When it throws, nothing changes. The text may have at most
+`BackpackData.MAX_CONTENT_LENGTH` (16,000,000) characters.
 
 ### 2.3 Password protection
 
@@ -208,13 +215,11 @@ folder has a complete example for each job.
 
 The `bukkit` module is the plugin itself. For an integrating plugin it holds:
 
-- `io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization` — `toBase64` and
-  `fromBase64` convert an `ItemStack[]` to and from the form stored by `save`/`open`.
 - `io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentitySupport` — the profession helper
   of the next section.
 
-Head textures and scheduling come from [MCLibs](https://github.com/MCEngine/plugin-libs):
-`SkullTextures` and `PlatformSchedulers` in `plugin-libs-bukkit`.
+Head textures and scheduling come from [MCLibs](https://github.com/MCEngine/mclibs):
+`SkullTextures`, `StoredItems` and `PlatformSchedulers` in `mclibs-bukkit`.
 
 ---
 

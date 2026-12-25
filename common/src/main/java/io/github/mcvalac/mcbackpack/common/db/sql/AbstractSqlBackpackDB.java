@@ -2,6 +2,7 @@ package io.github.mcvalac.mcbackpack.common.db.sql;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import io.github.mcvalac.mcbackpack.api.db.BackpackLockedException;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
@@ -17,6 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Stores backpacks in {@code mcbackpacks} over JDBC. SQLite, MySQL and PostgreSQL only add
@@ -27,6 +30,8 @@ import java.util.concurrent.CompletionException;
  * </p>
  */
 public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
+
+    private static final Logger LOGGER = Logger.getLogger("MCBackpack");
 
     private final HikariDataSource dataSource;
     private final SqlDialect dialect;
@@ -141,28 +146,54 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
 
     @Override
     public CompletableFuture<Boolean> checkPwd(String uuid, String input) {
-        return read(false, c -> {
-            BackpackData data = find(c, uuid);
-            return data != null && (data.getPwdHash() == null || PasswordHasher.verify(input, data.getPwdHash()));
-        });
+        // Hashing is slow on purpose, so it waits until the connection is given back.
+        return open(uuid).thenApplyAsync(data -> data != null
+                && (data.getPwdHash() == null || PasswordHasher.verify(input, data.getPwdHash())));
     }
 
     @Override
     public CompletableFuture<Boolean> deletePwd(String uuid, String input) {
-        return read(false, c -> {
-            BackpackData data = find(c, uuid);
-            if (data == null || (data.getPwdHash() != null && input != null
-                    && !PasswordHasher.verify(input, data.getPwdHash()))) {
-                return false;
+        if (input == null) {
+            return read(false, c -> update(c, uuid, "pwd_hash", null) > 0);
+        }
+        return open(uuid).thenComposeAsync(data -> {
+            if (data == null || data.getPwdHash() == null) {
+                return CompletableFuture.completedFuture(data != null);
             }
-            update(c, uuid, "pwd_hash", null);
-            return true;
+            if (!PasswordHasher.verify(input, data.getPwdHash())) {
+                return CompletableFuture.completedFuture(false);
+            }
+            // A password set in the meantime was not the one checked, so it stays.
+            return read(false, c -> execute(c, dialect.updateSql("pwd_hash") + " AND pwd_hash = ?",
+                    null, uuid, data.getPwdHash()) > 0);
         });
     }
 
     @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return change(uuid, "content", contentBase64);
+    public CompletableFuture<BackpackData> lock(String uuid, String holder) {
+        return query(c -> {
+            boolean taken = execute(c, dialect.lockSql(), holder, uuid, holder) > 0;
+            BackpackData data = find(c, uuid);
+            if (data != null && !taken) {
+                throw new BackpackLockedException(uuid);
+            }
+            return data;
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> renew(String uuid, String holder) {
+        return query(c -> execute(c, dialect.renewSql(), uuid, holder) > 0);
+    }
+
+    @Override
+    public CompletableFuture<Void> unlock(String uuid, String holder) {
+        return write(c -> execute(c, dialect.unlockSql(), uuid, holder));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> save(String uuid, String contentBase64, String holder) {
+        return query(c -> execute(c, dialect.saveSql(), contentBase64, uuid, holder) > 0);
     }
 
     @Override
@@ -194,9 +225,15 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
     }
 
     private int update(Connection c, String uuid, String column, String value) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement(dialect.updateSql(column))) {
-            ps.setString(1, value);
-            ps.setString(2, uuid);
+        return execute(c, dialect.updateSql(column), value, uuid);
+    }
+
+    /** Runs a change and answers how many backpacks it found. */
+    private static int execute(Connection c, String sql, String... values) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < values.length; i++) {
+                ps.setString(i + 1, values[i]);
+            }
             return ps.executeUpdate();
         }
     }
@@ -213,9 +250,17 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
 
     /** Runs a change off the calling thread; the future fails when the change does. */
     private CompletableFuture<Void> write(SqlWrite action) {
-        return CompletableFuture.runAsync(() -> {
+        return query(c -> {
+            action.run(c);
+            return null;
+        });
+    }
+
+    /** Runs a statement off the calling thread; the future fails when it does. */
+    private <T> CompletableFuture<T> query(SqlRead<T> query) {
+        return CompletableFuture.supplyAsync(() -> {
             try (Connection c = dataSource.getConnection()) {
-                action.run(c);
+                return query.run(c);
             } catch (SQLException e) {
                 throw new CompletionException(e);
             }
@@ -224,13 +269,9 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
 
     /** Runs a query off the calling thread; a failure is logged and answers the fallback. */
     private <T> CompletableFuture<T> read(T fallback, SqlRead<T> query) {
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection c = dataSource.getConnection()) {
-                return query.run(c);
-            } catch (SQLException e) {
-                e.printStackTrace();
-                return fallback;
-            }
+        return query(query).exceptionally(error -> {
+            LOGGER.log(Level.WARNING, "The backpack database could not be read", error);
+            return fallback;
         });
     }
 

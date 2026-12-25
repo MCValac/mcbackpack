@@ -1,5 +1,6 @@
 package io.github.mcvalac.mcbackpack.bukkit.command;
 
+import io.github.mcvalac.mcbackpack.bukkit.password.PasswordDialog;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleChangeTexture;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleCreateBackpack;
@@ -29,15 +30,17 @@ public class MCBackpackCommandManager {
      *
      * @param plugin   The main plugin instance.
      * @param provider The backend provider instance.
+     * @param dialog   Asks for passwords.
      * @param keys     The item keys.
      */
-    public MCBackpackCommandManager(Plugin plugin, MCBackpackProvider provider, BackpackKeys keys) {
+    public MCBackpackCommandManager(Plugin plugin, MCBackpackProvider provider, PasswordDialog dialog,
+                                    BackpackKeys keys) {
         subcommands.put("create", new CHandleCreateBackpack(plugin, keys));
         subcommands.put("texture", new CHandleChangeTexture(keys));
         subcommands.put("get", new CHandleChangeModelData(keys));
-        subcommands.put("setpwd", new HandleSetPwd(provider, keys));
-        subcommands.put("changepwd", new HandleChangePwd(provider, keys));
-        subcommands.put("deletepwd", new HandleDeletePwd(provider, keys));
+        subcommands.put("setpwd", new HandleSetPwd(provider, dialog, keys));
+        subcommands.put("changepwd", new HandleChangePwd(provider, dialog, keys));
+        subcommands.put("deletepwd", new HandleDeletePwd(provider, dialog, keys));
         subcommands.put("help", new HandleHelp(this));
     }
 

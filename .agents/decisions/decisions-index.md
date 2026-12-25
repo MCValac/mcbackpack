@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered list of the significant technical decisions recorded for the mcbackpack repository, with their status.
 tags:
   - agents/decision
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Decisions Index
@@ -16,3 +16,4 @@ updated: 2026-12-24
 - 0006: [[0006-one-api-file|One API file]] (accepted)
 - 0007: [[0007-central-routes-under-api-mcbackpack|Central routes under /api/mcbackpack]] (accepted)
 - 0008: [[0008-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)
+- 0009: [[0009-lock-an-open-backpack|Lock an open backpack]] (accepted)

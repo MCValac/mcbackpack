@@ -8,7 +8,7 @@ every runtime option. This document covers the **build and publishing** environm
 variables and Gradle properties used to read from and publish to GitHub Packages.
 
 > **Building MCBackpack needs a token.** The
-> [MCLibs](https://github.com/MCEngine/plugin-libs) libraries come from GitHub Packages,
+> [MCLibs](https://github.com/MCEngine/mclibs) libraries come from GitHub Packages,
 > which asks for a login even for public packages. Everything else resolves from public
 > repositories.
 

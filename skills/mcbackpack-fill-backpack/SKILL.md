@@ -3,12 +3,12 @@ name: mcbackpack-fill-backpack
 description: Lets another plugin make a MCBackpack backpack with items already in it, or replace the stored items of one that nobody has open. Use it for loot, kits or moving items into backpacks.
 metadata:
   tags: agents/skill plugin/mcbackpack
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Fill a Backpack with Items
 
-Writes the items of a backpack that nobody can have open yet.
+Writes the items of a backpack that nobody has open.
 
 ## When to Use
 
@@ -16,7 +16,7 @@ Writes the items of a backpack that nobody can have open yet.
 
 ## Prerequisites
 
-- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.5.0 or newer on the server.
+- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.8.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -25,7 +25,7 @@ Writes the items of a backpack that nobody can have open yet.
    repositories {
        mavenCentral()
        maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
-       ['MCValac/mcbackpack', 'MCEngine/plugin-libs'].each { repo ->
+       ['MCValac/mcbackpack', 'MCEngine/mclibs'].each { repo ->
            maven {
                url = "https://maven.pkg.github.com/${repo}"
                credentials {
@@ -41,8 +41,8 @@ Writes the items of a backpack that nobody can have open yet.
        compileOnly 'io.github.mcvalac:mcbackpack-api:4.3.0'
        compileOnly 'io.github.mcvalac:mcbackpack-common:4.3.0'
        compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.3.0'
-       compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
-       compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.5.0'
+       compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+       compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
    }
    ```
 
@@ -50,17 +50,16 @@ Writes the items of a backpack that nobody can have open yet.
 
 ## Steps
 
-1. Fill a backpack before anyone has its item. A backpack that is open writes its own contents on close, over yours, and items you took from it would then exist twice. No function tells whether a backpack is open.
+1. Change contents only with `edit`. It locks the backpack, hands your function the stored contents and writes what the function answers. While a backpack is open on any server, `edit` fails and changes nothing. A player who opens it during the edit is asked to try again.
 
-2. Create, then save, then hand out the item:
+2. Create, then edit, then hand out the item:
 
    ```java
    package com.example.myplugin;
 
    import io.github.mcengine.mclibs.api.account.Account;
-   import io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization;
+   import io.github.mcengine.mclibs.bukkit.item.StoredItems;
    import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-   import java.io.IOException;
    import java.util.UUID;
    import java.util.function.Consumer;
    import org.bukkit.inventory.ItemStack;
@@ -78,15 +77,15 @@ Writes the items of a backpack that nobody can have open yet.
         * Call on the thread that owns the items. ready gets the identifier of the filled backpack
         * on a storage thread; build and give the item from there.
         */
-       public void create(UUID owner, ItemStack[] kit, Consumer<String> ready) throws IOException {
+       public void create(UUID owner, ItemStack[] kit, Consumer<String> ready) {
            MCBackpackProvider provider = backpacks();
            if (provider == null) {
                return;
            }
            String uuid = UUID.randomUUID().toString();
-           String content = InventorySerialization.toBase64(kit);
+           String content = StoredItems.encode(kit);
            provider.create(uuid, "", 27, Account.player(owner))
-                   .thenCompose(done -> provider.save(uuid, content))
+                   .thenCompose(done -> provider.edit(uuid, stored -> content))
                    .whenComplete((done, error) -> {
                        if (error == null) {
                            ready.accept(uuid);
@@ -111,11 +110,11 @@ Writes the items of a backpack that nobody can have open yet.
 ## The Functions
 
 - `CompletableFuture<Void> create(String uuid, String texture, int size, Account owner)`, with a size of 9 to 54 in steps of 9.
-- `CompletableFuture<Void> save(String uuid, String contentBase64)` replaces all stored contents. Make the text with `InventorySerialization.toBase64(ItemStack[])`; the array is at most as long as the size.
+- `CompletableFuture<Void> edit(String uuid, UnaryOperator<String> change)` replaces all stored contents. `change` gets the stored text, null for a backpack never filled, and runs on a storage thread. Read the text with `StoredItems.decode(text, size)` and make it with `StoredItems.encode(ItemStack[])`, both from MCLibs. The array is at most as long as the size, and the text at most `BackpackData.MAX_CONTENT_LENGTH` characters.
 
 ## Threads and Failures
 
-Futures complete on a storage thread. Both fail when nothing was stored, `save` also when no such backpack exists. Do not take items from a player before `save` has succeeded.
+Futures complete on a storage thread. Both fail when nothing was stored, `edit` also when no such backpack exists, and with a `BackpackLockedException` as the cause while somebody has it open. When `change` throws, nothing changes. Do not take items from a player before `edit` has succeeded.
 
 ## Without the Plugin
 

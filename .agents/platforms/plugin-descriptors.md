@@ -9,7 +9,7 @@ related:
   - "[[module-layout]]"
 source-paths:
   - bukkit/src/main/resources/
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Plugin Descriptors
@@ -27,7 +27,7 @@ updated: 2026-12-24
 
 ## config.yml
 
-- `database.type` (default `sqlite`) with `database.sqlite`, `mysql`, `postgresql` and `mongodb` blocks, and `central_server` (`url`, `token`, `timeout_seconds`). The token is the `MCCENTRAL_SERVER_API_KEY` of `MCEngine/server-axum` 1.0.0 or newer.
+- `database.type` (default `sqlite`) with `database.sqlite`, `mysql`, `postgresql` and `mongodb` blocks (`ssl` in `mysql` and `postgresql`: `false` encrypts when the server can, `true` also checks the certificate), and `central_server` (`url`, `token`, `timeout_seconds`). The token is an issued `mcc_` key of `MCEngine/server-axum`, or its master key `MCCENTRAL_SERVER_API_KEY`. MCLibs refuses an `http` address of another machine.
 
 ## Rules and Invariants
 

@@ -12,13 +12,22 @@ import java.util.concurrent.CompletableFuture;
  * efficiently, utilizing asynchronous patterns where appropriate.
  * </p>
  * <p>
- * A future of a change ({@code create}, {@code setPwd}, {@code changePwd}, {@code save},
- * {@code setTexture}) completes exceptionally when the change was not stored, so handle the
+ * Contents are written only by the holder of the backpack's lock, so two servers never work with
+ * the same contents. A holder is a random text its owner makes up. A lock that was not renewed for
+ * {@link #LOCK_STALE_SECONDS} belongs to a server that is gone, and the next holder may take it.
+ * The clock of the backend decides, never the clock of a game server.
+ * </p>
+ * <p>
+ * A future of a change ({@code create}, {@code setPwd}, {@code changePwd}, {@code lock}, {@code renew},
+ * {@code unlock}, {@code save}, {@code setTexture}) completes exceptionally when the change was not stored, so handle the
  * failure before you treat items or a password as saved. Every other future answers null,
  * false or an empty list when the backend cannot be read.
  * </p>
  */
 public interface IMCBackpackDB {
+
+    /** After how many seconds without a renewal a lock may be taken over. */
+    int LOCK_STALE_SECONDS = 120;
 
     /**
      * Creates a new backpack record in the database.
@@ -110,13 +119,43 @@ public interface IMCBackpackDB {
     CompletableFuture<Boolean> deletePwd(String uuid, String input);
 
     /**
-     * Saves the serialized inventory content to the database.
+     * Takes the lock of a backpack that is free, stale or already this holder's, and reads the backpack.
+     *
+     * @param uuid   The unique identifier of the backpack.
+     * @param holder Who takes it, at most 36 characters.
+     * @return A {@link CompletableFuture} containing the backpack, or null when there is none. It fails with a
+     *         {@link BackpackLockedException} while another holder has it.
+     */
+    CompletableFuture<BackpackData> lock(String uuid, String holder);
+
+    /**
+     * Keeps a lock from becoming stale. It never takes one.
+     *
+     * @param uuid   The unique identifier of the backpack.
+     * @param holder The holder.
+     * @return A {@link CompletableFuture} containing {@code false} when the lock is not this holder's any more.
+     */
+    CompletableFuture<Boolean> renew(String uuid, String holder);
+
+    /**
+     * Gives a lock back without writing contents. Does nothing when it is not this holder's.
+     *
+     * @param uuid   The unique identifier of the backpack.
+     * @param holder The holder.
+     * @return A {@link CompletableFuture} representing the completion of the operation.
+     */
+    CompletableFuture<Void> unlock(String uuid, String holder);
+
+    /**
+     * Writes the contents and gives the lock back, in one step.
      *
      * @param uuid          The unique identifier of the backpack.
-     * @param contentBase64 The Base64 encoded string representing the inventory's contents.
-     * @return A {@link CompletableFuture} representing the completion of the save operation.
+     * @param contentBase64 The serialized contents.
+     * @param holder        The holder of the lock.
+     * @return A {@link CompletableFuture} containing {@code false} when the lock is not this holder's; nothing is
+     *         written then.
      */
-    CompletableFuture<Void> save(String uuid, String contentBase64);
+    CompletableFuture<Boolean> save(String uuid, String contentBase64, String holder);
 
     /**
      * Updates the texture string for a specific backpack.

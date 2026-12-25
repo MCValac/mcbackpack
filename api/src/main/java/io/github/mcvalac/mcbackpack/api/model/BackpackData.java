@@ -12,7 +12,10 @@ import java.util.Optional;
  * </p>
  */
 public class BackpackData {
-    
+
+    /** The longest contents every backend can store, in characters. */
+    public static final int MAX_CONTENT_LENGTH = 16_000_000;
+
     /**
      * The unique identifier associated with this backpack.
      */

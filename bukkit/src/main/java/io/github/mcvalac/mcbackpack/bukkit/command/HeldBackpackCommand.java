@@ -2,6 +2,7 @@ package io.github.mcvalac.mcbackpack.bukkit.command;
 
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
+import io.github.mcvalac.mcbackpack.bukkit.password.PasswordDialog;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -14,25 +15,26 @@ public abstract class HeldBackpackCommand extends PlayerCommand {
     /** Where backpacks are stored. */
     protected final MCBackpackProvider provider;
 
+    /** Asks for passwords in chat: a command is written to the server log. */
+    protected final PasswordDialog dialog;
+
     private final BackpackKeys keys;
 
     /**
      * Creates the subcommand.
      *
      * @param provider Where backpacks are stored.
+     * @param dialog   Asks for passwords.
      * @param keys     The item keys.
      */
-    protected HeldBackpackCommand(MCBackpackProvider provider, BackpackKeys keys) {
+    protected HeldBackpackCommand(MCBackpackProvider provider, PasswordDialog dialog, BackpackKeys keys) {
         this.provider = provider;
+        this.dialog = dialog;
         this.keys = keys;
     }
 
     @Override
     protected final void run(Player player, String[] args) {
-        if (args.length < requiredArguments(player)) {
-            player.sendMessage(ChatColor.RED + usage());
-            return;
-        }
         String uuid = BackpackKeys.text(player.getInventory().getItemInMainHand(), keys.uuid());
         if (uuid == null) {
             player.sendMessage(ChatColor.RED + "You must hold a backpack in your main hand.");
@@ -42,30 +44,18 @@ public abstract class HeldBackpackCommand extends PlayerCommand {
             if (data == null) {
                 player.sendMessage(ChatColor.RED + "Backpack not found.");
             } else {
-                change(player, args, data);
+                change(player, data);
             }
         });
     }
 
     /**
-     * Tells how many arguments a player has to give.
-     *
-     * @param player The player.
-     * @return The number of arguments.
-     */
-    protected abstract int requiredArguments(Player player);
-
-    /** {@return the full command, shown when arguments are missing} */
-    protected abstract String usage();
-
-    /**
      * Changes the held backpack. Runs off the game threads.
      *
      * @param player The player.
-     * @param args   The arguments.
      * @param data   The held backpack as stored.
      */
-    protected abstract void change(Player player, String[] args, BackpackData data);
+    protected abstract void change(Player player, BackpackData data);
 
     /**
      * Checks that a backpack has a password, and tells the player when it has none.

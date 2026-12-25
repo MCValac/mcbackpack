@@ -14,7 +14,8 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Keeps backpacks out of an open backpack, and in the player's inventory while one is open.
+ * Keeps backpacks, also inside a bundle or shulker box, out of an open backpack, and in the
+ * player's inventory while one is open.
  */
 public class HandleInventoryRestrict implements Listener {
 
@@ -38,7 +39,7 @@ public class HandleInventoryRestrict implements Listener {
     public void onDrag(InventoryDragEvent event) {
         int topSize = event.getView().getTopInventory().getSize();
         if (event.getView().getTopInventory().getHolder() instanceof BackpackHolder
-                && isBackpack(event.getOldCursor())
+                && keys.containsBackpack(event.getOldCursor())
                 && event.getRawSlots().stream().anyMatch(slot -> slot < topSize)) {
             refuse(event, event.getWhoClicked());
         }
@@ -63,13 +64,13 @@ public class HandleInventoryRestrict implements Listener {
         }
 
         boolean onTop = event.getClickedInventory() == event.getView().getTopInventory();
-        boolean placed = onTop && (isBackpack(event.getCursor())
+        boolean placed = onTop && (keys.containsBackpack(event.getCursor())
                 || event.getClick() == ClickType.NUMBER_KEY
-                && isBackpack(event.getWhoClicked().getInventory().getItem(event.getHotbarButton()))
+                && keys.containsBackpack(event.getWhoClicked().getInventory().getItem(event.getHotbarButton()))
                 || event.getClick() == ClickType.SWAP_OFFHAND
-                && isBackpack(event.getWhoClicked().getInventory().getItemInOffHand()));
+                && keys.containsBackpack(event.getWhoClicked().getInventory().getItemInOffHand()));
         boolean shifted = !onTop && action == InventoryAction.MOVE_TO_OTHER_INVENTORY
-                && isBackpack(event.getCurrentItem());
+                && keys.containsBackpack(event.getCurrentItem());
         if (placed || shifted) {
             refuse(event, event.getWhoClicked());
         }

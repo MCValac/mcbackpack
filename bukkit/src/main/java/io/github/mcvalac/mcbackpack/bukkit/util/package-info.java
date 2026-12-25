@@ -1,4 +1,4 @@
 /**
- * Inventory serialization and chat replies.
+ * Chat replies.
  */
 package io.github.mcvalac.mcbackpack.bukkit.util;

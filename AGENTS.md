@@ -15,9 +15,9 @@ updated: 2026-12-24
 
 ## Tech Stack
 
-- Java 25 toolchain from the `io.github.mcengine.build-logic` 0.5.0 convention plugin (`build.gradle`).
+- Java 25 toolchain from the `io.github.mcengine.build-logic` 0.5.1 convention plugin (`build.gradle`).
 - Gradle wrapper, Shadow for the server jar, JUnit tests in every module but `api`.
-- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.5.0 (`plugin-libs-*`, `compileOnly`, from GitHub Packages).
+- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.8.0 (`mclibs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
 
@@ -37,13 +37,13 @@ updated: 2026-12-24
 - `MCBackpackPlugin` holds only what the server calls and hands it to `MCBackpackLifecycle`. Put API in `MCBackpackProvider`, never in the plugin class.
 - `api` and `common` never import a platform type: [Module Layout and Boundaries](.agents/architecture/module-layout.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentity never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
-- A backpack is reserved while it is open and its contents are kept until they are stored: [Backpack Sessions](.agents/bukkit/backpack-sessions.md).
+- A backpack is locked in the storage while it is open, and only the holder of the lock writes its contents: [Backpack Sessions](.agents/bukkit/backpack-sessions.md).
 - Player and inventory work goes through the MCLibs scheduler, so Folia stays safe: [Platform Scheduling](.agents/platforms/platform-scheduling.md).
 
 ## External Integrations
 
-- MCLibs (`MCEngine/plugin-libs`) is required; MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
-- The central server (`MCEngine/server-axum`, 1.0.0 or newer), under `/api/mcbackpack`: [Decision 0007](.agents/decisions/0007-central-routes-under-api-mcbackpack.md).
+- MCLibs (`MCEngine/mclibs`) is required; MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
+- The central server (`MCEngine/server-axum`, newer than 1.0.0), under `/api/mcbackpack`: [Decision 0007](.agents/decisions/0007-central-routes-under-api-mcbackpack.md).
 - MCEngine `build-logic` plugin and shared workflows: [Gradle Build](.agents/build/gradle-build.md), [Release Workflows](.agents/ci/release-workflows.md).
 
 ## Documentation
@@ -51,7 +51,7 @@ updated: 2026-12-24
 ### Architecture and Integrations
 
 - [Module Layout and Boundaries](.agents/architecture/module-layout.md): the four modules and what each may depend on
-- [Backpack Sessions](.agents/bukkit/backpack-sessions.md): how items are kept safe from open to stored
+- [Backpack Sessions](.agents/bukkit/backpack-sessions.md): how items are kept safe from open to stored, and the password prompts
 - [Host Bridges](.agents/bukkit/host-bridges.md): MCLibs, MCIdentity and MCAgents
 
 ### Build, CI, Conventions

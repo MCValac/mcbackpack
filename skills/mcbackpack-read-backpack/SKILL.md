@@ -3,7 +3,7 @@ name: mcbackpack-read-backpack
 description: Lets another plugin read what a MCBackpack backpack holds. Use it to inspect, count or check the items of a backpack without opening it.
 metadata:
   tags: agents/skill plugin/mcbackpack
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Read the Contents of a Backpack
@@ -16,7 +16,7 @@ Loads the stored record of a backpack and decodes its items.
 
 ## Prerequisites
 
-- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.5.0 or newer on the server.
+- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.8.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -25,7 +25,7 @@ Loads the stored record of a backpack and decodes its items.
    repositories {
        mavenCentral()
        maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
-       ['MCValac/mcbackpack', 'MCEngine/plugin-libs'].each { repo ->
+       ['MCValac/mcbackpack', 'MCEngine/mclibs'].each { repo ->
            maven {
                url = "https://maven.pkg.github.com/${repo}"
                credentials {
@@ -41,8 +41,8 @@ Loads the stored record of a backpack and decodes its items.
        compileOnly 'io.github.mcvalac:mcbackpack-api:4.3.0'
        compileOnly 'io.github.mcvalac:mcbackpack-common:4.3.0'
        compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.3.0'
-       compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
-       compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.5.0'
+       compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+       compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
    }
    ```
 
@@ -55,11 +55,10 @@ Loads the stored record of a backpack and decodes its items.
    ```java
    package com.example.myplugin;
 
+   import io.github.mcengine.mclibs.bukkit.item.StoredItems;
    import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
    import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
-   import io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization;
    import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-   import java.io.IOException;
    import org.bukkit.NamespacedKey;
    import org.bukkit.entity.Player;
    import org.bukkit.inventory.ItemStack;
@@ -92,11 +91,11 @@ Loads the stored record of a backpack and decodes its items.
                scheduler.runForEntity(player, () -> {
                    try {
                        int used = 0;
-                       for (ItemStack item : InventorySerialization.fromBase64(data.getContent())) {
+                       for (ItemStack item : StoredItems.decode(data.getContent(), data.getSize())) {
                            used += item == null ? 0 : 1;
                        }
                        player.sendMessage("Used slots: " + used + " of " + data.getSize());
-                   } catch (IOException e) {
+                   } catch (IllegalStateException e) {
                        plugin.getLogger().warning("Unreadable backpack " + uuid);
                    }
                });
@@ -122,7 +121,7 @@ Loads the stored record of a backpack and decodes its items.
 
 ## The Functions
 
-`CompletableFuture<BackpackData> open(String uuid)` reads the record and opens no inventory. It holds null when there is no such backpack or the storage cannot be read. `getContent()` is a Base64 text, null or empty for an empty backpack; `InventorySerialization.fromBase64` turns it into an `ItemStack[]`.
+`CompletableFuture<BackpackData> open(String uuid)` reads the record and opens no inventory. It holds null when there is no such backpack or the storage cannot be read. `getContent()` is a text, null or empty for an empty backpack. `StoredItems.decode` of MCLibs turns it into an `ItemStack[]`.
 
 ## Threads and Failures
 
