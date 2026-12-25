@@ -3,10 +3,12 @@ package io.github.mcvalac.mcbackpack.common;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import io.github.mcvalac.mcbackpack.common.db.BackpackEdit;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.UnaryOperator;
 
 /**
  * The one API of MCBackpack. Get it from Bukkit's services manager:
@@ -17,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
  * on a storage thread (or at once on the calling thread for a null owner), so go back to the
  * player's scheduler before you use the Bukkit API.</p>
  *
- * <p>A change ({@code create}, {@code setPwd}, {@code save}, {@code setTexture}) completes
+ * <p>A change ({@code create}, {@code setPwd}, {@code edit}, {@code setTexture}) completes
  * exceptionally when it was not stored, also when no such backpack exists. Every other future
  * answers null, false or an empty list when the backend cannot be read.</p>
  */
@@ -114,17 +116,19 @@ public final class MCBackpackProvider {
     }
 
     /**
-     * Replaces the stored contents of a backpack. A backpack that is open on a server writes
-     * its own contents when it closes, over what you saved; items you take from the stored
-     * contents of an open backpack are then duplicated.
+     * Changes the contents of a backpack nobody has open. No server can open it while your
+     * function runs, so what you read is what is replaced.
      *
-     * @param uuid          The backpack.
-     * @param contentBase64 The contents: a Base64 stream of BukkitObjectOutputStream holding the
-     *                      number of slots and then each item stack or null.
-     * @return A future that completes once they are stored, and fails when they were not.
+     * @param uuid   The backpack.
+     * @param change Gets the stored contents, null for a backpack never filled, and answers the new
+     *               ones, at most {@link BackpackData#MAX_CONTENT_LENGTH} characters. Read and make them with
+     *               {@code StoredItems} of MCLibs. It runs on a storage thread, and when it throws
+     *               nothing changes.
+     * @return A future that completes once they are stored, and fails when they were not; with a
+     *         {@code BackpackLockedException} while the backpack is in use on any server.
      */
-    public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return database.save(uuid, contentBase64);
+    public CompletableFuture<Void> edit(String uuid, UnaryOperator<String> change) {
+        return BackpackEdit.run(database, uuid, change);
     }
 
     /**

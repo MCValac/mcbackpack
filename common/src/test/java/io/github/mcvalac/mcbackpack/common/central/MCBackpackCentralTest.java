@@ -2,6 +2,7 @@ package io.github.mcvalac.mcbackpack.common.central;
 
 import com.sun.net.httpserver.HttpServer;
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcvalac.mcbackpack.api.db.BackpackLockedException;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +16,7 @@ import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -84,8 +86,6 @@ class MCBackpackCentralTest {
         central.create(ID, "tex", 9, OWNER).join();
         assertEquals("POST /api/mcbackpack/backpacks {\"accountType\":\"player\",\"accountUuid\":\"" + OWNER.uuid()
                 + "\",\"uuid\":\"" + ID + "\",\"texture\":\"tex\",\"size\":9}", request);
-        central.save(ID, "abc").join();
-        assertEquals("PUT /api/mcbackpack/backpacks/" + ID + "/contents {\"contents\":\"abc\"}", request);
         central.setTexture(ID, "tex").join();
         assertEquals("PUT /api/mcbackpack/backpacks/" + ID + "/texture {\"texture\":\"tex\"}", request);
         central.setPwd(ID, "secret").join();
@@ -99,11 +99,41 @@ class MCBackpackCentralTest {
     }
 
     @Test
+    void contentsAreWrittenUnderTheLock() {
+        String route = "/api/mcbackpack/backpacks/" + ID;
+        reply = "{\"backpack\":{\"uuid\":\"" + ID + "\",\"size\":9,\"contents\":\"abc\"}}";
+        assertEquals("abc", central.lock(ID, "a").join().getContent());
+        assertEquals("POST " + route + "/lock {\"server_id\":\"a\",\"stale_seconds\":120}", request);
+        assertTrue(central.renew(ID, "a").join());
+        assertEquals("POST " + route + "/lock {\"server_id\":\"a\",\"stale_seconds\":120,\"renew\":true}", request);
+        assertTrue(central.save(ID, "abc", "a").join());
+        assertEquals("PUT " + route + "/contents {\"contents\":\"abc\",\"server_id\":\"a\",\"release\":true}", request);
+        central.unlock(ID, "a").join();
+        assertEquals("DELETE " + route + "/lock {\"server_id\":\"a\"}", request);
+
+        status = 409;
+        assertInstanceOf(BackpackLockedException.class,
+                assertThrows(CompletionException.class, () -> central.lock(ID, "a").join()).getCause());
+        assertFalse(central.renew(ID, "a").join());
+        assertFalse(central.save(ID, "abc", "a").join());
+        status = 404;
+        assertNull(central.lock(ID, "a").join());
+    }
+
+    @Test
+    void anAddressInPlainTextIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> new MCBackpackCentral("http://example.com", "t", 5));
+    }
+
+    @Test
     void aRefusedChangeFails() {
+        status = 500;
+        assertThrows(CompletionException.class, () -> central.save(ID, "abc", "a").join());
+        assertThrows(CompletionException.class, () -> central.lock(ID, "a").join());
+        assertThrows(CompletionException.class, () -> central.renew(ID, "a").join());
         for (int refused : new int[] {404, 500}) {
             status = refused;
             assertThrows(CompletionException.class, () -> central.create(ID, "tex", 9, OWNER).join());
-            assertThrows(CompletionException.class, () -> central.save(ID, "abc").join());
             assertThrows(CompletionException.class, () -> central.setPwd(ID, "secret").join());
             assertThrows(CompletionException.class, () -> central.setTexture(ID, "tex").join());
         }
@@ -124,7 +154,7 @@ class MCBackpackCentralTest {
     @Test
     void aSaveIsNotLostSilentlyWhenTheServerIsGone() {
         server.stop(0);
-        assertThrows(CompletionException.class, () -> central.save(ID, "abc").join());
+        assertThrows(CompletionException.class, () -> central.save(ID, "abc", "a").join());
         assertThrows(CompletionException.class, () -> central.create(ID, "tex", 9, OWNER).join());
         assertNull(central.open(ID).join());
     }

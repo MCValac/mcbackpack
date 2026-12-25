@@ -6,11 +6,13 @@ import com.google.gson.JsonParser;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.common.central.CentralHttpClient;
 import io.github.mcengine.mclibs.common.text.ErrorText;
+import io.github.mcvalac.mcbackpack.api.db.BackpackLockedException;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.db.StoredAccount;
 
 import java.net.URLEncoder;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -21,7 +23,8 @@ import java.util.concurrent.CompletableFuture;
  * Stores backpacks on the MCEngine <em>central server</em>, one REST deployment every game
  * server of a network points at (see {@code central_server} in {@code config.yml}).
  * <p>
- * All routes are under {@code /api/mcbackpack} and authenticated with a bearer token. The
+ * All routes are under {@code /api/mcbackpack}. An issued key signs each request, the master key is a
+ * bearer token. The
  * server never returns the stored password hash: reads report a boolean {@code hasPassword}
  * flag instead, which is mapped onto a non-verifiable {@link #REMOTE_PWD_SENTINEL sentinel}
  * so callers can detect protection without the hash ever leaving the server.
@@ -47,9 +50,9 @@ public class MCBackpackCentral implements IMCBackpackDB {
      * Creates the backend from the {@code central_server} block of {@code config.yml}.
      *
      * @param url            base URL of the central server.
-     * @param token          the server's {@code MCCENTRAL_SERVER_API_KEY}.
+     * @param token          an issued {@code mcc_} key of the server, or its master key.
      * @param timeoutSeconds per-request HTTP timeout, in seconds.
-     * @throws IllegalArgumentException When the URL or the token is missing or malformed.
+     * @throws IllegalArgumentException When the URL or the token is missing or must not be used.
      */
     public MCBackpackCentral(String url, String token, int timeoutSeconds) {
         if (url == null || url.isBlank() || token == null || token.isBlank()) {
@@ -129,8 +132,62 @@ public class MCBackpackCentral implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return client.write("PUT", path(uuid, "/contents"), field("contents", contentBase64));
+    public CompletableFuture<BackpackData> lock(String uuid, String holder) {
+        return client.send("POST", path(uuid, "/lock"), lockBody(holder)).thenApply(response -> {
+            if (response.statusCode() == 404) {
+                return null;
+            }
+            if (response.statusCode() == 409) {
+                throw new BackpackLockedException(uuid);
+            }
+            JsonObject answer = response.statusCode() / 100 == 2 ? parse(response.body()) : null;
+            if (answer == null || !answer.has("backpack")) {
+                throw refused("lock", uuid, response);
+            }
+            return backpack(answer.getAsJsonObject("backpack"));
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> renew(String uuid, String holder) {
+        JsonObject body = lockBody(holder);
+        body.addProperty("renew", true);
+        return held("POST", uuid, "/lock", body);
+    }
+
+    @Override
+    public CompletableFuture<Void> unlock(String uuid, String holder) {
+        return held("DELETE", uuid, "/lock", field("server_id", holder)).thenApply(freed -> null);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> save(String uuid, String contentBase64, String holder) {
+        JsonObject body = field("contents", contentBase64);
+        body.addProperty("server_id", holder);
+        body.addProperty("release", true);
+        return held("PUT", uuid, "/contents", body);
+    }
+
+    private static JsonObject lockBody(String holder) {
+        JsonObject body = field("server_id", holder);
+        body.addProperty("stale_seconds", LOCK_STALE_SECONDS);
+        return body;
+    }
+
+    /** Sends a request only the holder of the lock may make; false when it is another's or there is no backpack. */
+    private CompletableFuture<Boolean> held(String method, String uuid, String route, JsonObject body) {
+        return client.send(method, path(uuid, route), body).thenApply(response -> {
+            int status = response.statusCode();
+            if (status / 100 != 2 && status != 404 && status != 409) {
+                throw refused(method + " " + route, uuid, response);
+            }
+            return status / 100 == 2;
+        });
+    }
+
+    private static IllegalStateException refused(String what, String uuid, HttpResponse<String> response) {
+        return new IllegalStateException("The central server refused " + what + " of backpack " + uuid
+                + " with status " + response.statusCode() + ": " + response.body());
     }
 
     @Override

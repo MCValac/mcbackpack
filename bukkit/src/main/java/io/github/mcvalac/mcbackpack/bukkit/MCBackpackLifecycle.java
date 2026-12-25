@@ -3,6 +3,7 @@ package io.github.mcvalac.mcbackpack.bukkit;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
@@ -17,9 +18,12 @@ import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleChangeTexture;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.LHandleCreateBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.manager.BackpackCooldownManager;
 import io.github.mcvalac.mcbackpack.bukkit.manager.CentralServerMonitor;
-import io.github.mcvalac.mcbackpack.bukkit.manager.PasswordInputManager;
+import io.github.mcvalac.mcbackpack.bukkit.password.PasswordDialog;
+import io.github.mcvalac.mcbackpack.bukkit.password.PasswordGuesses;
+import io.github.mcvalac.mcbackpack.bukkit.password.PasswordPrompts;
 import io.github.mcvalac.mcbackpack.bukkit.session.BackpackOpener;
 import io.github.mcvalac.mcbackpack.bukkit.session.BackpackSessions;
+import io.github.mcvalac.mcbackpack.bukkit.session.UnsavedFiles;
 import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.tools.BackpackTools;
@@ -43,6 +47,9 @@ final class MCBackpackLifecycle {
     /** How long a stopping server waits for the contents of open backpacks to be stored. */
     private static final Duration SAVE_TIMEOUT = Duration.ofSeconds(20);
 
+    /** Four tries before a lock becomes stale. */
+    private static final Duration REFRESH_PERIOD = Duration.ofSeconds(30);
+
     private final JavaPlugin plugin;
 
     /** The database with its running changes, which closes last. */
@@ -50,6 +57,9 @@ final class MCBackpackLifecycle {
 
     private BackpackSessions sessions;
     private PlatformScheduler scheduler;
+
+    /** Keeps the locks of open backpacks and tries again to store contents; null before a complete start. */
+    private PlatformTask refresh;
 
     /** Watches the central server; null for a local database. */
     private CentralServerMonitor centralMonitor;
@@ -67,6 +77,10 @@ final class MCBackpackLifecycle {
 
         try {
             this.database = new TrackedBackpackDB(BackpackDatabases.open(plugin.getConfig(), plugin.getDataFolder(), plugin.getLogger()));
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().severe("MCBackpack does not start, check config.yml: " + e.getMessage());
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Failed to initialize database. Disabling MCBackpack...", e);
             plugin.getServer().getPluginManager().disablePlugin(plugin);
@@ -74,15 +88,19 @@ final class MCBackpackLifecycle {
         }
         MCBackpackProvider provider = new MCBackpackProvider(database);
 
-        this.sessions = new BackpackSessions(provider, plugin.getLogger());
         this.scheduler = PlatformSchedulers.create(plugin);
+        this.sessions = new BackpackSessions(database, scheduler,
+                new UnsavedFiles(plugin.getDataFolder().toPath().resolve("unsaved"), plugin.getLogger()), plugin.getLogger());
+        this.refresh = scheduler.runAsyncTimer(sessions::refresh, 0, REFRESH_PERIOD.toMillis());
         BackpackKeys keys = new BackpackKeys(plugin);
         if (database.isRemote()) {
             this.centralMonitor = new CentralServerMonitor(database, scheduler, plugin.getLogger());
         }
 
-        registerListeners(provider, keys);
-        registerCommand(new MCBackpackCommandManager(plugin, provider, keys));
+        PasswordPrompts prompts = new PasswordPrompts();
+        PasswordDialog dialog = new PasswordDialog(provider, prompts, new PasswordGuesses(), keys, scheduler);
+        registerListeners(provider, keys, prompts, dialog);
+        registerCommand(new MCBackpackCommandManager(plugin, provider, dialog, keys));
 
         // MCAgents is optional. When it runs, a player's agent can read that player's backpacks.
         AgentServices.find(plugin).ifPresent(service ->
@@ -99,8 +117,9 @@ final class MCBackpackLifecycle {
             this.centralMonitor.stop();
         }
         // Bukkit disables plugins before it closes the inventories of players.
-        if (this.scheduler != null) {
-            this.sessions.shutdown(this.scheduler::owns, plugin.getDataFolder().toPath().resolve("unsaved"), SAVE_TIMEOUT);
+        if (this.refresh != null) {
+            this.refresh.cancel();
+            this.sessions.shutdown(SAVE_TIMEOUT);
         }
         plugin.getServer().getServicesManager().unregisterAll(plugin);
         if (this.database != null) {
@@ -109,14 +128,14 @@ final class MCBackpackLifecycle {
         plugin.getLogger().info("MCBackpack has been disabled!");
     }
 
-    private void registerListeners(MCBackpackProvider provider, BackpackKeys keys) {
-        PasswordInputManager passwords = new PasswordInputManager();
+    private void registerListeners(MCBackpackProvider provider, BackpackKeys keys, PasswordPrompts prompts,
+                                   PasswordDialog dialog) {
         BackpackCooldownManager cooldowns = new BackpackCooldownManager(REOPEN_COOLDOWN);
-        BackpackOpener opener = new BackpackOpener(provider, sessions, passwords, scheduler, plugin.getLogger());
+        BackpackOpener opener = new BackpackOpener(provider, sessions, dialog, keys, scheduler, plugin.getLogger());
         for (Listener listener : List.of(
-                new HandleInventoryOpen(keys, opener, passwords, cooldowns, centralMonitor),
+                new HandleInventoryOpen(keys, opener, prompts, cooldowns, centralMonitor),
                 new HandleInventoryClose(sessions, cooldowns),
-                new HandleChatInput(provider, passwords, opener, scheduler),
+                new HandleChatInput(prompts),
                 new HandleInventoryRestrict(keys),
                 new LHandleChangeTexture(provider, keys),
                 new LHandleChangeModelData(keys),

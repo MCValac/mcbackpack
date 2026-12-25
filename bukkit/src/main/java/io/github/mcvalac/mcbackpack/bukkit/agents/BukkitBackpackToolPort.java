@@ -2,9 +2,9 @@ package io.github.mcvalac.mcbackpack.bukkit.agents;
 
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
-import io.github.mcvalac.mcbackpack.bukkit.util.InventorySerialization;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.bukkit.item.StoredItems;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.tools.BackpackSummary;
 import io.github.mcvalac.mcbackpack.tools.BackpackToolPort;
@@ -12,21 +12,21 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
- * The server side of the AI tools. Item stacks are only read and decoded on the player's
- * own thread (the main thread on Spigot and Paper, the entity's region on Folia), and the
- * database is only reached through the asynchronous provider.
+ * The server side of the AI tools. The player's inventory is only read on the player's
+ * own thread (the main thread on Spigot and Paper, the entity's region on Folia). Stored
+ * contents are read and decoded off the game threads.
  */
 public final class BukkitBackpackToolPort implements BackpackToolPort {
 
@@ -66,13 +66,13 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
             return CompletableFuture.completedFuture(List.of());
         }
         return provider.listByAccount(Account.player(playerUuid), limit)
-                .thenCompose(backpacks -> onPlayerThread(player, () -> {
-                    List<BackpackSummary> summaries = new ArrayList<>(backpacks.size());
-                    for (BackpackData backpack : backpacks) {
-                        summaries.add(summarize(backpack));
-                    }
-                    return summaries;
-                }));
+                .thenCompose(backpacks -> onPlayerThread(player, () -> carried(player))
+                        .thenApplyAsync(carried -> backpacks.stream()
+                                .map(backpack -> carried.contains(backpack.getUuid())
+                                        ? summarize(backpack)
+                                        : BackpackSummary.notCarried(backpack.getUuid(), backpack.getSize(),
+                                                backpack.isLocked()))
+                                .toList()));
     }
 
     @Override
@@ -85,10 +85,20 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
                         BackpackKeys.text(player.getInventory().getItemInMainHand(), keys.uuid())))
                 .thenCompose(uuid -> uuid.isEmpty()
                         ? CompletableFuture.completedFuture(Optional.<BackpackSummary>empty())
-                        : provider.open(uuid.get())
-                                .thenCompose(data -> data == null
-                                        ? CompletableFuture.completedFuture(Optional.<BackpackSummary>empty())
-                                        : onPlayerThread(player, () -> Optional.of(summarize(data)))));
+                        : provider.open(uuid.get()).thenApplyAsync(data ->
+                                Optional.ofNullable(data).map(BukkitBackpackToolPort::summarize)));
+    }
+
+    /** The backpacks a player has with them. The owner stays recorded after a sale, so it proves nothing. */
+    private Set<String> carried(Player player) {
+        Set<String> found = new HashSet<>();
+        for (ItemStack item : player.getInventory().getContents()) {
+            String uuid = BackpackKeys.text(item, keys.uuid());
+            if (uuid != null) {
+                found.add(uuid);
+            }
+        }
+        return found;
     }
 
     /**
@@ -98,7 +108,7 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
         if (data.isLocked()) {
             return BackpackSummary.locked(data.getUuid(), data.getSize());
         }
-        ItemStack[] items = decode(data.getContent());
+        ItemStack[] items = StoredItems.decode(data.getContent(), data.getSize());
         Map<String, Integer> counts = new LinkedHashMap<>();
         int used = 0;
         for (ItemStack item : items) {
@@ -115,14 +125,6 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
                 .map(e -> e.getValue() + " x " + e.getKey())
                 .toList();
         return new BackpackSummary(data.getUuid(), data.getSize(), false, used, lines);
-    }
-
-    private static ItemStack[] decode(String base64) {
-        try {
-            return InventorySerialization.fromBase64(base64);
-        } catch (IOException e) {
-            return new ItemStack[0];
-        }
     }
 
     /**

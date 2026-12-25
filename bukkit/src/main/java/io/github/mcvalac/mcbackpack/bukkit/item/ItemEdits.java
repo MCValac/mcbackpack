@@ -7,6 +7,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -47,13 +48,14 @@ public final class ItemEdits {
     }
 
     /**
-     * Puts an item in a player's inventory, or at their feet when it is full.
+     * Puts an item in a player's inventory, or at their feet when it is full or the player is dead: the
+     * inventory of a dead player is emptied.
      *
      * @param player The player.
      * @param item   The item.
      */
     public static void giveOrDrop(Player player, ItemStack item) {
-        player.getInventory().addItem(item).values()
-                .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+        Collection<ItemStack> left = player.isDead() ? List.of(item) : player.getInventory().addItem(item).values();
+        left.forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
     }
 }

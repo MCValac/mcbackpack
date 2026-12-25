@@ -2,10 +2,18 @@ package io.github.mcvalac.mcbackpack.bukkit.item;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.block.Container;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+
+import java.util.Arrays;
+import java.util.stream.Stream;
 
 /**
  * The persistent data keys MCBackpack writes on its items. Items players already own carry
@@ -20,6 +28,9 @@ import org.bukkit.plugin.Plugin;
  */
 public record BackpackKeys(NamespacedKey uuid, NamespacedKey size, NamespacedKey texture, NamespacedKey modelData,
                            NamespacedKey textureApplicator, NamespacedKey modelDataApplicator) {
+
+    /** How deep containers inside containers are searched. */
+    private static final int MAX_NESTING = 5;
 
     /**
      * Builds the keys.
@@ -56,5 +67,43 @@ public record BackpackKeys(NamespacedKey uuid, NamespacedKey size, NamespacedKey
     public Integer sizeOf(ItemStack item) {
         ItemMeta meta = item == null || item.getType() != Material.PLAYER_HEAD ? null : item.getItemMeta();
         return meta == null ? null : meta.getPersistentDataContainer().get(size, PersistentDataType.INTEGER);
+    }
+
+    /**
+     * Checks if a player holds a backpack in one of their hands.
+     *
+     * @param player   The player.
+     * @param backpack The backpack's identifier.
+     * @return True when the main or the off hand holds it.
+     */
+    public boolean isHeldBy(Player player, String backpack) {
+        PlayerInventory inventory = player.getInventory();
+        return backpack.equals(text(inventory.getItemInMainHand(), uuid))
+                || backpack.equals(text(inventory.getItemInOffHand(), uuid));
+    }
+
+    /**
+     * Checks if an item is a backpack or carries one, in a bundle, a shulker box or another container.
+     *
+     * @param item The item; may be null.
+     * @return True when a backpack would go where the item goes.
+     */
+    public boolean containsBackpack(ItemStack item) {
+        return containsBackpack(item, MAX_NESTING);
+    }
+
+    private boolean containsBackpack(ItemStack item, int levels) {
+        if (sizeOf(item) != null) {
+            return true;
+        }
+        if (item == null || levels == 0 || !item.hasItemMeta()) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        Stream<ItemStack> inside = meta instanceof BundleMeta bundle ? bundle.getItems().stream()
+                : meta instanceof BlockStateMeta block && block.hasBlockState()
+                        && block.getBlockState() instanceof Container box ? Arrays.stream(box.getInventory().getContents())
+                : Stream.empty();
+        return inside.anyMatch(inner -> containsBackpack(inner, levels - 1));
     }
 }

@@ -74,8 +74,23 @@ public final class TrackedBackpackDB implements IMCBackpackDB {
     }
 
     @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return track(uuid, database.save(uuid, contentBase64));
+    public CompletableFuture<BackpackData> lock(String uuid, String holder) {
+        return database.lock(uuid, holder);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> renew(String uuid, String holder) {
+        return database.renew(uuid, holder);
+    }
+
+    @Override
+    public CompletableFuture<Void> unlock(String uuid, String holder) {
+        return track(uuid, database.unlock(uuid, holder));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> save(String uuid, String contentBase64, String holder) {
+        return track(uuid, database.save(uuid, contentBase64, holder));
     }
 
     @Override

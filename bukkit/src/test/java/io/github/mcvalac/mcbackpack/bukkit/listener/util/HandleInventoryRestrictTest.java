@@ -11,10 +11,15 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -54,5 +59,25 @@ class HandleInventoryRestrictTest {
         new HandleInventoryRestrict(keys).onClick(event);
 
         verify(event).setCancelled(true);
+    }
+
+    @Test
+    void aBackpackInABundleIsABackpackToo() {
+        PersistentDataContainer data = mock(PersistentDataContainer.class);
+        when(data.get(eq(size), any())).thenReturn(27);
+        ItemMeta meta = mock(ItemMeta.class);
+        when(meta.getPersistentDataContainer()).thenReturn(data);
+        ItemStack backpack = mock(ItemStack.class);
+        when(backpack.getType()).thenReturn(Material.PLAYER_HEAD);
+        when(backpack.getItemMeta()).thenReturn(meta);
+        BundleMeta inside = mock(BundleMeta.class);
+        when(inside.getItems()).thenReturn(List.of(mock(ItemStack.class), backpack));
+        ItemStack bundle = mock(ItemStack.class);
+        when(bundle.hasItemMeta()).thenReturn(true);
+        when(bundle.getItemMeta()).thenReturn(inside);
+
+        assertTrue(keys.containsBackpack(bundle));
+        assertFalse(keys.containsBackpack(mock(ItemStack.class)));
+        assertFalse(keys.containsBackpack(null));
     }
 }

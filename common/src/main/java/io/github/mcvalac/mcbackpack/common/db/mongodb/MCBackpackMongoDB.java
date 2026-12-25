@@ -5,11 +5,14 @@ import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.FindOneAndUpdateOptions;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.ReturnDocument;
 import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
+import io.github.mcvalac.mcbackpack.api.db.BackpackLockedException;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
@@ -43,6 +46,8 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
     private static final String FIELD_PWD_HASH = "pwd_hash";
     private static final String FIELD_SIZE = "size";
     private static final String FIELD_CONTENT = "content";
+    private static final String FIELD_LOCK_HOLDER = "lock_holder";
+    private static final String FIELD_LOCK_TIME = "lock_time";
     private static final String FIELD_ACCOUNT_TYPE = "account_type";
     private static final String FIELD_ACCOUNT_UUID = "account_uuid";
 
@@ -228,14 +233,53 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
             if (storedHash != null && inputRaw != null && !PasswordHasher.verify(inputRaw, storedHash)) {
                 return false;
             }
-            collection.updateOne(Filters.eq(FIELD_UUID, uuid), Updates.set(FIELD_PWD_HASH, null));
-            return true;
+            // Forced, or only while it is still the password that was checked.
+            Bson checked = inputRaw == null ? Filters.eq(FIELD_UUID, uuid)
+                    : Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_PWD_HASH, storedHash));
+            return collection.updateOne(checked, Updates.set(FIELD_PWD_HASH, null)).getMatchedCount() > 0;
         });
     }
 
     @Override
-    public CompletableFuture<Void> save(String uuid, String contentBase64) {
-        return runAsync(() -> change(uuid, FIELD_CONTENT, contentBase64));
+    public CompletableFuture<BackpackData> lock(String uuid, String holder) {
+        return CompletableFuture.supplyAsync(() -> {
+            Bson stale = Filters.expr(new Document("$lt", List.of("$" + FIELD_LOCK_TIME,
+                    new Document("$subtract", List.of("$$NOW", LOCK_STALE_SECONDS * 1000L)))));
+            Document locked = collection.findOneAndUpdate(
+                    Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.or(Filters.eq(FIELD_LOCK_HOLDER, null),
+                            Filters.eq(FIELD_LOCK_HOLDER, holder), stale)),
+                    List.of(Updates.set(FIELD_LOCK_HOLDER, holder), Updates.set(FIELD_LOCK_TIME, "$$NOW")),
+                    new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER));
+            if (locked == null && collection.countDocuments(Filters.eq(FIELD_UUID, uuid)) > 0) {
+                throw new BackpackLockedException(uuid);
+            }
+            return locked == null ? null : read(locked);
+        }, executor);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> renew(String uuid, String holder) {
+        return CompletableFuture.supplyAsync(() -> collection.updateOne(held(uuid, holder),
+                List.of(Updates.set(FIELD_LOCK_TIME, "$$NOW"))).getMatchedCount() > 0, executor);
+    }
+
+    @Override
+    public CompletableFuture<Void> unlock(String uuid, String holder) {
+        return runAsync(() -> collection.updateOne(held(uuid, holder), freed()));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> save(String uuid, String contentBase64, String holder) {
+        return CompletableFuture.supplyAsync(() -> collection.updateOne(held(uuid, holder),
+                Updates.combine(Updates.set(FIELD_CONTENT, contentBase64), freed())).getMatchedCount() > 0, executor);
+    }
+
+    private static Bson held(String uuid, String holder) {
+        return Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_LOCK_HOLDER, holder));
+    }
+
+    private static Bson freed() {
+        return Updates.combine(Updates.unset(FIELD_LOCK_HOLDER), Updates.unset(FIELD_LOCK_TIME));
     }
 
     @Override
