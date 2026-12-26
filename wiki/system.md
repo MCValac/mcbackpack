@@ -86,7 +86,7 @@ references Paper or Folia specific APIs. MCIdentity is bound by reflection
 (`MCIdentityBridge`). It takes `tools` as `compileOnly`, so the published library does
 not name it.
 
-It also holds `plugin.yml` and `config.yml`, and shades `api`/`common`/`tools` and itself
+It also holds `plugin.yml` and `settings.yml`, and shades `api`/`common`/`tools` and itself
 into the single universal jar distributed to server owners.
 
 ---
@@ -94,7 +94,7 @@ into the single universal jar distributed to server owners.
 ## 4. Data layer and backends
 
 All persistence sits behind the `IMCBackpackDB` contract, so the active backend is an
-implementation detail selected at startup by `database.type` in `config.yml`:
+implementation detail selected at startup by `database.type` in the settings:
 
 | `database.type` | Implementation | Location |
 |---|---|---|

@@ -3,7 +3,7 @@ name: mcbackpack-claim-backpack
 description: Lets another plugin record the owner of a MCBackpack backpack that has none. Use it when your plugin created backpacks without an owner and later knows whose they are.
 metadata:
   tags: agents/skill plugin/mcbackpack
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Claim a Backpack without an Owner
@@ -16,7 +16,7 @@ Records an account as the owner of a backpack that has none yet.
 
 ## Prerequisites
 
-- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.8.0 or newer on the server.
+- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.9.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -40,8 +40,8 @@ Records an account as the owner of a backpack that has none yet.
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
        compileOnly 'io.github.mcvalac:mcbackpack-api:4.4.0'
        compileOnly 'io.github.mcvalac:mcbackpack-common:4.4.0'
-       compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-       compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+       compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+       compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
    }
    ```
 

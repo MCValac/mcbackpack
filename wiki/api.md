@@ -69,7 +69,7 @@ dependencies {
     compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.4.0'   // shared Bukkit implementation
 
     // MCLibs — Account, the owner type of the API, comes from here.
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'

@@ -3,7 +3,7 @@ name: mcbackpack-manage-password
 description: Lets another plugin set, check or remove the password of a MCBackpack backpack. Use it for your own lock menu, command or admin reset.
 metadata:
   tags: agents/skill plugin/mcbackpack
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Manage a Backpack Password
@@ -16,7 +16,7 @@ Sets, checks and removes the password that a backpack asks for.
 
 ## Prerequisites
 
-- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.8.0 or newer on the server.
+- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.9.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -40,8 +40,8 @@ Sets, checks and removes the password that a backpack asks for.
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
        compileOnly 'io.github.mcvalac:mcbackpack-api:4.4.0'
        compileOnly 'io.github.mcvalac:mcbackpack-common:4.4.0'
-       compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-       compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+       compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+       compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
    }
    ```
 
