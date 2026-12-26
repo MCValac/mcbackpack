@@ -39,8 +39,8 @@ Reads which backpacks an account owns, oldest first.
 
    dependencies {
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
-       compileOnly 'io.github.mcvalac:mcbackpack-api:4.5.0'
-       compileOnly 'io.github.mcvalac:mcbackpack-common:4.5.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-api:4.6.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-common:4.6.0'
        compileOnly 'io.github.mcengine:mclibs-api:0.12.0'
        compileOnly 'io.github.mcengine:mclibs-bukkit:0.12.0'
    }
