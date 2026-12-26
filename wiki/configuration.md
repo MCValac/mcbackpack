@@ -2,8 +2,22 @@
 
 [← Back to README](../README.md)
 
-MCBackpack generates a `config.yml` in its plugin data folder
-(`plugins/MCBackpack/config.yml`) on first start. This guide documents every option.
+MCBackpack has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCBackpack runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/bp chat` or `/bp ask <text>`, such as "keep the backpacks in PostgreSQL". This needs MCAgents and
+  MCAgentsChat, and the node `mcbackpack.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCBackpack/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCBackpack supports, MCBackpack keeps its data there too. Set `database.type` only when MCBackpack should use
+another one.
 
 **Contents**
 
@@ -13,7 +27,7 @@ MCBackpack generates a `config.yml` in its plugin data folder
 4. [PostgreSQL](#4-postgresql)
 5. [MongoDB](#5-mongodb)
 6. [Central REST server](#6-central-rest-server)
-7. [Full default `config.yml`](#7-full-default-configyml)
+7. [All settings and their defaults](#7-all-settings-and-their-defaults)
 
 ---
 
@@ -151,7 +165,7 @@ How to run the central server is described in
 
 ---
 
-## 7. Full default `config.yml`
+## 7. All settings and their defaults
 
 ```yaml
 database:

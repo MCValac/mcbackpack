@@ -27,7 +27,7 @@ see [Configuration](configuration.md); for build and publishing variables see
 | GitHub Packages access | — | Needed to read the MCLibs libraries and to publish. See [Environment Variables](environment.md). |
 
 The build compiles against Minecraft 26.4 (`spigot-api` 26.4) and the
-[MCLibs](https://github.com/MCEngine/mclibs) 0.8.0 libraries. The shared build logic (Java 25
+[MCLibs](https://github.com/MCEngine/mclibs) 0.9.0 libraries. The shared build logic (Java 25
 toolchain, UTF-8, GitHub Packages publishing, Shadow) comes from the
 [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.3.0
 convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_ACTOR` and
@@ -41,7 +41,7 @@ convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_AC
 | Requirement | Version | Notes |
 |---|---|---|
 | Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar runs on all three. |
-| [MCLibs](https://github.com/MCEngine/mclibs) | 0.8.0 or newer | A required plugin. The server does not load MCBackpack without it. |
+| [MCLibs](https://github.com/MCEngine/mclibs) | 0.9.0 or newer | A required plugin. The server does not load MCBackpack without it. |
 | Minecraft | `api-version: '1.20'` or newer | Declared in `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 
@@ -69,7 +69,7 @@ MCBackpack starts right away with SQLite. No database server is needed.
 
 ## 4. Database backend requirements
 
-The active backend is selected by `database.type` in `config.yml`. Each backend has its own
+The active backend is selected by `database.type` in the settings. Each backend has its own
 prerequisites:
 
 | Backend | External service required | Driver source |

@@ -17,7 +17,7 @@ updated: 2026-12-24
 
 - Java 25 toolchain from the `io.github.mcengine.build-logic` 0.5.1 convention plugin (`build.gradle`).
 - Gradle wrapper, Shadow for the server jar, JUnit tests in every module but `api`.
-- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.8.0 (`mclibs-*`, `compileOnly`, from GitHub Packages).
+- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.9.0 (`mclibs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
 
@@ -26,7 +26,7 @@ updated: 2026-12-24
 | `api/` | Interfaces and data models only. |
 | `common/` | `MCBackpackProvider` (the one API file), storage backends, password hashing, central REST backend. |
 | `tools/` | Pure-Java MCAgents AI tools. |
-| `bukkit/` | The plugin on every server: entry point, commands, listeners. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: entry point, commands, listeners. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `skills/` | Published skills for developers of other plugins. |
 | `wiki/`, `README.md` | Human documentation. |
 | `.github/workflows/` | Publish and release workflows. |
@@ -64,7 +64,7 @@ updated: 2026-12-24
 
 ### Platforms and Wiki
 
-- [Plugin Descriptors](.agents/platforms/plugin-descriptors.md): `plugin.yml` and `config.yml`
+- [Plugin Descriptors](.agents/platforms/plugin-descriptors.md): `plugin.yml` and `settings.yml`
 - [Platform Scheduling](.agents/platforms/platform-scheduling.md): threads on Spigot, Paper and Folia
 - [Wiki Sync Rules](.agents/wiki/wiki-sync-rules.md): which wiki page a change must update
 

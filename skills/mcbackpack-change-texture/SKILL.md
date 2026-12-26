@@ -3,7 +3,7 @@ name: mcbackpack-change-texture
 description: Lets another plugin change the head texture stored for a MCBackpack backpack and show it on the item. Use it for cosmetics or skins of backpacks.
 metadata:
   tags: agents/skill plugin/mcbackpack
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Change the Texture of a Backpack
@@ -16,7 +16,7 @@ Stores a new head texture for the held backpack and applies it to the item.
 
 ## Prerequisites
 
-- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.8.0 or newer on the server.
+- MCBackpack 4.0.0 or newer and its required plugin MCLibs 0.9.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -40,8 +40,8 @@ Stores a new head texture for the held backpack and applies it to the item.
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
        compileOnly 'io.github.mcvalac:mcbackpack-api:4.4.0'
        compileOnly 'io.github.mcvalac:mcbackpack-common:4.4.0'
-       compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
-       compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+       compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+       compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
    }
    ```
 

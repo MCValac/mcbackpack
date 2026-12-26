@@ -18,7 +18,7 @@ import org.bukkit.plugin.Plugin;
  */
 public class CHandleCreateBackpack extends PlayerCommand {
 
-    /** The look of a backpack when {@code backpack.default} is not in config.yml. */
+    /** The look of a backpack when {@code backpack.default} is not in the settings. */
     private static final String DEFAULT_TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTE2NWVlMTNhNjA2ZTFiNDQ2OTVhZjQ2YzM5YjUyY2U2NjY1N2E0YzRhNjIzZDBiMjgyYTdiOGNlMDUwOTQwNCJ9fX0=";
 
     private final Plugin plugin;

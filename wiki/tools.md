@@ -72,3 +72,15 @@ restricted.
 | `mcbackpack_get_held_backpack` | `mcbackpack.tool.mcbackpack_get_held_backpack` | `true` |
 
 `mcbackpack.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
+
+## Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/bp ask <text>` | `mcbackpack.ask` | Asks the AI one question or gives it one task. |
+| `/bp chat [text]` | `mcbackpack.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions.
+Changing settings also needs `mcbackpack.settings`, which operators have.

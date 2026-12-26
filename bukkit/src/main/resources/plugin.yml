@@ -40,3 +40,12 @@ permissions:
   mcbackpack.version:
     description: Check for a newer version with /bp version check
     default: op
+  mcbackpack.ask:
+    description: Ask the AI about MCBackpack with /bp ask. Needs MCAgentsChat.
+    default: true
+  mcbackpack.chat:
+    description: Talk to the AI about MCBackpack with /bp chat. Needs MCAgentsChat.
+    default: true
+  mcbackpack.settings:
+    description: Let the AI read and change the settings of MCBackpack for you.
+    default: op

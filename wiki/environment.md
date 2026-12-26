@@ -3,7 +3,7 @@
 [← Back to README](../README.md)
 
 MCBackpack is a Minecraft plugin, so its **runtime** behaviour is configured through
-`config.yml` rather than environment variables — see [Configuration](configuration.md) for
+settings rather than environment variables — see [Configuration](configuration.md) for
 every runtime option. This document covers the **build and publishing** environment: the
 variables and Gradle properties used to read from and publish to GitHub Packages.
 
