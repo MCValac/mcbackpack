@@ -18,3 +18,4 @@ updated: 2026-12-26
 - 0008: [[0008-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)
 - 0009: [[0009-lock-an-open-backpack|Lock an open backpack]] (accepted)
 - 0010: [[0010-settings-from-mclibs|Settings From MCLibs]] (accepted)
+- 0011: [[0011-unsaved-items-in-the-local-database|Unsaved Items in the Local Database]] (accepted)

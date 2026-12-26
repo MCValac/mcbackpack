@@ -53,7 +53,7 @@ list, read and fill backpacks, manage passwords, change textures and claim backp
 
 - **Build**: JDK 25 (the Gradle toolchain provisions it), and Gradle (the bundled wrapper targets 9.9.4). The build compiles against Minecraft 26.4 and needs a GitHub token to read the MCLibs libraries; see [`wiki/environment.md`](wiki/environment.md).
 - **Runtime**: A SpigotMC, PaperMC, or FoliaMC server on a compatible Minecraft version (`api-version: '1.20'` or newer).
-- **Required plugin**: [MCLibs](https://github.com/MCEngine/mclibs) 0.9.0 or newer. The server does not load MCBackpack without it.
+- **Required plugin**: [MCLibs](https://github.com/MCEngine/mclibs) 0.12.0 or newer. The server does not load MCBackpack without it.
 - **Optional**: [MCIdentity](https://github.com/MCOriax/mcidentity) installed alongside MCBackpack to read the worn profession, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
 - **External database (optional)**: A reachable MySQL, PostgreSQL, or MongoDB deployment when using those backends; SQLite requires no setup.
 

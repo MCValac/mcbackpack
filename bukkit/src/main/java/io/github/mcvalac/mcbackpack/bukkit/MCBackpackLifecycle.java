@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
+import io.github.mcengine.mclibs.bukkit.settings.LocalData;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
@@ -25,7 +26,7 @@ import io.github.mcvalac.mcbackpack.bukkit.password.PasswordGuesses;
 import io.github.mcvalac.mcbackpack.bukkit.password.PasswordPrompts;
 import io.github.mcvalac.mcbackpack.bukkit.session.BackpackOpener;
 import io.github.mcvalac.mcbackpack.bukkit.session.BackpackSessions;
-import io.github.mcvalac.mcbackpack.bukkit.session.UnsavedFiles;
+import io.github.mcvalac.mcbackpack.bukkit.session.UnsavedBackpacks;
 import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.tools.BackpackTools;
@@ -77,7 +78,9 @@ final class MCBackpackLifecycle {
     void start() {
         PluginSettings.load(plugin);
 
+        UnsavedBackpacks backup;
         try {
+            backup = new UnsavedBackpacks(LocalData.of(plugin), plugin.getLogger());
             this.database = new TrackedBackpackDB(BackpackDatabases.open(plugin.getConfig(), plugin.getDataFolder(), plugin.getLogger()));
         } catch (IllegalArgumentException e) {
             plugin.getLogger().severe("MCBackpack does not start, check the settings: " + e.getMessage());
@@ -91,8 +94,7 @@ final class MCBackpackLifecycle {
         MCBackpackProvider provider = new MCBackpackProvider(database);
 
         this.scheduler = PlatformSchedulers.create(plugin);
-        this.sessions = new BackpackSessions(database, scheduler,
-                new UnsavedFiles(plugin.getDataFolder().toPath().resolve("unsaved"), plugin.getLogger()), plugin.getLogger());
+        this.sessions = new BackpackSessions(database, scheduler, backup, plugin.getLogger());
         this.refresh = scheduler.runAsyncTimer(sessions::refresh, 0, REFRESH_PERIOD.toMillis());
         BackpackKeys keys = new BackpackKeys(plugin);
         if (database.isRemote()) {

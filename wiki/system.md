@@ -219,13 +219,14 @@ touching any Bukkit API.
   else can open it, on this or any other server that shares the database. When a server crashes, its
   open backpacks can be opened again after 120 seconds.
 - When the contents cannot be stored, the player and the console are told. MCBackpack keeps them in
-  memory and in `plugins/MCBackpack/unsaved/{backpack uuid}.txt`, keeps the backpack closed and
-  tries again every 30 seconds.
+  memory and in the local database of MCLibs, `plugins/MCLibs/local.db`, keeps the backpack closed
+  and tries again every 30 seconds.
 - When the server stops, MCBackpack stores every open backpack first. What the database still
-  refuses stays in that folder, and the next start stores it before the backpack can open. You
-  have nothing to do.
-- A file that ends in `.replaced` holds contents that came too late: another server opened the
-  backpack since. MCBackpack does not write them. Look at them before you delete the file.
+  refuses stays in the local database, and the next start stores it before the backpack can open.
+  You have nothing to do. Do not delete `local.db`, and do not copy it to another server.
+- Contents that came too late, because another server opened the backpack since, are not written.
+  They stay in the local database under the key the console names, which begins with `replaced-`.
+  Any SQLite viewer shows them, in the table `plugin_settings`.
 - Contents may have 16,000,000 characters after compression. If a backpack holds more, the
   largest items go back to the player when it is closed.
 - A new backpack item is only made once its record is stored. If that fails, the creation item

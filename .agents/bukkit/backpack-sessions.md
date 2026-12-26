@@ -11,7 +11,7 @@ source-paths:
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/session/
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/listener/util/HandleInventoryClose.java
   - common/src/main/java/io/github/mcvalac/mcbackpack/common/db/TrackedBackpackDB.java
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Backpack Sessions
@@ -21,9 +21,9 @@ updated: 2026-12-25
 1. `BackpackOpener.open` reserves the backpack in `BackpackSessions`, locks it in the storage, which also reads it, and shows it on the player's thread. The backpack must be in one of the player's hands. A second request is refused while it is reserved here or locked by another server.
 2. A backpack with a password is released again and `PasswordDialog` asks in chat. The right password starts over at step 1, so the contents shown are the current ones.
 3. `HandleInventoryClose` hands the inventory to `BackpackSessions.close`. `ContentsLimit` gives the largest items back to the player while the text is longer than `BackpackData.MAX_CONTENT_LENGTH`. The save gives the lock back, and only then the reservation goes.
-4. Contents that could not be stored stay in memory and in `plugins/MCBackpack/unsaved/{uuid}.txt` (three lines: backpack, lock holder, contents). The backpack stays reserved and locked. `BackpackSessions.refresh` renews all locks and tries again every 30 seconds.
-5. `MCBackpackLifecycle.stop` calls `BackpackSessions.shutdown`: it closes the open inventories, writes what is kept to files, stores everything and waits up to 20 seconds. A file goes once its contents are stored. The provider is unregistered and `TrackedBackpackDB.close` waits for the other changes and closes the database.
-6. The next start reads the files and stores them with the holder of the old run before those backpacks can open. When another server took the lock over since, the file becomes `*.replaced` and is not written.
+4. Contents that could not be stored stay in memory and in the local database of MCLibs under the key `backpack-{uuid}` (three lines: backpack, lock holder, contents), through `UnsavedBackpacks`. The backpack stays reserved and locked. `BackpackSessions.refresh` renews all locks and tries again every 30 seconds.
+5. `MCBackpackLifecycle.stop` calls `BackpackSessions.shutdown`: it closes the open inventories, writes what is kept to the local database, stores everything and waits up to 20 seconds. A kept text goes once its contents are stored. The provider is unregistered and `TrackedBackpackDB.close` waits for the other changes and closes the database.
+6. The next start reads the kept texts and stores them with the holder of the old run before those backpacks can open. When another server took the lock over since, the contents move to `replaced-{uuid}-{millis}` and are not written. The new key is written before the old one is deleted.
 
 ## Passwords
 
@@ -40,4 +40,4 @@ updated: 2026-12-25
 - An item is stamped or used up only after the database confirmed the change it stands for.
 - Bukkit disables plugins before it closes players' inventories, and a disabled plugin gets no events, so `shutdown` cannot rely on the close event.
 
-Why: [[0009-lock-an-open-backpack]]. Limits: [[known-issues]].
+Why: [[0009-lock-an-open-backpack]] and [[0011-unsaved-items-in-the-local-database]]. Limits: [[known-issues]].

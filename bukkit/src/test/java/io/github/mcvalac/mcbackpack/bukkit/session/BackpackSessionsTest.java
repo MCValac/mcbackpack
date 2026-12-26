@@ -2,6 +2,7 @@ package io.github.mcvalac.mcbackpack.bukkit.session;
 
 import io.github.mcengine.mclibs.bukkit.item.StoredItems;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.common.settings.LocalStore;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import org.bukkit.entity.HumanEntity;
@@ -10,16 +11,11 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,9 +40,7 @@ class BackpackSessionsTest {
     private static final CompletableFuture<Boolean> YES = CompletableFuture.completedFuture(true);
     private static final CompletableFuture<Boolean> NO = CompletableFuture.completedFuture(false);
 
-    @TempDir
-    Path folder;
-
+    private final MemoryStore local = new MemoryStore();
     private final IMCBackpackDB db = mock(IMCBackpackDB.class);
     private final PlatformScheduler scheduler = mock(PlatformScheduler.class);
     private final Player player = mock(Player.class);
@@ -65,7 +59,7 @@ class BackpackSessionsTest {
 
     private BackpackSessions newRun() {
         Logger logger = Logger.getLogger("BackpackSessionsTest");
-        return new BackpackSessions(db, scheduler, new UnsavedFiles(folder, logger), logger);
+        return new BackpackSessions(db, scheduler, new UnsavedBackpacks(new LocalStore(local, "MCBackpack"), logger), logger);
     }
 
     /** Nine slots without items: a real item needs a server. */
@@ -81,10 +75,8 @@ class BackpackSessionsTest {
         when(db.open(ID)).thenReturn(CompletableFuture.completedFuture(new BackpackData(ID, "", null, 9, contents)));
     }
 
-    private List<String> files() throws IOException {
-        try (Stream<Path> files = Files.list(folder)) {
-            return files.map(file -> file.getFileName().toString()).toList();
-        }
+    private List<String> kept() {
+        return List.copyOf(local.texts.keySet());
     }
 
     @Test
@@ -106,38 +98,38 @@ class BackpackSessionsTest {
     }
 
     @Test
-    void contentsThatCouldNotBeStoredKeepTheBackpackClosedAndAreTriedAgain() throws IOException {
+    void contentsThatCouldNotBeStoredKeepTheBackpackClosedAndAreTriedAgain() {
         when(db.save(eq(ID), any(), any())).thenReturn(DOWN);
         assertFalse(sessions.close(ID, opened(ID), player).join());
         assertFalse(sessions.reserve(ID));
-        assertEquals(List.of(ID + ".txt"), files(), "a crash loses nothing");
+        assertEquals(List.of("backpack-" + ID), kept(), "a crash loses nothing");
 
         sessions.refresh();
         assertFalse(sessions.reserve(ID));
 
         when(db.save(eq(ID), any(), any())).thenReturn(YES);
         sessions.refresh();
-        assertEquals(List.of(), files());
+        assertEquals(List.of(), kept());
         assertTrue(sessions.reserve(ID));
     }
 
     @Test
-    void aSaveWhoseAnswerWasLostIsNoConflict() throws IOException {
+    void aSaveWhoseAnswerWasLostIsNoConflict() {
         when(db.save(eq(ID), any(), any())).thenReturn(NO);
         storedNow(NINE);
         assertTrue(sessions.close(ID, opened(ID), player).join());
-        assertEquals(List.of(), files());
+        assertEquals(List.of(), kept());
     }
 
     @Test
-    void contentsAnotherServerReplacedAreNeverWritten() throws IOException {
+    void contentsAnotherServerReplacedAreNeverWritten() {
         when(db.save(eq(ID), any(), any())).thenReturn(NO);
         storedNow("newer");
         assertFalse(sessions.close(ID, opened(ID), player).join());
-        assertEquals(1, files().size());
-        assertTrue(files().getFirst().endsWith(".replaced"));
+        assertEquals(1, kept().size());
+        assertTrue(kept().getFirst().startsWith("replaced-" + ID));
         assertTrue(sessions.reserve(ID));
-        assertTrue(newRun().reserve(ID), "a replaced file is not stored later");
+        assertTrue(newRun().reserve(ID), "replaced contents are not stored later");
     }
 
     @Test
@@ -162,7 +154,7 @@ class BackpackSessionsTest {
     }
 
     @Test
-    void aStoppingServerClosesAndStoresOpenBackpacks() throws IOException {
+    void aStoppingServerClosesAndStoresOpenBackpacks() {
         when(db.save(eq(ID), any(), any())).thenReturn(YES);
         Inventory inventory = opened(ID);
         HumanEntity elsewhere = mock(HumanEntity.class);
@@ -176,17 +168,17 @@ class BackpackSessionsTest {
         verify(elsewhere, never()).closeInventory();
         verify(db).save(eq(ID), eq(NINE), any());
         verify(db).unlock(eq("loading"), any());
-        assertEquals(List.of(), files());
+        assertEquals(List.of(), kept());
     }
 
     @Test
-    void theNextStartStoresWhatAStoppingServerCouldNot() throws IOException {
+    void theNextStartStoresWhatAStoppingServerCouldNot() {
         when(db.save(eq(ID), any(), any())).thenReturn(DOWN);
         when(db.save(eq("../open"), any(), any())).thenReturn(new CompletableFuture<>());
         sessions.close(ID, opened(ID), player).join();
         opened("../open");
         sessions.shutdown(Duration.ofMillis(50));
-        assertEquals(2, files().size());
+        assertEquals(2, kept().size());
 
         sessions = newRun();
         assertFalse(sessions.reserve(ID), "closed until its contents are stored");
@@ -195,7 +187,19 @@ class BackpackSessionsTest {
         sessions.refresh();
         verify(db).save(eq(ID), eq(NINE), any());
         verify(db).save(eq("../open"), eq(NINE), any());
-        assertEquals(List.of(), files());
+        assertEquals(List.of(), kept());
+        assertTrue(sessions.reserve(ID));
+    }
+
+    @Test
+    void withoutTheLocalDatabaseTheContentsStayInMemoryAndAreTriedAgain() {
+        local.down = true;
+        when(db.save(eq(ID), any(), any())).thenReturn(DOWN);
+        assertFalse(sessions.close(ID, opened(ID), player).join());
+        assertFalse(sessions.reserve(ID));
+
+        when(db.save(eq(ID), any(), any())).thenReturn(YES);
+        sessions.refresh();
         assertTrue(sessions.reserve(ID));
     }
 }
