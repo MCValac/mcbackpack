@@ -83,4 +83,5 @@ restricted.
 These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
 costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
 the next message. Everyone has both permissions.
-Changing settings also needs `mcbackpack.settings`, which operators have.
+Changing settings also needs `mcbackpack.settings`, and reading or changing text files in the folder of MCBackpack needs
+`mcbackpack.files`. Operators have both.

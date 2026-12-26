@@ -3,6 +3,7 @@ package io.github.mcvalac.mcbackpack.bukkit.session;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.bukkit.item.StoredItems;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.common.settings.LocalStore;
 import io.github.mcvalac.mcbackpack.api.db.BackpackLockedException;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
@@ -20,7 +21,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
@@ -48,7 +48,7 @@ class BackpackOpenerTest {
     private final Logger logger = Logger.getLogger("BackpackOpenerTest");
     private final PlatformScheduler scheduler = mock(PlatformScheduler.class);
     private final BackpackSessions sessions = new BackpackSessions(db, scheduler,
-            new UnsavedFiles(Path.of("build", "no-unsaved-files"), logger), logger);
+            new UnsavedBackpacks(new LocalStore(new MemoryStore(), "MCBackpack"), logger), logger);
     private final PasswordPrompts prompts = new PasswordPrompts();
     private final PasswordDialog dialog = new PasswordDialog(provider, prompts, new PasswordGuesses(),
             HeldItems.KEYS, scheduler);

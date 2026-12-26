@@ -49,3 +49,6 @@ permissions:
   mcbackpack.settings:
     description: Let the AI read and change the settings of MCBackpack for you.
     default: op
+  mcbackpack.files:
+    description: Let the AI read and change text files in the folder of MCBackpack for you.
+    default: op

@@ -39,7 +39,7 @@ public final class BackpackSessions {
 
     private final IMCBackpackDB database;
     private final PlatformScheduler scheduler;
-    private final UnsavedFiles files;
+    private final UnsavedBackpacks backup;
     private final Logger logger;
     private final ContentsLimit<ItemStack> limit = new ContentsLimit<>(StoredItems::encode,
             item -> StoredItems.encode(new ItemStack[] {item}));
@@ -55,15 +55,15 @@ public final class BackpackSessions {
      *
      * @param database  Where backpacks are stored.
      * @param scheduler The server's scheduler.
-     * @param files     Keeps contents that could not be stored.
+     * @param backup    Keeps contents that could not be stored.
      * @param logger    Hears about contents that could not be stored.
      */
-    public BackpackSessions(IMCBackpackDB database, PlatformScheduler scheduler, UnsavedFiles files, Logger logger) {
+    public BackpackSessions(IMCBackpackDB database, PlatformScheduler scheduler, UnsavedBackpacks backup, Logger logger) {
         this.database = database;
         this.scheduler = scheduler;
-        this.files = files;
+        this.backup = backup;
         this.logger = logger;
-        for (UnsavedContents left : files.readAll()) {
+        for (UnsavedContents left : backup.readAll()) {
             reserved.add(left.uuid());
             unsaved.put(left.uuid(), left);
         }
@@ -148,7 +148,7 @@ public final class BackpackSessions {
 
     /**
      * Closes every open backpack and stores all contents, before the database closes. What still cannot be
-     * stored is in a file, and the next start stores it.
+     * stored is in the local database of MCLibs, and the next start stores it.
      *
      * @param timeout How long to wait for the database.
      */
@@ -162,7 +162,7 @@ public final class BackpackSessions {
             }
         });
         // On disk before the wait, which a server that is killed never ends.
-        unsaved.values().forEach(files::write);
+        unsaved.values().forEach(backup::write);
         try {
             CompletableFuture.allOf(unsaved.keySet().stream().map(this::store).toArray(CompletableFuture[]::new))
                     .get(timeout.toMillis(), TimeUnit.MILLISECONDS);
@@ -176,7 +176,7 @@ public final class BackpackSessions {
 
     /**
      * Takes the contents out of a closed inventory. Without a player that may be touched here nothing can be
-     * handed back, so contents that are too large go to a file and only an item no text can hold is given up.
+     * handed back, so contents that are too large are kept whole and only an item no text can hold is given up.
      */
     private void keep(String uuid, Inventory inventory, Player player) {
         String contents = player == null
@@ -224,10 +224,10 @@ public final class BackpackSessions {
     private void finish(UnsavedContents kept, Outcome outcome) {
         String uuid = kept.uuid();
         switch (outcome) {
-            case STORED -> files.delete(uuid);
-            case REPLACED -> files.putAside(kept);
+            case STORED -> backup.delete(uuid);
+            case REPLACED -> backup.putAside(kept);
             case FAILED -> {
-                files.write(kept);
+                backup.write(kept);
                 logger.severe("The contents of backpack " + uuid + " could not be stored. The backpack stays closed "
                         + "while the server tries again.");
             }

@@ -20,7 +20,7 @@ updated: 2026-12-26
 - Shared `accounts` table with a foreign key from `mcbackpacks`: complete, see [[0004-reference-shared-accounts-table]].
 - Read-only MCAgents tools with one permission node each: complete, see [[host-bridges#MCAgents]].
 - Worn-profession lookup through MCIdentity: complete, see [[host-bridges#MCIdentity]].
-- Backpacks locked in the storage while open, with contents kept until they are stored: complete, see [[backpack-sessions]].
+- Backpacks locked in the storage while open, with contents kept until they are stored, in the local database of MCLibs: complete, see [[backpack-sessions]].
 - Passwords typed in chat, with a limit for wrong ones: complete, see [[backpack-sessions#Passwords]].
 - Universal jar for SpigotMC, PaperMC and FoliaMC: complete, see [[module-layout]].
 - `/bp version check` and one check after every server start, through `PluginVersions` of MCLibs.
@@ -30,15 +30,15 @@ updated: 2026-12-26
 
 | Check | Command | Last Result | Verified |
 |---|---|---|---|
-| Build and unit tests | `./gradlew build` | passed, 73 tests | 2026-12-25 |
+| Build and unit tests | `./gradlew build` | passed, 74 tests | 2026-12-26 |
 
 ## Versions and Environment
 
 - `project-version=4.5.0` in `gradle.properties`.
-- Convention plugin `io.github.mcengine.build-logic` `0.5.1` in `build.gradle`; Java 25 toolchain from it.
-- Minecraft API 26.4, chosen by the convention plugin, and MCLibs `0.9.0` (`compileOnly`, `depend`), see [[0005-shared-code-from-mclibs]].
-- HikariCP and the database drivers come from MCLibs `0.9.0`, and Gson from the server.
+- Convention plugin `io.github.mcengine.build-logic` `0.6.0` in `build.gradle`; Java 25 toolchain from it.
+- Minecraft API 26.4, chosen by the convention plugin, and MCLibs `0.12.0` (`compileOnly`, `depend`), see [[0005-shared-code-from-mclibs]].
+- HikariCP and the database drivers come from MCLibs `0.12.0`, and Gson from the server.
 
 ## Last Change
 
-- [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]
+- [[2026-12-26-local-database|Local Database]]
