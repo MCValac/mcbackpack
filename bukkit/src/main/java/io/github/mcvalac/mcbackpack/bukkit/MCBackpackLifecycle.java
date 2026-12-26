@@ -1,9 +1,11 @@
 package io.github.mcvalac.mcbackpack.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
@@ -73,12 +75,12 @@ final class MCBackpackLifecycle {
 
     /** Starts the plugin. */
     void start() {
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         try {
             this.database = new TrackedBackpackDB(BackpackDatabases.open(plugin.getConfig(), plugin.getDataFolder(), plugin.getLogger()));
         } catch (IllegalArgumentException e) {
-            plugin.getLogger().severe("MCBackpack does not start, check config.yml: " + e.getMessage());
+            plugin.getLogger().severe("MCBackpack does not start, check the settings: " + e.getMessage());
             plugin.getServer().getPluginManager().disablePlugin(plugin);
             return;
         } catch (RuntimeException e) {
@@ -149,5 +151,6 @@ final class MCBackpackLifecycle {
         command.setExecutor((sender, cmd, label, args) -> commands.dispatch(sender, args));
         command.setTabCompleter(new MCBackpackTabCompleter(commands));
         PluginVersions.enable(plugin, "bp", "mcbackpack.version");
+        AgentCommands.enable(plugin, "bp", "mcbackpack");
     }
 }

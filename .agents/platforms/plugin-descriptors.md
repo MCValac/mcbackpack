@@ -1,6 +1,6 @@
 ---
 name: Plugin Descriptors
-description: The plugin.yml and config.yml files of the universal jar.
+description: The plugin.yml and settings.yml files of the universal jar.
 tags:
   - agents/domain
   - area/platforms
@@ -9,12 +9,12 @@ related:
   - "[[module-layout]]"
 source-paths:
   - bukkit/src/main/resources/
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Plugin Descriptors
 
-`bukkit/src/main/resources/` holds the one `plugin.yml` and the one `config.yml`.
+`bukkit/src/main/resources/` holds the one `plugin.yml` and the one `settings.yml`.
 
 ## plugin.yml
 
@@ -25,7 +25,7 @@ updated: 2026-12-25
 - Permissions: `mcbackpack.create`, `mcbackpack.texture`, `mcbackpack.get` (default `op`), and one node per AI tool, `mcbackpack.tool.{tool_name}`, as children of `mcbackpack.tool.*`.
 - There is no `libraries:` block: MCLibs provides HikariCP and the database drivers, and the server Gson.
 
-## config.yml
+## settings.yml
 
 - `database.type` (default `sqlite`) with `database.sqlite`, `mysql`, `postgresql` and `mongodb` blocks (`ssl` in `mysql` and `postgresql`: `false` encrypts when the server can, `true` also checks the certificate), and `central_server` (`url`, `token`, `timeout_seconds`). The token is an issued `mcc_` key of `MCEngine/server-axum`, or its master key `MCCENTRAL_SERVER_API_KEY`. MCLibs refuses an `http` address of another machine.
 

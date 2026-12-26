@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.logging.Logger;
 
 /**
- * Opens the database {@code database.type} names in {@code config.yml}.
+ * Opens the database {@code database.type} names in the settings.
  */
 final class BackpackDatabases {
 

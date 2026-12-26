@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcbackpack repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Project Status
@@ -16,7 +16,7 @@ updated: 2026-12-25
 - Seven published skills under `skills/`: complete.
 - One API file, `MCBackpackProvider`, registered with Bukkit's services manager: complete, see [[0006-one-api-file]].
 - Backpacks owned by the player account, keyed by `(account_type, account_uuid)`: complete, see [[0002-own-backpacks-by-player-account]].
-- Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb` and `central`: complete, see [[plugin-descriptors#config.yml]]. `central` needs a `MCEngine/server-axum` with the lock routes, newer than 1.0.0, see [[0007-central-routes-under-api-mcbackpack]].
+- Storage backends `sqlite`, `mysql`, `postgresql`, `mongodb` and `central`: complete, see [[plugin-descriptors#settings.yml]]. `central` needs a `MCEngine/server-axum` with the lock routes, newer than 1.0.0, see [[0007-central-routes-under-api-mcbackpack]].
 - Shared `accounts` table with a foreign key from `mcbackpacks`: complete, see [[0004-reference-shared-accounts-table]].
 - Read-only MCAgents tools with one permission node each: complete, see [[host-bridges#MCAgents]].
 - Worn-profession lookup through MCIdentity: complete, see [[host-bridges#MCIdentity]].
@@ -24,6 +24,7 @@ updated: 2026-12-25
 - Passwords typed in chat, with a limit for wrong ones: complete, see [[backpack-sessions#Passwords]].
 - Universal jar for SpigotMC, PaperMC and FoliaMC: complete, see [[module-layout]].
 - `/bp version check` and one check after every server start, through `PluginVersions` of MCLibs.
+- `/bp ask` and `/bp chat`, and settings in the database of MCLibs: complete, see [[0010-settings-from-mclibs]]
 
 ## Build and Test Health
 
@@ -35,9 +36,9 @@ updated: 2026-12-25
 
 - `project-version=4.4.0` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` `0.5.1` in `build.gradle`; Java 25 toolchain from it.
-- Minecraft API 26.4, chosen by the convention plugin, and MCLibs `0.8.0` (`compileOnly`, `depend`), see [[0005-shared-code-from-mclibs]].
-- HikariCP and the database drivers come from MCLibs `0.8.0`, and Gson from the server.
+- Minecraft API 26.4, chosen by the convention plugin, and MCLibs `0.9.0` (`compileOnly`, `depend`), see [[0005-shared-code-from-mclibs]].
+- HikariCP and the database drivers come from MCLibs `0.9.0`, and Gson from the server.
 
 ## Last Change
 
-- [[2026-12-25-security-audit|Security Audit]]
+- [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]

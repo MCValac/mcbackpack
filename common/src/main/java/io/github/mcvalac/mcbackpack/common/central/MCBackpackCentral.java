@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Stores backpacks on the MCEngine <em>central server</em>, one REST deployment every game
- * server of a network points at (see {@code central_server} in {@code config.yml}).
+ * server of a network points at (see {@code central_server} in the settings).
  * <p>
  * All routes are under {@code /api/mcbackpack}. An issued key signs each request, the master key is a
  * bearer token. The
@@ -47,7 +47,7 @@ public class MCBackpackCentral implements IMCBackpackDB {
     private final CentralHttpClient client;
 
     /**
-     * Creates the backend from the {@code central_server} block of {@code config.yml}.
+     * Creates the backend from the {@code central_server} block of the settings.
      *
      * @param url            base URL of the central server.
      * @param token          an issued {@code mcc_} key of the server, or its master key.
