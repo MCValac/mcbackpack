@@ -21,8 +21,8 @@ updated: 2026-12-26
 - `version: ${version}` is expanded from `project-version`.
 - `main` is `io.github.mcvalac.mcbackpack.bukkit.MCBackpackPlugin`.
 - `depend: [MCLibs]` and `softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]`; see [[host-bridges]].
-- Command `bp` with alias `backpack`.
-- Permissions: `mcbackpack.create`, `mcbackpack.texture`, `mcbackpack.get` (default `op`), and one node per AI tool, `mcbackpack.tool.{tool_name}`, as children of `mcbackpack.tool.*`.
+- Command `bp` with alias `backpack`. Its `permission:` lists every command node, because any one of them is enough, and its `usage` names no subcommand, because the server prints it to everyone.
+- Permissions: `mcbackpack.create`, `mcbackpack.texture`, `mcbackpack.get` (default `op`), `mcbackpack.setpwd`, `mcbackpack.changepwd`, `mcbackpack.deletepwd` (default `true`), and one node per AI tool, `mcbackpack.tool.{tool_name}`, as children of `mcbackpack.tool.*`.
 - There is no `libraries:` block: MCLibs provides HikariCP and the database drivers, and the server Gson.
 
 ## settings.yml

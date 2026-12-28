@@ -70,9 +70,4 @@ public abstract class HeldBackpackCommand extends PlayerCommand {
         }
         return data.isLocked();
     }
-
-    @Override
-    public String getPermission() {
-        return null;
-    }
 }

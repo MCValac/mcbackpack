@@ -14,6 +14,8 @@ import org.bukkit.entity.Player;
  */
 public class HandleDeletePwd extends HeldBackpackCommand {
 
+    static final String PERMISSION = "mcbackpack.deletepwd";
+
     /**
      * Creates the subcommand.
      *
@@ -47,5 +49,10 @@ public class HandleDeletePwd extends HeldBackpackCommand {
     @Override
     public String getHelp() {
         return "- Remove the password of the held backpack";
+    }
+
+    @Override
+    public String getPermission() {
+        return PERMISSION;
     }
 }

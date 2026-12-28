@@ -14,6 +14,8 @@ import org.bukkit.entity.Player;
  */
 public class HandleSetPwd extends HeldBackpackCommand {
 
+    static final String PERMISSION = "mcbackpack.setpwd";
+
     /**
      * Creates the subcommand.
      *
@@ -29,7 +31,8 @@ public class HandleSetPwd extends HeldBackpackCommand {
     protected void change(Player player, BackpackData data) {
         if (data.isLocked()) {
             player.sendMessage(ChatColor.RED + "This backpack already has a password.");
-            player.sendMessage(ChatColor.GRAY + "Use /bp changepwd or /bp deletepwd.");
+            suggest(player, HandleChangePwd.PERMISSION, "Use /bp changepwd to change it.");
+            suggest(player, HandleDeletePwd.PERMISSION, "Use /bp deletepwd to remove it.");
             return;
         }
         dialog.ask(player, data.getUuid(), "Type the new password of this backpack in chat", password ->
@@ -37,8 +40,19 @@ public class HandleSetPwd extends HeldBackpackCommand {
                         "Backpack password set.", "The password could not be set. Please try again."));
     }
 
+    private static void suggest(Player player, String permission, String text) {
+        if (player.hasPermission(permission)) {
+            player.sendMessage(ChatColor.GRAY + text);
+        }
+    }
+
     @Override
     public String getHelp() {
         return "- Set a password on the held backpack";
+    }
+
+    @Override
+    public String getPermission() {
+        return PERMISSION;
     }
 }
