@@ -13,6 +13,8 @@ import org.bukkit.entity.Player;
  */
 public class HandleChangePwd extends HeldBackpackCommand {
 
+    static final String PERMISSION = "mcbackpack.changepwd";
+
     /**
      * Creates the subcommand.
      *
@@ -38,5 +40,10 @@ public class HandleChangePwd extends HeldBackpackCommand {
     @Override
     public String getHelp() {
         return "- Change the password of the held backpack";
+    }
+
+    @Override
+    public String getPermission() {
+        return PERMISSION;
     }
 }

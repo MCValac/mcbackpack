@@ -240,6 +240,9 @@ Other players and the server log do not see that message. After five wrong passw
 has to wait 30 seconds, and twice as long after each further one, up to an hour. This counts for the
 player and for the backpack. Operators open and unlock a backpack without a password.
 
+Each of the three has a permission that everyone has: `mcbackpack.setpwd`, `mcbackpack.changepwd` and
+`mcbackpack.deletepwd`. A player only sees the commands they may use.
+
 ---
 
 ## 8. Publishing model

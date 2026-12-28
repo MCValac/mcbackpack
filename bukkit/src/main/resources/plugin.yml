@@ -11,9 +11,12 @@ softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]
 
 commands:
   bp:
-    description: Manage backpacks (create, texture, model data, and password).
+    description: Look after your backpacks.
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /bp help
     aliases: [backpack]
+    # Any one of them is enough. The server hides the command from a player who has none.
+    permission: mcbackpack.create;mcbackpack.texture;mcbackpack.get;mcbackpack.setpwd;mcbackpack.changepwd;mcbackpack.deletepwd;mcbackpack.version;mcbackpack.ask;mcbackpack.chat
 
 permissions:
   mcbackpack.tool.*:
@@ -37,6 +40,15 @@ permissions:
   mcbackpack.get:
     description: Get backpack model-data applicators.
     default: op
+  mcbackpack.setpwd:
+    description: Put a password on the backpack you hold with /bp setpwd
+    default: true
+  mcbackpack.changepwd:
+    description: Change the password of the backpack you hold with /bp changepwd
+    default: true
+  mcbackpack.deletepwd:
+    description: Remove the password of the backpack you hold with /bp deletepwd
+    default: true
   mcbackpack.version:
     description: Check for a newer version with /bp version check
     default: op

@@ -64,6 +64,11 @@ public class MCBackpackTabCompleter implements TabCompleter {
             return StringUtil.copyPartialMatches(args[0], suggestions, new ArrayList<>());
         }
 
+        IBackpackCommandHandle chosen = manager.getSubcommands().get(args[0].toLowerCase());
+        if (chosen != null && chosen.getPermission() != null && !sender.hasPermission(chosen.getPermission())) {
+            return Collections.emptyList();
+        }
+
         // Argument 2+: Subcommand Specific Args
         if (args.length == 2) {
             String sub = args[0].toLowerCase();
