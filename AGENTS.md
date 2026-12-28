@@ -17,7 +17,7 @@ updated: 2026-12-24
 
 - Java 25 toolchain from the `io.github.mcengine.build-logic` 0.6.0 convention plugin (`build.gradle`).
 - Gradle wrapper, Shadow for the server jar, JUnit tests in every module but `api`.
-- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.12.0 (`mclibs-*`, `compileOnly`, from GitHub Packages).
+- Minecraft API 26.4 (`spigot-api`) and MCLibs 0.14.0 (`mclibs-*`, `compileOnly`, from GitHub Packages).
 
 ## Repository Map
 
@@ -39,6 +39,7 @@ updated: 2026-12-24
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentity never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
 - A backpack is locked in the storage while it is open, and only the holder of the lock writes its contents: [Backpack Sessions](.agents/bukkit/backpack-sessions.md).
 - Player and inventory work goes through the MCLibs scheduler, so Folia stays safe: [Platform Scheduling](.agents/platforms/platform-scheduling.md).
+- Every change is written to the log of MCLibs: `BackpackLogEntries` says what a call of `IMCBackpackDB` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 

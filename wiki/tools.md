@@ -85,3 +85,23 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions.
 Changing settings also needs `mcbackpack.settings`, and reading or changing text files in the folder of MCBackpack needs
 `mcbackpack.files`. Operators have both.
+## Event and audit log
+
+MCBackpack writes what happens to the log of MCLibs. `/bp log events` shows it, and `/bp log audit` shows who changed what.
+Both need `mcbackpack.log`, which operators have. Whoever has it can also ask the AI, with `/bp ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `backpack.created` | event | A backpack was made: its id, size and owner. |
+| `backpack.claimed` | event | A player took over a backpack without an owner. |
+| `backpack.opened` | event | A backpack was opened, or was open on another server. |
+| `backpack.stored` | event | The items were stored. Which items is never written. |
+| `backpack.texture_changed` | audit | A backpack got another texture. |
+| `backpack.password_set` | audit | A backpack got a password. The password is never written. |
+| `backpack.password_tried` | audit | Someone typed a password, and whether it was right. |
+| `backpack.password_removed` | audit | The password was removed. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
