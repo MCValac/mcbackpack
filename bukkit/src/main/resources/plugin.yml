@@ -16,7 +16,7 @@ commands:
     usage: /bp help
     aliases: [backpack]
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcbackpack.create;mcbackpack.texture;mcbackpack.get;mcbackpack.setpwd;mcbackpack.changepwd;mcbackpack.deletepwd;mcbackpack.version;mcbackpack.ask;mcbackpack.chat
+    permission: mcbackpack.create;mcbackpack.texture;mcbackpack.get;mcbackpack.setpwd;mcbackpack.changepwd;mcbackpack.deletepwd;mcbackpack.version;mcbackpack.ask;mcbackpack.chat;mcbackpack.log
 
 permissions:
   mcbackpack.tool.*:
@@ -60,6 +60,9 @@ permissions:
     default: true
   mcbackpack.settings:
     description: Let the AI read and change the settings of MCBackpack for you.
+    default: op
+  mcbackpack.log:
+    description: Read the event log and the audit log of MCBackpack with /bp log, also through the AI.
     default: op
   mcbackpack.files:
     description: Let the AI read and change text files in the folder of MCBackpack for you.

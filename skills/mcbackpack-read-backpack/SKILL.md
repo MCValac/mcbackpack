@@ -16,7 +16,7 @@ Loads the stored record of a backpack and decodes its items.
 
 ## Prerequisites
 
-- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.12.0 or newer on the server.
+- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.14.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:

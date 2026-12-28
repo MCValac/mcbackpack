@@ -2,12 +2,15 @@ package io.github.mcvalac.mcbackpack.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcengine.mclibs.bukkit.settings.LocalData;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
+import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
+import io.github.mcvalac.mcbackpack.common.BackpackLogEntries;
 import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
@@ -81,7 +84,9 @@ final class MCBackpackLifecycle {
         UnsavedBackpacks backup;
         try {
             backup = new UnsavedBackpacks(LocalData.of(plugin), plugin.getLogger());
-            this.database = new TrackedBackpackDB(BackpackDatabases.open(plugin.getConfig(), plugin.getDataFolder(), plugin.getLogger()));
+            this.database = new TrackedBackpackDB(PluginLogs.of(plugin).observe(IMCBackpackDB.class,
+                    BackpackDatabases.open(plugin.getConfig(), plugin.getDataFolder(), plugin.getLogger()),
+                    BackpackLogEntries::describe));
         } catch (IllegalArgumentException e) {
             plugin.getLogger().severe("MCBackpack does not start, check the settings: " + e.getMessage());
             plugin.getServer().getPluginManager().disablePlugin(plugin);
@@ -154,5 +159,6 @@ final class MCBackpackLifecycle {
         command.setTabCompleter(new MCBackpackTabCompleter(commands));
         PluginVersions.enable(plugin, "bp", "mcbackpack.version");
         AgentCommands.enable(plugin, "bp", "mcbackpack");
+        PluginLogs.enable(plugin, "bp", "mcbackpack");
     }
 }
