@@ -86,7 +86,7 @@ references Paper or Folia specific APIs. MCIdentityProfessions is bound by refle
 (`MCIdentityBridge`). It takes `tools` as `compileOnly`, so the published library does
 not name it.
 
-It also holds `plugin.yml` and `settings.yml`, and shades `api`/`common`/`tools` and itself
+It also holds `plugin.yml` and `DefaultSettings`, and shades `api`/`common`/`tools` and itself
 into the single universal jar distributed to server owners.
 
 ---
