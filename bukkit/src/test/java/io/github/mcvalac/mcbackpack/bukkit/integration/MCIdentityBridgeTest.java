@@ -1,6 +1,6 @@
 package io.github.mcvalac.mcbackpack.bukkit.integration;
 
-import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
+import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicesManager;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ class MCIdentityBridgeTest {
         UUID player = UUID.randomUUID();
         assertEquals(Optional.empty(), bridge.activeProfession(player));
 
-        when(services.load(MCIdentityProvider.class)).thenReturn(new MCIdentityProvider());
+        when(services.load(MCIdentityProfessionsProvider.class)).thenReturn(new MCIdentityProfessionsProvider());
         assertEquals(Optional.of("miner"), bridge.activeProfession(player));
     }
 }

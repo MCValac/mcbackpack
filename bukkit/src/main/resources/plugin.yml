@@ -7,7 +7,7 @@ website: https://github.com/MCValac/mcbackpack
 description: Universal MCBackpack plugin for SpigotMC, PaperMC, and FoliaMC.
 folia-supported: true
 depend: [MCLibs]
-softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]
+softdepend: [MCIdentityProfessions, MCAgents, MCMultiverse, MCRealm]
 
 commands:
   bp:

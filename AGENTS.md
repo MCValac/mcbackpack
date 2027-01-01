@@ -36,14 +36,14 @@ updated: 2026-12-24
 - `MCBackpackProvider` is the one API: it only delegates, and other plugins take it from the services manager: [Decision 0006](.agents/decisions/0006-one-api-file.md).
 - `MCBackpackPlugin` holds only what the server calls and hands it to `MCBackpackLifecycle`. Put API in `MCBackpackProvider`, never in the plugin class.
 - `api` and `common` never import a platform type: [Module Layout and Boundaries](.agents/architecture/module-layout.md).
-- Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentity never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
+- Shared code comes from MCLibs and is never copied or shaded; MCAgents and MCIdentityProfessions never appear in a `build.gradle`: [Host Bridges](.agents/bukkit/host-bridges.md).
 - A backpack is locked in the storage while it is open, and only the holder of the lock writes its contents: [Backpack Sessions](.agents/bukkit/backpack-sessions.md).
 - Player and inventory work goes through the MCLibs scheduler, so Folia stays safe: [Platform Scheduling](.agents/platforms/platform-scheduling.md).
 - Every change is written to the log of MCLibs: `BackpackLogEntries` says what a call of `IMCBackpackDB` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 
-- MCLibs (`MCEngine/mclibs`) is required; MCIdentity (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
+- MCLibs (`MCEngine/mclibs`) is required; MCIdentityProfessions (worn profession) and MCAgents (AI tools) are optional: [Host Bridges](.agents/bukkit/host-bridges.md).
 - The central server (`MCEngine/server-axum`, newer than 1.0.0), under `/api/mcbackpack`: [Decision 0007](.agents/decisions/0007-central-routes-under-api-mcbackpack.md).
 - MCEngine `build-logic` plugin and shared workflows: [Gradle Build](.agents/build/gradle-build.md), [Release Workflows](.agents/ci/release-workflows.md).
 
@@ -53,7 +53,7 @@ updated: 2026-12-24
 
 - [Module Layout and Boundaries](.agents/architecture/module-layout.md): the four modules and what each may depend on
 - [Backpack Sessions](.agents/bukkit/backpack-sessions.md): how items are kept safe from open to stored, and the password prompts
-- [Host Bridges](.agents/bukkit/host-bridges.md): MCLibs, MCIdentity and MCAgents
+- [Host Bridges](.agents/bukkit/host-bridges.md): MCLibs, MCIdentityProfessions and MCAgents
 
 ### Build, CI, Conventions
 

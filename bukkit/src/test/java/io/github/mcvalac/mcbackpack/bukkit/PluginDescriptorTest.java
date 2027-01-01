@@ -31,7 +31,7 @@ class PluginDescriptorTest {
     @Test
     void onlyMcLibsIsRequired() {
         assertEquals(List.of("MCLibs"), descriptor.getStringList("depend"));
-        assertEquals(List.of("MCIdentity", "MCAgents", "MCMultiverse", "MCRealm"),
+        assertEquals(List.of("MCIdentityProfessions", "MCAgents", "MCMultiverse", "MCRealm"),
                 descriptor.getStringList("softdepend"));
     }
 }

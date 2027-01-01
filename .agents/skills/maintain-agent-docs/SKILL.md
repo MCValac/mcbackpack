@@ -24,7 +24,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcbackpack.
 | Folder | Content |
 |--------|---------|
 | `.agents/architecture/` | Module layout and boundaries. |
-| `.agents/bukkit/` | Host bridges to MCIdentity and MCAgents. |
+| `.agents/bukkit/` | Host bridges to MCIdentityProfessions and MCAgents. |
 | `.agents/build/` | Gradle build, properties and GitHub credentials. |
 | `.agents/ci/` | GitHub Actions workflows. |
 | `.agents/conventions/` | Code style. |
