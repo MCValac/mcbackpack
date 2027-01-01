@@ -3,7 +3,7 @@
 [← Back to README](../README.md)
 
 This guide explains how to integrate a **new custom plugin** with **MCBackpack**, and how
-MCBackpack itself integrates with the optional **MCIdentity** dependency. The backpack system
+MCBackpack itself integrates with the optional **MCIdentityProfessions** dependency. The backpack system
 is exposed through the pure-Java `api`/`common` modules and the shared `bukkit` module, all
 published to GitHub Packages.
 
@@ -12,7 +12,7 @@ published to GitHub Packages.
 1. [Dependency Import](#1-dependency-import)
 2. [API Usage](#2-api-usage)
 3. [Bukkit Integration](#3-bukkit-integration)
-4. [MCIdentity Integration](#4-mcidentity-integration)
+4. [MCIdentityProfessions Integration](#4-mcidentityprofessions-integration)
 
 ---
 
@@ -64,9 +64,9 @@ bundle/shade it — use the `compileOnly` configuration. The published coordinat
 // build.gradle
 dependencies {
     // MCBackpack — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcvalac:mcbackpack-api:4.8.0'      // models and the storage contract
-    compileOnly 'io.github.mcvalac:mcbackpack-common:4.8.0'   // MCBackpackProvider + data layer
-    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.8.0'   // shared Bukkit implementation
+    compileOnly 'io.github.mcvalac:mcbackpack-api:4.9.0'      // models and the storage contract
+    compileOnly 'io.github.mcvalac:mcbackpack-common:4.9.0'   // MCBackpackProvider + data layer
+    compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.9.0'   // shared Bukkit implementation
 
     // MCLibs — Account, the owner type of the API, comes from here.
     compileOnly 'io.github.mcengine:mclibs-api:0.12.0'
@@ -223,48 +223,48 @@ Head textures and scheduling come from [MCLibs](https://github.com/MCEngine/mcli
 
 ---
 
-## 4. MCIdentity Integration
+## 4. MCIdentityProfessions Integration
 
-MCBackpack **soft-depends** on [MCIdentity](https://github.com/MCOriax/mcidentity). When
-MCIdentity is installed, MCBackpack can read the profession the player is wearing; when it is
-absent, everything runs unchanged. MCIdentity gives each player one character that wears one
+MCBackpack **soft-depends** on [MCIdentityProfessions](https://github.com/MCOriax/mcidentity-professions). When
+MCIdentityProfessions is installed, MCBackpack can read the profession the player is wearing; when it is
+absent, everything runs unchanged. MCIdentity gives each player one character; MCIdentityProfessions lets it wear one
 profession at a time, so backpacks always belong to the player account
-(`account_type = player`, the player UUID) whatever profession is worn. If MCIdentity is
+(`account_type = player`, the player UUID) whatever profession is worn. If MCIdentityProfessions is
 installed but cannot answer (not ready, no profession worn, an incompatible release), the
 helper returns empty.
 
 ### 4.1 How the dependency is declared
 
-MCIdentity does not appear in MCBackpack's build at all. There is no `compileOnly` coordinate
+MCIdentityProfessions does not appear in MCBackpack's build at all. There is no `compileOnly` coordinate
 for it — the only declaration is `softdepend` in `plugin.yml`:
 
 ```yaml
 # bukkit/src/main/resources/plugin.yml
-softdepend: [MCIdentity, MCAgents, MCMultiverse, MCRealm]
+softdepend: [MCIdentityProfessions, MCAgents, MCMultiverse, MCRealm]
 ```
 
 The binding is resolved at runtime by `MCIdentityBridge`, which loads the provider class
-through the MCIdentity plugin's own classloader and takes the service from Bukkit:
+through the MCIdentityProfessions plugin's own classloader and takes the service from Bukkit:
 
 ```java
 ClassLoader loader = corePlugin.getClass().getClassLoader();
-Class<?> provider = Class.forName("io.github.mcoriax.mcidentity.common.MCIdentityProvider", false, loader);
+Class<?> provider = Class.forName("io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider", false, loader);
 Object service = Bukkit.getServicesManager().load(provider);
 ```
 
-It needs MCIdentity 7.0.0 or newer. `softdepend` guarantees MCIdentity is loaded first when it
+It needs MCIdentityProfessions 0.1.0 or newer. `softdepend` guarantees MCIdentityProfessions is loaded first when it
 is installed. Two consequences follow:
 
-- **MCIdentity's registry is never read.** The build resolves nothing from MCOriax's
+- **MCIdentityProfessions' registry is never read.** The build resolves nothing from MCOriax's
   packages.
-- **No recompile is needed when MCIdentity publishes a new release.** MCBackpack is not pinned
-  to an MCIdentity version. If a future release removes or renames the members read here, the
+- **No recompile is needed when MCIdentityProfessions publishes a new release.** MCBackpack is not pinned
+  to an MCIdentityProfessions version. If a future release removes or renames the members read here, the
   bridge logs a single explanatory warning and the integration returns no data, rather than
   failing the plugin.
 
 ### 4.2 Using the integration safely
 
-Every method is safe to call whether or not MCIdentity is installed — each returns empty when
+Every method is safe to call whether or not MCIdentityProfessions is installed — each returns empty when
 it is absent. `MCIdentityHook.isPresent()` remains available as a cheap up-front check when you
 want to skip the work altogether:
 
@@ -272,7 +272,7 @@ want to skip the work altogether:
 import io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentityHook;
 import io.github.mcvalac.mcbackpack.bukkit.integration.MCIdentitySupport;
 
-// Optional: skip the block entirely when MCIdentity is not installed.
+// Optional: skip the block entirely when MCIdentityProfessions is not installed.
 if (MCIdentityHook.isPresent()) {
     // Synchronous, RAM-only: the profession the player is currently wearing.
     MCIdentitySupport.activeProfession(player).ifPresent(profession -> {
@@ -281,7 +281,7 @@ if (MCIdentityHook.isPresent()) {
 }
 ```
 
-> `MCIdentitySupport` references no MCIdentity type at compile time, so it cannot throw
-> `NoClassDefFoundError` when MCIdentity is absent — it simply returns empty. See the MCIdentity
-> [`wiki/api.md`](https://github.com/MCOriax/mcidentity/blob/master/wiki/api.md) for the full
+> `MCIdentitySupport` references no MCIdentityProfessions type at compile time, so it cannot throw
+> `NoClassDefFoundError` when MCIdentityProfessions is absent — it simply returns empty. See the MCIdentityProfessions
+> [`wiki/api.md`](https://github.com/MCOriax/mcidentity-professions/blob/master/wiki/api.md) for the full
 > profession contract.

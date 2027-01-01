@@ -20,7 +20,7 @@ updated: 2026-12-26
 
 | Page | Topic | Update when |
 |---|---|---|
-| `wiki/api.md` | Developer API: dependency import, provider usage, Bukkit integration, MCIdentity profession guide | `api` or `MCBackpackProvider` changes |
+| `wiki/api.md` | Developer API: dependency import, provider usage, Bukkit integration, MCIdentityProfessions profession guide | `api` or `MCBackpackProvider` changes |
 | `wiki/configuration.md` | `settings.yml`: every storage backend, the central server | a `settings.yml` key or backend changes |
 | `wiki/environment.md` | Build and publishing environment: GitHub Packages credentials and `gradle.properties` | an environment variable or Gradle property changes |
 | `wiki/requirements.md` | Build, runtime, dependency and functional requirements | requirements or the `/bp` subcommand list change |

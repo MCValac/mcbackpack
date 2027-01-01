@@ -1,6 +1,6 @@
 ---
 name: Host Bridges
-description: How MCBackpack reaches MCLibs, MCAgents and MCIdentity, and why MCMultiverse and MCRealm are soft dependencies.
+description: How MCBackpack reaches MCLibs, MCAgents and MCIdentityProfessions, and why MCMultiverse and MCRealm are soft dependencies.
 tags:
   - agents/domain
   - area/bukkit
@@ -10,23 +10,23 @@ related:
 source-paths:
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/integration/
   - bukkit/src/main/java/io/github/mcvalac/mcbackpack/bukkit/agents/
-updated: 2026-12-24
+updated: 2027-01-01
 ---
 
 # Host Bridges
 
-`plugin.yml` lists `MCLibs` under `depend`, and `MCIdentity`, `MCAgents`, `MCMultiverse`
+`plugin.yml` lists `MCLibs` under `depend`, and `MCIdentityProfessions`, `MCAgents`, `MCMultiverse`
 and `MCRealm` under `softdepend`. Only MCLibs is required, and only MCLibs appears in a
 build file; see [[0005-shared-code-from-mclibs]].
 
-## MCIdentity
+## MCIdentityProfessions
 
 - Lives in `bukkit.integration`. `MCIdentityHook` checks presence, `MCIdentitySupport`
   is the entry point, and the package-private `MCIdentityBridge` does the binding.
-- The bridge resolves MCIdentity classes through the MCIdentity plugin's own
-  classloader, takes `MCIdentityProvider` from Bukkit's services manager, and calls only
-  `Optional<String> getActiveProfession(UUID)`. It needs MCIdentity 7.0.0 or newer.
-- Every call returns empty when MCIdentity is absent, so MCBackpack runs unchanged.
+- The bridge resolves MCIdentityProfessions classes through the MCIdentityProfessions plugin's own
+  classloader, takes `MCIdentityProfessionsProvider` from Bukkit's services manager, and calls only
+  `Optional<String> getActiveProfession(UUID)`. It needs MCIdentityProfessions 0.1.0 or newer.
+- Every call returns empty when MCIdentityProfessions is absent, so MCBackpack runs unchanged.
 - Nothing in this repository calls it. It is documented in `wiki/api.md` for add-ons, so
   keep it.
 - Backpacks are always owned by the player account, `Account.player(uuid)`.

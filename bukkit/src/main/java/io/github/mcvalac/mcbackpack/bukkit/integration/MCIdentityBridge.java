@@ -10,28 +10,28 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Reflective binding to the live MCIdentity plugin.
+ * Reflective binding to the live MCIdentityProfessions plugin.
  * <p>
- * MCBackpack loads {@code MCIdentityProvider} from the services manager and reads the
- * profession a player wears, and nothing else. It never touches MCIdentity's database,
+ * MCBackpack loads {@code MCIdentityProfessionsProvider} from the services manager and reads the
+ * profession a player wears, and nothing else. It never touches MCIdentityProfessions's database,
  * config, or item formats.
  * </p>
  * <p>
- * The lookup is resolved through the MCIdentity plugin's own classloader rather than against a
- * compile-time artifact. That keeps MCIdentity out of the build entirely: there is no
+ * The lookup is resolved through the MCIdentityProfessions plugin's own classloader rather than against a
+ * compile-time artifact. That keeps MCIdentityProfessions out of the build entirely: there is no
  * {@code compileOnly} coordinate to pin, no authenticated package registry to resolve it from,
- * and no recompile needed when MCIdentity publishes a new release. Bukkit's {@code softdepend}
- * declaration guarantees MCIdentity is loaded first when it is installed at all.
+ * and no recompile needed when MCIdentityProfessions publishes a new release. Bukkit's {@code softdepend}
+ * declaration guarantees MCIdentityProfessions is loaded first when it is installed at all.
  * </p>
  * <p>
- * Every failure path returns empty, so a missing or incompatible MCIdentity degrades to "no
+ * Every failure path returns empty, so a missing or incompatible MCIdentityProfessions degrades to "no
  * profession information" instead of breaking backpack behaviour.
  * </p>
  */
 final class MCIdentityBridge {
 
-    /** The class MCIdentity 7.0.0 and newer registers as its service. */
-    private static final String PROVIDER_CLASS = "io.github.mcoriax.mcidentity.common.MCIdentityProvider";
+    /** The class MCIdentityProfessions 0.1.0 and newer registers as its service. */
+    private static final String PROVIDER_CLASS = "io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider";
 
     private final Plugin corePlugin;
     private final ServicesManager services;
@@ -55,15 +55,15 @@ final class MCIdentityBridge {
     }
 
     /**
-     * Resolves the lookup against the loaded MCIdentity plugin.
+     * Resolves the lookup against the loaded MCIdentityProfessions plugin.
      * <p>
      * Called once on first use; the resolved handles are cached for the lifetime of the plugin.
      * </p>
      *
-     * @param corePlugin the loaded MCIdentity plugin, used for its classloader.
-     * @param services   where MCIdentity registers its provider.
+     * @param corePlugin the loaded MCIdentityProfessions plugin, used for its classloader.
+     * @param services   where MCIdentityProfessions registers its provider.
      * @param logger     the logger used to report a binding or lookup failure.
-     * @return the bound bridge, or empty when MCIdentity does not expose the expected provider.
+     * @return the bound bridge, or empty when MCIdentityProfessions does not expose the expected provider.
      */
     static Optional<MCIdentityBridge> resolve(Plugin corePlugin, ServicesManager services, Logger logger) {
         try {
@@ -73,27 +73,27 @@ final class MCIdentityBridge {
             return Optional.of(new MCIdentityBridge(corePlugin, services, logger, provider,
                     provider.getMethod("getActiveProfession", UUID.class)));
         } catch (ReflectiveOperationException | RuntimeException e) {
-            logger.severe("MCBackpack could not bind to the MCIdentity provider ("
+            logger.severe("MCBackpack could not bind to the MCIdentityProfessions provider ("
                     + e.getClass().getSimpleName() + ": " + e.getMessage()
-                    + "). MCIdentity 7.0.0 or newer is required; profession-aware"
+                    + "). MCIdentityProfessions 0.1.0 or newer is required; profession-aware"
                     + " integration stays disabled.");
             return Optional.empty();
         }
     }
 
     /**
-     * @return {@code true} when MCIdentity has registered its provider.
+     * @return {@code true} when MCIdentityProfessions has registered its provider.
      */
     boolean isReady() {
         return provider() != null;
     }
 
-    /** MCIdentity's provider, or null while it is disabled. */
+    /** MCIdentityProfessions's provider, or null while it is disabled. */
     private Object provider() {
         Object provider = services.load(providerClass);
         if (provider == null && corePlugin.isEnabled()) {
             logLookupFailureOnce(new IllegalStateException(
-                    "MCIdentity offers no MCIdentityProvider service; 7.0.0 or newer is required."));
+                    "MCIdentityProfessions offers no MCIdentityProfessionsProvider service; 0.1.0 or newer is required."));
         }
         return provider;
     }
@@ -134,7 +134,7 @@ final class MCIdentityBridge {
             return;
         }
         lookupFailureLogged = true;
-        logger.log(Level.WARNING, "MCBackpack failed to read profession state from MCIdentity."
+        logger.log(Level.WARNING, "MCBackpack failed to read profession state from MCIdentityProfessions."
                 + " Profession-aware integration returns no data until this is resolved."
                 + " This message is logged once.", error);
     }
