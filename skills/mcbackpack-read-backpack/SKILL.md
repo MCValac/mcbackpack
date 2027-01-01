@@ -16,7 +16,7 @@ Loads the stored record of a backpack and decodes its items.
 
 ## Prerequisites
 
-- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.14.0 or newer on the server.
+- MCBackpack newer than 4.3.0 and its required plugin MCLibs 0.15.0 or newer on the server.
 - Java 25.
 - The `plugin.yml` of your plugin has `softdepend: [MCBackpack]`, or `depend: [MCBackpack]` when your plugin is useless without it.
 - Your `build.gradle` has these libraries. The credentials are a GitHub user name and a token with `read:packages` in `GITHUB_ACTOR` and `GITHUB_TOKEN`:
@@ -38,9 +38,9 @@ Loads the stored record of a backpack and decodes its items.
 
    dependencies {
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
-       compileOnly 'io.github.mcvalac:mcbackpack-api:4.9.0'
-       compileOnly 'io.github.mcvalac:mcbackpack-common:4.9.0'
-       compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.9.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-api:4.10.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-common:4.10.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.10.0'
        compileOnly 'io.github.mcengine:mclibs-api:0.12.0'
        compileOnly 'io.github.mcengine:mclibs-bukkit:0.12.0'
    }

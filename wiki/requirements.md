@@ -41,7 +41,7 @@ convention plugin, from the Gradle Plugin Portal. The build reads the `GITHUB_AC
 | Requirement | Version | Notes |
 |---|---|---|
 | Server platform | SpigotMC, PaperMC, or FoliaMC | A single universal plugin jar runs on all three. |
-| [MCLibs](https://github.com/MCEngine/mclibs) | 0.14.0 or newer | A required plugin. The server does not load MCBackpack without it. |
+| [MCLibs](https://github.com/MCEngine/mclibs) | 0.15.0 or newer | A required plugin. The server does not load MCBackpack without it. |
 | Minecraft | `api-version: '1.20'` or newer | Declared in `plugin.yml`. |
 | Java runtime | Matching the target server | The server must run a Java version compatible with the compiled plugin. |
 
