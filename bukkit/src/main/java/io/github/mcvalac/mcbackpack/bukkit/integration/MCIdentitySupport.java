@@ -7,18 +7,18 @@ import org.bukkit.plugin.Plugin;
 import java.util.Optional;
 
 /**
- * Optional integration bridge to the <a href="https://github.com/MCOriax/mcidentity">MCIdentity</a>
+ * Optional integration bridge to the <a href="https://github.com/MCOriax/mcidentity-professions">MCIdentityProfessions</a>
  * plugin.
  * <p>
- * MCIdentity is a <strong>soft dependency</strong>: it is declared {@code softdepend} in the
+ * MCIdentityProfessions is a <strong>soft dependency</strong>: it is declared {@code softdepend} in the
  * engine's {@code plugin.yml} and supplied by the server at runtime only when installed. This
- * class references no MCIdentity type at compile time — every call is dispatched through
- * {@link MCIdentityBridge}, which resolves MCIdentity reflectively through that plugin's own
- * classloader. MCIdentity therefore does not appear in MCBackpack's build at all, and calling
- * any method here is safe whether or not MCIdentity is installed.
+ * class references no MCIdentityProfessions type at compile time — every call is dispatched through
+ * {@link MCIdentityBridge}, which resolves MCIdentityProfessions reflectively through that plugin's own
+ * classloader. MCIdentityProfessions therefore does not appear in MCBackpack's build at all, and calling
+ * any method here is safe whether or not MCIdentityProfessions is installed.
  * </p>
  * <p>
- * The methods below only <em>read</em> MCIdentity state, so enabling the integration never
+ * The methods below only <em>read</em> MCIdentityProfessions state, so enabling the integration never
  * mutates a player's profession. A server can use the active profession to gate who may
  * create or open backpacks. Backpacks themselves belong to the player account, whatever
  * profession is worn.
@@ -26,7 +26,7 @@ import java.util.Optional;
  */
 public final class MCIdentitySupport {
 
-    /** The resolved binding to MCIdentity, cached after the first successful lookup. */
+    /** The resolved binding to MCIdentityProfessions, cached after the first successful lookup. */
     private static volatile MCIdentityBridge bridge;
 
     /** Set once binding has been attempted and failed, so the attempt is not repeated. */
@@ -36,7 +36,7 @@ public final class MCIdentitySupport {
     }
 
     /**
-     * @return {@code true} if MCIdentity is enabled and has registered its provider.
+     * @return {@code true} if MCIdentityProfessions is enabled and has registered its provider.
      */
     public static boolean isReady() {
         MCIdentityBridge resolved = bridge();
@@ -46,9 +46,9 @@ public final class MCIdentitySupport {
     /**
      * Resolves the system code of the profession the player is currently playing as.
      * <p>
-     * Synchronous and RAM-only (it reads MCIdentity's active-session cache), so it is safe to
+     * Synchronous and RAM-only (it reads MCIdentityProfessions's active-session cache), so it is safe to
      * call on hot paths such as a command or interaction check. Returns an empty optional when
-     * MCIdentity is not ready or the player wears no profession.
+     * MCIdentityProfessions is not ready or the player wears no profession.
      * </p>
      *
      * @param player the player to look up
@@ -63,14 +63,14 @@ public final class MCIdentitySupport {
     }
 
     /**
-     * Returns the reflective binding to MCIdentity, resolving it on first use.
+     * Returns the reflective binding to MCIdentityProfessions, resolving it on first use.
      * <p>
-     * A missing plugin is not cached: MCIdentity may simply not be installed, and a later call
+     * A missing plugin is not cached: MCIdentityProfessions may simply not be installed, and a later call
      * re-checks cheaply. A binding that resolves and fails <em>is</em> cached as failed, so an
-     * incompatible MCIdentity release is reported once rather than probed on every lookup.
+     * incompatible MCIdentityProfessions release is reported once rather than probed on every lookup.
      * </p>
      *
-     * @return the bound bridge, or {@code null} when MCIdentity is unavailable.
+     * @return the bound bridge, or {@code null} when MCIdentityProfessions is unavailable.
      */
     private static MCIdentityBridge bridge() {
         MCIdentityBridge current = bridge;

@@ -81,8 +81,8 @@ reads backpacks through `BackpackToolPort`, which `bukkit` implements. See
 
 The plugin on every server: `MCBackpackLifecycle`, commands (the `/bp` command
 tree), listeners (interaction/GUI), managers, password prompts, the tab completer
-and the optional MCIdentity profession helper. It compiles against the Spigot API and never
-references Paper or Folia specific APIs. MCIdentity is bound by reflection
+and the optional MCIdentityProfessions profession helper. It compiles against the Spigot API and never
+references Paper or Folia specific APIs. MCIdentityProfessions is bound by reflection
 (`MCIdentityBridge`). It takes `tools` as `compileOnly`, so the published library does
 not name it.
 

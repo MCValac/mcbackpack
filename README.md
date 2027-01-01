@@ -17,7 +17,7 @@ MCBackpack is a modular backpack framework for Minecraft servers (PaperMC, Spigo
 - **Password Protection**: Per-backpack password hashing (PBKDF2) with set, check, change, and delete operations. Passwords are typed in chat, never in a command, and wrong ones are slowed down.
 - **Account Owners**: Every backpack records its owner as `account_type` + `account_uuid`, registered in the `accounts` table shared with MCMultiverse, MCRealm and the other account-keyed plugins.
 - **MCAgents Tools**: Soft-depends on [MCAgents](https://github.com/MCPaimon/mcagents); when present, a player's agent can list their own backpacks and read the one in their hand. See [`wiki/tools.md`](wiki/tools.md).
-- **MCIdentity Integration**: Soft-depends on [MCIdentity](https://github.com/MCOriax/mcidentity) to read the profession a player is wearing. Backpacks always belong to the player account, whatever profession is worn.
+- **MCIdentityProfessions Integration**: Soft-depends on [MCIdentityProfessions](https://github.com/MCOriax/mcidentity-professions) to read the profession a player is wearing. Backpacks always belong to the player account, whatever profession is worn.
 
 ## Ask the AI
 
@@ -42,7 +42,7 @@ for every setting, and how to change one.
 
 ## Developer API
 
-MCBackpack exposes its provider, `MCBackpackProvider` (get it from Bukkit's services manager), and data layer to other plugins through the published `api`, `common`, and `bukkit` artifacts. See [`wiki/api.md`](wiki/api.md) for dependency import, provider usage, and the MCIdentity profession guide.
+MCBackpack exposes its provider, `MCBackpackProvider` (get it from Bukkit's services manager), and data layer to other plugins through the published `api`, `common`, and `bukkit` artifacts. See [`wiki/api.md`](wiki/api.md) for dependency import, provider usage, and the MCIdentityProfessions profession guide.
 
 ## Skills
 
@@ -54,7 +54,7 @@ list, read and fill backpacks, manage passwords, change textures and claim backp
 - **Build**: JDK 25 (the Gradle toolchain provisions it), and Gradle (the bundled wrapper targets 9.9.4). The build compiles against Minecraft 26.4 and needs a GitHub token to read the MCLibs libraries; see [`wiki/environment.md`](wiki/environment.md).
 - **Runtime**: A SpigotMC, PaperMC, or FoliaMC server on a compatible Minecraft version (`api-version: '1.20'` or newer).
 - **Required plugin**: [MCLibs](https://github.com/MCEngine/mclibs) 0.14.0 or newer. The server does not load MCBackpack without it.
-- **Optional**: [MCIdentity](https://github.com/MCOriax/mcidentity) installed alongside MCBackpack to read the worn profession, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
+- **Optional**: [MCIdentityProfessions](https://github.com/MCOriax/mcidentity-professions) installed alongside MCBackpack to read the worn profession, and [MCAgents](https://github.com/MCPaimon/mcagents) to register the AI tools (both soft dependencies).
 - **External database (optional)**: A reachable MySQL, PostgreSQL, or MongoDB deployment when using those backends; SQLite requires no setup.
 
 ## License

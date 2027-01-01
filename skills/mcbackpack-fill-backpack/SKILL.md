@@ -38,9 +38,9 @@ Writes the items of a backpack that nobody has open.
 
    dependencies {
        compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
-       compileOnly 'io.github.mcvalac:mcbackpack-api:4.8.0'
-       compileOnly 'io.github.mcvalac:mcbackpack-common:4.8.0'
-       compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.8.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-api:4.9.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-common:4.9.0'
+       compileOnly 'io.github.mcvalac:mcbackpack-bukkit:4.9.0'
        compileOnly 'io.github.mcengine:mclibs-api:0.12.0'
        compileOnly 'io.github.mcengine:mclibs-bukkit:0.12.0'
    }
