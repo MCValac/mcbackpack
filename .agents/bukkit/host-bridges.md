@@ -38,6 +38,11 @@ build file; see [[0005-shared-code-from-mclibs]].
 - `bukkit.agents.BukkitBackpackToolPort` is the server port those tools read through.
 - Without MCAgents nothing is registered and the rest of the plugin runs normally.
 
+## Items by name
+
+- `BackpackItems` offers new backpacks as `mcbackpack:backpack_9` to `mcbackpack:backpack_54` through `PluginItemLookup` of MCLibs. Another plugin, such as MCPass, stores that item as a reward.
+- A used backpack (one with `backpack_uuid`) is unique: its copies would open the same contents.
+
 ## MCMultiverse and MCRealm
 
 - Listed under `softdepend` only so they enable first when installed.
