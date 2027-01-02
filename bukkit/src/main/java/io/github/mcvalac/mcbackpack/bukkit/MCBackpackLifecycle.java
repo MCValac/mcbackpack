@@ -3,6 +3,7 @@ package io.github.mcvalac.mcbackpack.bukkit;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.PlayerLookupTool;
+import io.github.mcengine.mclibs.bukkit.item.PluginItemLookup;
 import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
@@ -16,6 +17,7 @@ import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleGiveBackpack;
+import io.github.mcvalac.mcbackpack.bukkit.item.BackpackItems;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleChatInput;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryClose;
@@ -123,6 +125,7 @@ final class MCBackpackLifecycle {
                 "List the backpacks one player owns, oldest first, with the size and, without a password, what each holds.",
                 BackpackTools.CATEGORY_ID, "mcbackpack.tool.mcbackpack_get_player_backpacks", port::describe)));
 
+        PluginItemLookup.register(plugin, new BackpackItems(plugin, keys));
         plugin.getServer().getServicesManager().register(MCBackpackProvider.class, provider, plugin, ServicePriority.Normal);
         plugin.getLogger().info("MCBackpack has been enabled!");
     }

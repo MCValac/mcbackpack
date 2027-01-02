@@ -232,6 +232,13 @@ Head textures and scheduling come from [MCLibs](https://github.com/MCEngine/mcli
 
 ---
 
+### Backpacks as items of other plugins
+
+Other plugins can name a new backpack as `mcbackpack:backpack_27`, with 9, 18, 27, 36, 45 or 54 slots. MCPass uses it for
+rewards. In code, `PluginItemLookup.create(server, "mcbackpack:backpack_27")` of MCLibs makes the item. Everyone who uses
+one gets a backpack of their own. A backpack that was used already must not be copied, because every copy opens the same
+contents; `PluginItemLookup.isUnique` tells.
+
 ## 4. MCIdentityProfessions Integration
 
 MCBackpack **soft-depends** on [MCIdentityProfessions](https://github.com/MCOriax/mcidentity-professions). When

@@ -13,6 +13,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Arrays;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -89,11 +90,21 @@ public record BackpackKeys(NamespacedKey uuid, NamespacedKey size, NamespacedKey
      * @return True when a backpack would go where the item goes.
      */
     public boolean containsBackpack(ItemStack item) {
-        return containsBackpack(item, MAX_NESTING);
+        return contains(item, each -> sizeOf(each) != null, MAX_NESTING);
     }
 
-    private boolean containsBackpack(ItemStack item, int levels) {
-        if (sizeOf(item) != null) {
+    /**
+     * Checks if an item is or carries a backpack somebody used, whose copies would all open the same contents.
+     *
+     * @param item The item; may be null.
+     * @return True when the item must not be copied.
+     */
+    public boolean containsUsedBackpack(ItemStack item) {
+        return contains(item, each -> text(each, uuid) != null, MAX_NESTING);
+    }
+
+    private static boolean contains(ItemStack item, Predicate<ItemStack> wanted, int levels) {
+        if (wanted.test(item)) {
             return true;
         }
         if (item == null || levels == 0 || !item.hasItemMeta()) {
@@ -104,6 +115,6 @@ public record BackpackKeys(NamespacedKey uuid, NamespacedKey size, NamespacedKey
                 : meta instanceof BlockStateMeta block && block.hasBlockState()
                         && block.getBlockState() instanceof Container box ? Arrays.stream(box.getInventory().getContents())
                 : Stream.empty();
-        return inside.anyMatch(inner -> containsBackpack(inner, levels - 1));
+        return inside.anyMatch(inner -> contains(inner, wanted, levels - 1));
     }
 }
