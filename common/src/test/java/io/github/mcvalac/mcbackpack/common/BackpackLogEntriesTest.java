@@ -41,6 +41,7 @@ class BackpackLogEntriesTest {
         answer = true;
         storage.checkPwd("b1", "SECRET");
         storage.deletePwd("b1", "SECRET");
+        storage.delete("b1", "server");
         storage.renew("b1", "server");
 
         assertEquals(String.join("\n",
@@ -53,7 +54,8 @@ class BackpackLogEntriesTest {
             "backpack.password_set {backpack=b1, result=done}",
             "backpack.password_tried {backpack=b1, result=wrong}",
             "backpack.password_tried {backpack=b1, result=done}",
-            "backpack.password_removed {backpack=b1, result=done}"), String.join("\n", written));
+            "backpack.password_removed {backpack=b1, result=done}",
+            "backpack.deleted {backpack=b1, result=done}"), String.join("\n", written));
     }
 
     /** A storage that answers every call with {@link #answer}. */

@@ -46,4 +46,23 @@ public interface BackpackToolPort {
      *         backpack.
      */
     CompletableFuture<Optional<BackpackSummary>> heldBackpack(UUID playerUuid);
+
+    /**
+     * Changes the backpack in a player's main hand.
+     *
+     * @param playerUuid The player.
+     * @param texture    The new Base64 head texture, empty to keep it.
+     * @param name       The new item name, empty to keep it.
+     * @return A future holding the answer; a refusal starts with {@code Error:}.
+     */
+    CompletableFuture<String> editHeld(UUID playerUuid, String texture, String name);
+
+    /**
+     * Deletes the backpack in a player's main hand, item and record.
+     *
+     * @param playerUuid The player.
+     * @param withItems  Whether one that holds items or has a password may go too.
+     * @return A future holding the answer; a refusal starts with {@code Error:}.
+     */
+    CompletableFuture<String> deleteHeld(UUID playerUuid, boolean withItems);
 }

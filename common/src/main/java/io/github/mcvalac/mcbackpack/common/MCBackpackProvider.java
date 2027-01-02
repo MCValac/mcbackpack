@@ -4,10 +4,12 @@ import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcvalac.mcbackpack.api.db.IMCBackpackDB;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.common.db.BackpackEdit;
+import io.github.mcvalac.mcbackpack.common.db.BackpackRemoval;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
@@ -19,7 +21,7 @@ import java.util.function.UnaryOperator;
  * on a storage thread (or at once on the calling thread for a null owner), so go back to the
  * player's scheduler before you use the Bukkit API.</p>
  *
- * <p>A change ({@code create}, {@code setPwd}, {@code edit}, {@code setTexture}) completes
+ * <p>A change ({@code create}, {@code setPwd}, {@code edit}, {@code delete}, {@code setTexture}) completes
  * exceptionally when it was not stored, also when no such backpack exists. Every other future
  * answers null, false or an empty list when the backend cannot be read.</p>
  */
@@ -129,6 +131,18 @@ public final class MCBackpackProvider {
      */
     public CompletableFuture<Void> edit(String uuid, UnaryOperator<String> change) {
         return BackpackEdit.run(database, uuid, change);
+    }
+
+    /**
+     * Deletes a backpack nobody has open, with its contents, for good. It does not take the item from a player.
+     *
+     * @param uuid    The backpack.
+     * @param allowed Looks at the backpack under its lock and says whether it may go. It runs on a storage thread.
+     * @return A future holding false when {@code allowed} said no. It fails when nothing was deleted; with a
+     *         {@code BackpackLockedException} while the backpack is in use on any server.
+     */
+    public CompletableFuture<Boolean> delete(String uuid, Predicate<BackpackData> allowed) {
+        return BackpackRemoval.run(database, uuid, allowed);
     }
 
     /**

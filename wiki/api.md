@@ -116,7 +116,7 @@ if (provider == null) {
 > server thread (Bukkit scheduler, or the region/global scheduler on Folia) before calling any
 > thread-confined Bukkit API such as inventories or entities.
 
-> **Failures.** A future of a change (`create`, `setPwd`, `edit`, `setTexture`)
+> **Failures.** A future of a change (`create`, `setPwd`, `edit`, `delete`, `setTexture`)
 > completes exceptionally when the change was not stored. Handle that before you remove items
 > or tell a player it worked. The other calls answer `null`, `false` or an empty list when the
 > database cannot be read.
@@ -180,7 +180,16 @@ provider.deletePwd(backpackUuid, rawInput)                  // remove; pass null
 provider.setTexture(backpackUuid, newBase64Texture);
 ```
 
-### 2.5 Owner accounts
+### 2.5 Delete a backpack
+
+```java
+provider.delete(backpackUuid, data -> data.getContent() == null);
+```
+
+The second argument looks at the backpack under its lock and says whether it may go. The answer is `false` when it said no.
+A backpack that is open on any server is not deleted. The item in the inventory of a player stays; take it yourself.
+
+### 2.6 Owner accounts
 
 Every backpack records the account that owns it, as an `Account(type, uuid)` from
 MCLibs (`io.github.mcengine.mclibs.api.account`): always `player` + the player UUID. The

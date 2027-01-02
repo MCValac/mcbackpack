@@ -1,18 +1,23 @@
 package io.github.mcvalac.mcbackpack.bukkit.agents;
 
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.bukkit.item.SkullTextures;
+import io.github.mcengine.mclibs.bukkit.item.StoredItems;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleGiveBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
-import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcengine.mclibs.bukkit.item.StoredItems;
-import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcvalac.mcbackpack.tools.BackpackSummary;
 import io.github.mcvalac.mcbackpack.tools.BackpackToolPort;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
+import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -22,6 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -96,6 +102,74 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
                         ? CompletableFuture.completedFuture(Optional.<BackpackSummary>empty())
                         : provider.open(uuid.get()).thenApplyAsync(data ->
                                 Optional.ofNullable(data).map(BukkitBackpackToolPort::summarize)));
+    }
+
+    @Override
+    public CompletableFuture<String> editHeld(UUID playerUuid, String texture, String name) {
+        if (!texture.isEmpty() && !isBase64(texture)) {
+            return CompletableFuture.completedFuture("Error: The texture is not Base64.");
+        }
+        return withHeld(playerUuid, (player, uuid) ->
+                (texture.isEmpty() ? CompletableFuture.<Void>completedFuture(null) : provider.setTexture(uuid, texture))
+                        .thenCompose(stored -> onPlayerThread(player, () -> change(player, uuid, texture, name))));
+    }
+
+    /** The player may have put the backpack away while its texture was stored. */
+    private String change(Player player, String uuid, String texture, String name) {
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (!uuid.equals(BackpackKeys.text(item, keys.uuid())) || !(item.getItemMeta() instanceof SkullMeta meta)) {
+            return "Error: The backpack is no longer in the hand of the player.";
+        }
+        if (!texture.isEmpty()) {
+            SkullTextures.apply(meta, texture);
+            meta.getPersistentDataContainer().set(keys.texture(), PersistentDataType.STRING, texture);
+        }
+        if (!name.isEmpty()) {
+            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
+        }
+        item.setItemMeta(meta);
+        return "The backpack was changed.";
+    }
+
+    private static boolean isBase64(String texture) {
+        try {
+            Base64.getDecoder().decode(texture);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public CompletableFuture<String> deleteHeld(UUID playerUuid, boolean withItems) {
+        return withHeld(playerUuid, (player, uuid) ->
+                provider.delete(uuid, data -> withItems || !data.isLocked() && summarize(data).usedSlots() == 0)
+                        .thenCompose(deleted -> deleted
+                                ? onPlayerThread(player, () -> takeAway(player, uuid))
+                                : CompletableFuture.completedFuture("Error: The backpack holds items or has a password. "
+                                        + "Empty it first, or ask the caller whether everything in it may be destroyed.")));
+    }
+
+    private String takeAway(Player player, String uuid) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (uuid.equals(BackpackKeys.text(item, keys.uuid()))) {
+                item.setAmount(0);
+            }
+        }
+        return "The backpack was deleted.";
+    }
+
+    private CompletableFuture<String> withHeld(UUID playerUuid,
+                                               BiFunction<Player, String, CompletableFuture<String>> change) {
+        Player player = plugin.getServer().getPlayer(playerUuid);
+        if (player == null) {
+            return CompletableFuture.completedFuture("Error: The player is not online.");
+        }
+        return onPlayerThread(player, () -> Optional.ofNullable(
+                        BackpackKeys.text(player.getInventory().getItemInMainHand(), keys.uuid())))
+                .thenCompose(uuid -> uuid.isEmpty()
+                        ? CompletableFuture.completedFuture("Error: The caller holds no backpack in the main hand.")
+                        : change.apply(player, uuid.get()));
     }
 
     /** The backpacks a player has with them. The owner stays recorded after a sale, so it proves nothing. */

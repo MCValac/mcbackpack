@@ -94,6 +94,11 @@ public final class TrackedBackpackDB implements IMCBackpackDB {
     }
 
     @Override
+    public CompletableFuture<Boolean> delete(String uuid, String holder) {
+        return track(uuid, database.delete(uuid, holder));
+    }
+
+    @Override
     public CompletableFuture<Void> setTexture(String uuid, String texture) {
         return track(uuid, database.setTexture(uuid, texture));
     }

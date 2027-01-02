@@ -33,6 +33,19 @@ class BackpackToolsTest {
     }
 
     @Test
+    void changingTheHeldBackpackIsConfirmedAndForPlayers() {
+        port.online.add(player);
+        AgentTool edit = HeldBackpackChangeTool.edit(port);
+        AgentTool delete = HeldBackpackChangeTool.delete(port);
+        assertTrue(edit.needsConfirmation() && delete.needsConfirmation());
+        assertEquals("edit  Loot", edit.execute(Map.of("name", "Loot"), caller).join());
+        assertEquals("Error: Give a texture or a name.", edit.execute(Map.of(), caller).join());
+        assertEquals("delete false", delete.execute(Map.of(), caller).join());
+        assertEquals("delete true", delete.execute(Map.of("with_items", true), caller).join());
+        assertEquals(BackpackTools.NOT_A_PLAYER, delete.execute(Map.of(), ToolCaller.SERVER).join());
+    }
+
+    @Test
     void everyToolRefusesCallersThatAreNotOnlinePlayers() {
         for (AgentTool tool : ownTools()) {
             assertEquals(BackpackTools.NOT_A_PLAYER, tool.execute(Map.of(), new ToolCaller(null, null)).join());
