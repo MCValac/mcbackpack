@@ -18,12 +18,13 @@ it MCBackpack runs unchanged and registers nothing.
 
 ## 1. The tools
 
-The tools are filed under the MCAgents category `mcbackpack`. Two only read. The others change something, after a person confirms. Giving a backpack is also in the category `reward`, so other plugins can give it as a reward.
+The tools are filed under the MCAgents category `mcbackpack`. Three only read. The others change something, after a person confirms. Giving a backpack is also in the category `reward`, so other plugins can give it as a reward.
 
 | Tool | Arguments | Answers with |
 |---|---|---|
 | `mcbackpack_list_my_backpacks` | `limit` (1–20, default 10) | The backpacks the caller's account owns, oldest first: size, used slots and an item line per item type. |
 | `mcbackpack_get_held_backpack` | none | The same description of the backpack in the caller's main hand. |
+| `mcbackpack_get_player_backpacks` | `player`, a name or a UUID, also offline | Up to 20 backpacks the player owns, oldest first: size, whether a password protects it, and without one what it holds. |
 | `mcbackpack_give_backpack` | `player`, `size` (default 27) | Gives an online player a new backpack, as `/bp give` does. |
 | `mcbackpack_edit_held_backpack` | `texture`, `name` | Changes the texture or the name of the backpack in the caller's main hand. |
 | `mcbackpack_delete_held_backpack` | `with_items` (default false) | Deletes the backpack in the caller's main hand for good. One that holds items or has a password is refused unless `with_items` is true, which destroys the items too. |
@@ -73,6 +74,7 @@ restricted.
 |---|---|---|
 | `mcbackpack_list_my_backpacks` | `mcbackpack.tool.mcbackpack_list_my_backpacks` | `true` |
 | `mcbackpack_get_held_backpack` | `mcbackpack.tool.mcbackpack_get_held_backpack` | `true` |
+| `mcbackpack_get_player_backpacks` | `mcbackpack.tool.mcbackpack_get_player_backpacks` | `op` |
 | `mcbackpack_give_backpack` | `mcbackpack.tool.mcbackpack_give_backpack` | `op` |
 | `mcbackpack_edit_held_backpack` | `mcbackpack.tool.mcbackpack_edit_held_backpack` | `op` |
 | `mcbackpack_delete_held_backpack` | `mcbackpack.tool.mcbackpack_delete_held_backpack` | `op` |

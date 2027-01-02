@@ -67,7 +67,7 @@ public final class BackpackTools {
      * @param summary The backpack.
      * @return One line, plus an item line per item type when it is unlocked.
      */
-    static String describe(BackpackSummary summary) {
+    public static String describe(BackpackSummary summary) {
         StringBuilder out = new StringBuilder(summary.uuid()).append(": ").append(summary.size()).append(" slots");
         if (summary.locked()) {
             return out.append(", locked with a password (contents hidden)").toString();

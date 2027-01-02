@@ -31,6 +31,9 @@ permissions:
   mcbackpack.tool.mcbackpack_get_held_backpack:
     description: Let the AI read the backpack you hold.
     default: true
+  mcbackpack.tool.mcbackpack_get_player_backpacks:
+    description: Let the AI read the backpacks of any player.
+    default: op
   mcbackpack.tool.mcbackpack_give_backpack:
     description: Let the AI give a player a backpack.
     default: op
