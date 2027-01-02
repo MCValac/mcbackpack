@@ -26,6 +26,8 @@ public final class BackpackLogEntries {
             // Items never go to the log, only that they were stored.
             case "save" -> LogDraft.activity("backpack.stored").with("backpack", arguments[0])
                     .with("result", unless(answer, "refused"));
+            case "delete" -> LogDraft.audit("backpack.deleted").with("backpack", arguments[0])
+                    .with("result", unless(answer, "refused"));
             case "setTexture" -> LogDraft.audit("backpack.texture_changed").with("backpack", arguments[0]);
             case "setPwd" -> LogDraft.audit("backpack.password_set").with("backpack", arguments[0]);
             case "checkPwd" -> LogDraft.audit("backpack.password_tried").with("backpack", arguments[0])

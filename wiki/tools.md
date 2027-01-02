@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-When [MCAgents](https://github.com/MCPaimon/mcagents) is installed, MCBackpack registers two
+When [MCAgents](https://github.com/MCPaimon/mcagents) is installed, MCBackpack registers five
 AI tools with it, so a player's agent can answer questions such as "which backpacks do I
 own?" or "what is in the backpack I'm holding?". MCAgents is a **soft dependency**: without
 it MCBackpack runs unchanged and registers nothing.
@@ -18,13 +18,15 @@ it MCBackpack runs unchanged and registers nothing.
 
 ## 1. The tools
 
-The tools are filed under the MCAgents category `mcbackpack`. Two only read; the third gives a backpack, after a person confirms, and is also in the category `reward`, so other plugins can give it as a reward.
+The tools are filed under the MCAgents category `mcbackpack`. Two only read. The others change something, after a person confirms. Giving a backpack is also in the category `reward`, so other plugins can give it as a reward.
 
 | Tool | Arguments | Answers with |
 |---|---|---|
 | `mcbackpack_list_my_backpacks` | `limit` (1–20, default 10) | The backpacks the caller's account owns, oldest first: size, used slots and an item line per item type. |
 | `mcbackpack_get_held_backpack` | none | The same description of the backpack in the caller's main hand. |
 | `mcbackpack_give_backpack` | `player`, `size` (default 27) | Gives an online player a new backpack, as `/bp give` does. |
+| `mcbackpack_edit_held_backpack` | `texture`, `name` | Changes the texture or the name of the backpack in the caller's main hand. |
+| `mcbackpack_delete_held_backpack` | `with_items` (default false) | Deletes the backpack in the caller's main hand for good. One that holds items or has a password is refused unless `with_items` is true, which destroys the items too. |
 
 The caller's account is the one their backpacks are recorded under (see
 [System Architecture §4.1](system.md#41-owner-accounts)): always the player account
@@ -38,7 +40,7 @@ does not carry, because the recorded owner stays the same when a backpack is sol
 
 The two reading tools answer only an online, in-game player. The server, the console and any caller MCAgents cannot name
 get `Error: This tool is only available to an in-game player.` They take no player, so they only read the caller's own
-backpacks. The give tool is for operators.
+backpacks. The other tools are for operators.
 
 ---
 
@@ -72,6 +74,8 @@ restricted.
 | `mcbackpack_list_my_backpacks` | `mcbackpack.tool.mcbackpack_list_my_backpacks` | `true` |
 | `mcbackpack_get_held_backpack` | `mcbackpack.tool.mcbackpack_get_held_backpack` | `true` |
 | `mcbackpack_give_backpack` | `mcbackpack.tool.mcbackpack_give_backpack` | `op` |
+| `mcbackpack_edit_held_backpack` | `mcbackpack.tool.mcbackpack_edit_held_backpack` | `op` |
+| `mcbackpack_delete_held_backpack` | `mcbackpack.tool.mcbackpack_delete_held_backpack` | `op` |
 
 `mcbackpack.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
 
@@ -100,6 +104,7 @@ Both need `mcbackpack.log`, which operators have. Whoever has it can also ask th
 | `backpack.opened` | event | A backpack was opened, or was open on another server. |
 | `backpack.stored` | event | The items were stored. Which items is never written. |
 | `backpack.texture_changed` | audit | A backpack got another texture. |
+| `backpack.deleted` | audit | A backpack was deleted with what it held. |
 | `backpack.password_set` | audit | A backpack got a password. The password is never written. |
 | `backpack.password_tried` | audit | Someone typed a password, and whether it was right. |
 | `backpack.password_removed` | audit | The password was removed. |

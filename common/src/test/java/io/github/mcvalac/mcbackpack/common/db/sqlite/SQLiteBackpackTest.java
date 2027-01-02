@@ -118,6 +118,21 @@ class SQLiteBackpackTest {
     }
 
     @Test
+    void aBackpackInUseOrNotAllowedIsNotDeleted() {
+        db.create(uuid, "tex", 27).join();
+        save("items");
+        MCBackpackProvider provider = new MCBackpackProvider(db);
+        assertFalse(provider.delete(uuid, data -> data.getContent() == null).join());
+        db.lock(uuid, "a").join();
+        assertThrows(CompletionException.class, () -> provider.delete(uuid, data -> true).join(), "in use");
+        db.unlock(uuid, "a").join();
+
+        assertTrue(provider.delete(uuid, data -> data.getContent().equals("items")).join());
+        assertNull(db.open(uuid).join());
+        assertThrows(CompletionException.class, () -> provider.delete(uuid, data -> true).join(), "no such backpack");
+    }
+
+    @Test
     void anEditHappensUnderTheLock() {
         db.create(uuid, "tex", 27).join();
         MCBackpackProvider provider = new MCBackpackProvider(db);

@@ -168,6 +168,12 @@ public class MCBackpackCentral implements IMCBackpackDB {
         return held("PUT", uuid, "/contents", body);
     }
 
+    /** Calls {@code DELETE /api/mcbackpack/backpacks/{uuid}} with the holder of the lock. */
+    @Override
+    public CompletableFuture<Boolean> delete(String uuid, String holder) {
+        return held("DELETE", uuid, "", field("server_id", holder));
+    }
+
     private static JsonObject lockBody(String holder) {
         JsonObject body = field("server_id", holder);
         body.addProperty("stale_seconds", LOCK_STALE_SECONDS);

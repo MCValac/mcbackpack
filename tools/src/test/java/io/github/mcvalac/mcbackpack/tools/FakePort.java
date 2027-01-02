@@ -41,4 +41,14 @@ final class FakePort implements BackpackToolPort {
         }
         return CompletableFuture.completedFuture(held);
     }
+
+    @Override
+    public CompletableFuture<String> editHeld(UUID playerUuid, String texture, String name) {
+        return CompletableFuture.completedFuture("edit " + texture + " " + name);
+    }
+
+    @Override
+    public CompletableFuture<String> deleteHeld(UUID playerUuid, boolean withItems) {
+        return CompletableFuture.completedFuture("delete " + withItems);
+    }
 }

@@ -34,6 +34,12 @@ permissions:
   mcbackpack.tool.mcbackpack_give_backpack:
     description: Let the AI give a player a backpack.
     default: op
+  mcbackpack.tool.mcbackpack_edit_held_backpack:
+    description: Let the AI change the texture or name of the backpack you hold.
+    default: op
+  mcbackpack.tool.mcbackpack_delete_held_backpack:
+    description: Let the AI delete the backpack you hold.
+    default: op
   mcbackpack.give:
     description: Give a player a new backpack with /bp give
     default: op

@@ -19,7 +19,7 @@ public final class BackpackTools {
 
     /** What the category holds, as shown to the AI. */
     public static final String CATEGORY_DESCRIPTION =
-            "The calling player's own MCBackpack backpacks: which ones they own and what the one in their hand holds.";
+            "The calling player's own MCBackpack backpacks: which ones they own and what the one in their hand holds. Operators give, change and delete them.";
 
     /** The start of every tool's permission node; the tool name follows. */
     static final String PERMISSION_PREFIX = "mcbackpack.tool.";
@@ -40,7 +40,8 @@ public final class BackpackTools {
      * @return The tools.
      */
     public static List<AgentTool> all(BackpackToolPort port) {
-        return List.of(new MyBackpacksTool(port), new HeldBackpackTool(port), new GiveBackpackTool(port));
+        return List.of(new MyBackpacksTool(port), new HeldBackpackTool(port), new GiveBackpackTool(port),
+                HeldBackpackChangeTool.edit(port), HeldBackpackChangeTool.delete(port));
     }
 
     /**

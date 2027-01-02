@@ -197,6 +197,12 @@ public abstract class AbstractSqlBackpackDB implements IMCBackpackDB {
     }
 
     @Override
+    public CompletableFuture<Boolean> delete(String uuid, String holder) {
+        return query(c -> execute(c, "DELETE FROM mcbackpacks WHERE backpack_uuid = ? AND lock_holder = ?",
+                uuid, holder) > 0);
+    }
+
+    @Override
     public CompletableFuture<Void> setTexture(String uuid, String texture) {
         return change(uuid, "texture_value", texture);
     }

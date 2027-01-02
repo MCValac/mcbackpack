@@ -1,5 +1,5 @@
 /**
- * The AI tools MCAgents runs for a player through the MCLibs agent contract. Every tool is
- * read-only and answers only with the calling player's own data.
+ * The AI tools MCAgents runs for a player through the MCLibs agent contract. A tool that changes
+ * something waits for a confirmation.
  */
 package io.github.mcvalac.mcbackpack.tools;

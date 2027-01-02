@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
  * </p>
  * <p>
  * A future of a change ({@code create}, {@code setPwd}, {@code changePwd}, {@code lock}, {@code renew},
- * {@code unlock}, {@code save}, {@code setTexture}) completes exceptionally when the change was not stored, so handle the
+ * {@code unlock}, {@code save}, {@code delete}, {@code setTexture}) completes exceptionally when the change was not stored, so handle the
  * failure before you treat items or a password as saved. Every other future answers null,
  * false or an empty list when the backend cannot be read.
  * </p>
@@ -156,6 +156,16 @@ public interface IMCBackpackDB {
      *         written then.
      */
     CompletableFuture<Boolean> save(String uuid, String contentBase64, String holder);
+
+    /**
+     * Deletes the backpack with its contents, and its lock with it.
+     *
+     * @param uuid   The unique identifier of the backpack.
+     * @param holder The holder of the lock.
+     * @return A {@link CompletableFuture} containing {@code false} when the lock is not this holder's; nothing is
+     *         deleted then.
+     */
+    CompletableFuture<Boolean> delete(String uuid, String holder);
 
     /**
      * Updates the texture string for a specific backpack.

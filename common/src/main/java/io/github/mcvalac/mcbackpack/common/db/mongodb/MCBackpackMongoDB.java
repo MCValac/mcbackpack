@@ -274,6 +274,11 @@ public class MCBackpackMongoDB implements IMCBackpackDB {
                 Updates.combine(Updates.set(FIELD_CONTENT, contentBase64), freed())).getMatchedCount() > 0, executor);
     }
 
+    @Override
+    public CompletableFuture<Boolean> delete(String uuid, String holder) {
+        return CompletableFuture.supplyAsync(() -> collection.deleteOne(held(uuid, holder)).getDeletedCount() > 0, executor);
+    }
+
     private static Bson held(String uuid, String holder) {
         return Filters.and(Filters.eq(FIELD_UUID, uuid), Filters.eq(FIELD_LOCK_HOLDER, holder));
     }

@@ -108,6 +108,8 @@ class MCBackpackCentralTest {
         assertEquals("POST " + route + "/lock {\"server_id\":\"a\",\"stale_seconds\":120,\"renew\":true}", request);
         assertTrue(central.save(ID, "abc", "a").join());
         assertEquals("PUT " + route + "/contents {\"contents\":\"abc\",\"server_id\":\"a\",\"release\":true}", request);
+        assertTrue(central.delete(ID, "a").join());
+        assertEquals("DELETE " + route + " {\"server_id\":\"a\"}", request);
         central.unlock(ID, "a").join();
         assertEquals("DELETE " + route + "/lock {\"server_id\":\"a\"}", request);
 
@@ -116,6 +118,7 @@ class MCBackpackCentralTest {
                 assertThrows(CompletionException.class, () -> central.lock(ID, "a").join()).getCause());
         assertFalse(central.renew(ID, "a").join());
         assertFalse(central.save(ID, "abc", "a").join());
+        assertFalse(central.delete(ID, "a").join());
         status = 404;
         assertNull(central.lock(ID, "a").join());
     }
