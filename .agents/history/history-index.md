@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-held-backpack-tools|Held Backpack Tools]]
 - 2027-01-02: [[2027-01-02-give-backpack|Give a Backpack]]
 - 2027-01-01: [[2027-01-01-code-defaults|Default Settings in Code]]
 - 2027-01-01: [[2027-01-01-professions-add-on|Worn Profession from MCIdentityProfessions]]
