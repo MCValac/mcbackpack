@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-plugin-items|Backpacks for Other Plugins by Name]]
 - 2027-01-02: [[2027-01-02-backpack-lookup|Player Backpack Lookup]]
 - 2027-01-02: [[2027-01-02-held-backpack-tools|Held Backpack Tools]]
 - 2027-01-02: [[2027-01-02-give-backpack|Give a Backpack]]
