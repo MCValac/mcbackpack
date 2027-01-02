@@ -18,12 +18,13 @@ it MCBackpack runs unchanged and registers nothing.
 
 ## 1. The tools
 
-Both tools are filed under the MCAgents category `mcbackpack` and are read-only.
+The tools are filed under the MCAgents category `mcbackpack`. Two only read; the third gives a backpack, after a person confirms, and is also in the category `reward`, so other plugins can give it as a reward.
 
 | Tool | Arguments | Answers with |
 |---|---|---|
 | `mcbackpack_list_my_backpacks` | `limit` (1–20, default 10) | The backpacks the caller's account owns, oldest first: size, used slots and an item line per item type. |
 | `mcbackpack_get_held_backpack` | none | The same description of the backpack in the caller's main hand. |
+| `mcbackpack_give_backpack` | `player`, `size` (default 27) | Gives an online player a new backpack, as `/bp give` does. |
 
 The caller's account is the one their backpacks are recorded under (see
 [System Architecture §4.1](system.md#41-owner-accounts)): always the player account
@@ -35,9 +36,9 @@ does not carry, because the recorded owner stays the same when a backpack is sol
 
 ## 2. Who may call them
 
-Only an online, in-game player. The server, the console and any caller MCAgents cannot name
-get `Error: This tool is only available to an in-game player.` No argument names another
-player, so a tool can only ever read the caller's own backpacks.
+The two reading tools answer only an online, in-game player. The server, the console and any caller MCAgents cannot name
+get `Error: This tool is only available to an in-game player.` They take no player, so they only read the caller's own
+backpacks. The give tool is for operators.
 
 ---
 
@@ -70,6 +71,7 @@ restricted.
 |---|---|---|
 | `mcbackpack_list_my_backpacks` | `mcbackpack.tool.mcbackpack_list_my_backpacks` | `true` |
 | `mcbackpack_get_held_backpack` | `mcbackpack.tool.mcbackpack_get_held_backpack` | `true` |
+| `mcbackpack_give_backpack` | `mcbackpack.tool.mcbackpack_give_backpack` | `op` |
 
 `mcbackpack.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
 
@@ -93,6 +95,7 @@ Both need `mcbackpack.log`, which operators have. Whoever has it can also ask th
 | Entry | Log | What it says |
 | --- | --- | --- |
 | `backpack.created` | event | A backpack was made: its id, size and owner. |
+| `backpack.given` | audit | A player was given a new backpack: the size. |
 | `backpack.claimed` | event | A player took over a backpack without an owner. |
 | `backpack.opened` | event | A backpack was opened, or was open on another server. |
 | `backpack.stored` | event | The items were stored. Which items is never written. |

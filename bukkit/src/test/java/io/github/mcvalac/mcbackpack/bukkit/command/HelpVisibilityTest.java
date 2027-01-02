@@ -1,5 +1,6 @@
 package io.github.mcvalac.mcbackpack.bukkit.command;
 
+import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleGiveBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.tabcompleter.MCBackpackTabCompleter;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
@@ -20,7 +21,7 @@ import static org.mockito.Mockito.when;
 class HelpVisibilityTest {
 
     private final Player player = mock(Player.class);
-    private final MCBackpackCommandManager manager = new MCBackpackCommandManager(null, null, null, null);
+    private final MCBackpackCommandManager manager = new MCBackpackCommandManager(null, null, null, null, new CHandleGiveBackpack(null, null, null));
 
     @Test
     void helpNamesOnlyWhatThePlayerMayUse() {

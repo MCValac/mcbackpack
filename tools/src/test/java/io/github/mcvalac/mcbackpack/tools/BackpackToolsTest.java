@@ -19,9 +19,22 @@ class BackpackToolsTest {
     private final UUID player = UUID.randomUUID();
     private final ToolCaller caller = ToolCaller.player(player);
 
+    /** The tools that read the caller's own backpacks; the give tool takes a player and changes something. */
+    private List<AgentTool> ownTools() {
+        return BackpackTools.all(port).stream().filter(tool -> !tool.needsConfirmation()).toList();
+    }
+
+    @Test
+    void givingIsAConfirmedReward() {
+        AgentTool give = BackpackTools.all(port).stream().filter(AgentTool::needsConfirmation).findFirst().orElseThrow();
+
+        assertTrue(give.getCategories().contains(AgentTool.REWARD_CATEGORY));
+        assertEquals("steve 27", give.execute(Map.of("player", "steve"), ToolCaller.SERVER).join());
+    }
+
     @Test
     void everyToolRefusesCallersThatAreNotOnlinePlayers() {
-        for (AgentTool tool : BackpackTools.all(port)) {
+        for (AgentTool tool : ownTools()) {
             assertEquals(BackpackTools.NOT_A_PLAYER, tool.execute(Map.of(), new ToolCaller(null, null)).join());
             assertEquals(BackpackTools.NOT_A_PLAYER,
                     tool.execute(Map.of(), ToolCaller.SERVER).join());
@@ -70,7 +83,7 @@ class BackpackToolsTest {
     void aFailingServerAnswersWithAnError() {
         port.online.add(player);
         port.failing = true;
-        for (AgentTool tool : BackpackTools.all(port)) {
+        for (AgentTool tool : ownTools()) {
             String answer = tool.execute(Map.of(), caller).join();
             assertTrue(answer.startsWith("Error:"), answer);
             assertFalse(answer.contains("down"));

@@ -21,6 +21,11 @@ final class FakePort implements BackpackToolPort {
     }
 
     @Override
+    public CompletableFuture<String> give(String playerName, int size) {
+        return CompletableFuture.completedFuture(playerName + " " + size);
+    }
+
+    @Override
     public CompletableFuture<List<BackpackSummary>> ownedBackpacks(UUID playerUuid, int limit) {
         lastLimit = limit;
         if (failing) {

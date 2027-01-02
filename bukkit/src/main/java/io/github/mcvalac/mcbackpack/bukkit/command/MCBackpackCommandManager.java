@@ -4,6 +4,7 @@ import io.github.mcvalac.mcbackpack.bukkit.password.PasswordDialog;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleChangeTexture;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleCreateBackpack;
+import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleGiveBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleChangeModelData;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.HandleChangePwd;
 import io.github.mcvalac.mcbackpack.bukkit.command.util.HandleDeletePwd;
@@ -32,10 +33,12 @@ public class MCBackpackCommandManager {
      * @param provider The backend provider instance.
      * @param dialog   Asks for passwords.
      * @param keys     The item keys.
+     * @param give     The subcommand that gives a player a backpack.
      */
     public MCBackpackCommandManager(Plugin plugin, MCBackpackProvider provider, PasswordDialog dialog,
-                                    BackpackKeys keys) {
+                                    BackpackKeys keys, CHandleGiveBackpack give) {
         subcommands.put("create", new CHandleCreateBackpack(plugin, keys));
+        subcommands.put("give", give);
         subcommands.put("texture", new CHandleChangeTexture(keys));
         subcommands.put("get", new CHandleChangeModelData(keys));
         subcommands.put("setpwd", new HandleSetPwd(provider, dialog, keys));

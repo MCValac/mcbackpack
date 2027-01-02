@@ -14,6 +14,7 @@ import io.github.mcvalac.mcbackpack.common.BackpackLogEntries;
 import io.github.mcvalac.mcbackpack.common.db.TrackedBackpackDB;
 import io.github.mcvalac.mcbackpack.bukkit.agents.BukkitBackpackToolPort;
 import io.github.mcvalac.mcbackpack.bukkit.command.MCBackpackCommandManager;
+import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleGiveBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleChatInput;
 import io.github.mcvalac.mcbackpack.bukkit.listener.util.HandleInventoryClose;
@@ -109,12 +110,13 @@ final class MCBackpackLifecycle {
         PasswordPrompts prompts = new PasswordPrompts();
         PasswordDialog dialog = new PasswordDialog(provider, prompts, new PasswordGuesses(), keys, scheduler);
         registerListeners(provider, keys, prompts, dialog);
-        registerCommand(new MCBackpackCommandManager(plugin, provider, dialog, keys));
+        CHandleGiveBackpack give = new CHandleGiveBackpack(plugin, keys, scheduler);
+        registerCommand(new MCBackpackCommandManager(plugin, provider, dialog, keys, give));
 
         // MCAgents is optional. When it runs, a player's agent can read that player's backpacks.
         AgentServices.find(plugin).ifPresent(service ->
                 service.registerCategory(BackpackTools.CATEGORY_ID, BackpackTools.CATEGORY_DESCRIPTION));
-        AgentServices.register(plugin, BackpackTools.all(new BukkitBackpackToolPort(plugin, provider, keys, scheduler)));
+        AgentServices.register(plugin, BackpackTools.all(new BukkitBackpackToolPort(plugin, provider, keys, scheduler, give)));
 
         plugin.getServer().getServicesManager().register(MCBackpackProvider.class, provider, plugin, ServicePriority.Normal);
         plugin.getLogger().info("MCBackpack has been enabled!");

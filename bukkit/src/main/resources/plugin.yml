@@ -16,7 +16,7 @@ commands:
     usage: /bp help
     aliases: [backpack]
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcbackpack.create;mcbackpack.texture;mcbackpack.get;mcbackpack.setpwd;mcbackpack.changepwd;mcbackpack.deletepwd;mcbackpack.version;mcbackpack.ask;mcbackpack.chat;mcbackpack.log
+    permission: mcbackpack.create;mcbackpack.give;mcbackpack.texture;mcbackpack.get;mcbackpack.setpwd;mcbackpack.changepwd;mcbackpack.deletepwd;mcbackpack.version;mcbackpack.ask;mcbackpack.chat;mcbackpack.log
 
 permissions:
   mcbackpack.tool.*:
@@ -31,6 +31,12 @@ permissions:
   mcbackpack.tool.mcbackpack_get_held_backpack:
     description: Let the AI read the backpack you hold.
     default: true
+  mcbackpack.tool.mcbackpack_give_backpack:
+    description: Let the AI give a player a backpack.
+    default: op
+  mcbackpack.give:
+    description: Give a player a new backpack with /bp give
+    default: op
   mcbackpack.create:
     description: Create new backpack items.
     default: op
