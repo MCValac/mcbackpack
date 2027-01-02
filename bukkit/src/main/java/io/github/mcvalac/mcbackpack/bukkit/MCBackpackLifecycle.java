@@ -2,6 +2,7 @@ package io.github.mcvalac.mcbackpack.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.agent.PlayerLookupTool;
 import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
@@ -116,7 +117,11 @@ final class MCBackpackLifecycle {
         // MCAgents is optional. When it runs, a player's agent can read that player's backpacks.
         AgentServices.find(plugin).ifPresent(service ->
                 service.registerCategory(BackpackTools.CATEGORY_ID, BackpackTools.CATEGORY_DESCRIPTION));
-        AgentServices.register(plugin, BackpackTools.all(new BukkitBackpackToolPort(plugin, provider, keys, scheduler, give)));
+        BukkitBackpackToolPort port = new BukkitBackpackToolPort(plugin, provider, keys, scheduler, give);
+        AgentServices.register(plugin, BackpackTools.all(port));
+        AgentServices.register(plugin, List.of(PlayerLookupTool.of(plugin.getServer(), "mcbackpack_get_player_backpacks",
+                "List the backpacks one player owns, oldest first, with the size and, without a password, what each holds.",
+                BackpackTools.CATEGORY_ID, "mcbackpack.tool.mcbackpack_get_player_backpacks", port::describe)));
 
         plugin.getServer().getServicesManager().register(MCBackpackProvider.class, provider, plugin, ServicePriority.Normal);
         plugin.getLogger().info("MCBackpack has been enabled!");

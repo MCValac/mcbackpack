@@ -10,6 +10,7 @@ import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcvalac.mcbackpack.tools.BackpackSummary;
 import io.github.mcvalac.mcbackpack.tools.BackpackToolPort;
+import io.github.mcvalac.mcbackpack.tools.BackpackTools;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -29,6 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * The server side of the AI tools. The player's inventory is only read on the player's
@@ -39,6 +41,9 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
 
     /** The most item lines one backpack is described with. */
     static final int MAX_ITEM_LINES = 30;
+
+    /** The most backpacks of one player an operator reads at once. */
+    private static final int MAX_LISTED = 20;
 
     private final Plugin plugin;
     private final MCBackpackProvider provider;
@@ -88,6 +93,19 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
                                         : BackpackSummary.notCarried(backpack.getUuid(), backpack.getSize(),
                                                 backpack.isLocked()))
                                 .toList()));
+    }
+
+    /**
+     * Writes the backpacks of any player for an operator, also of an offline one.
+     *
+     * @param player The player.
+     * @return A future with the text.
+     */
+    public CompletableFuture<String> describe(UUID player) {
+        // Off the thread that answered: reading many items takes a while.
+        return provider.listByAccount(Account.player(player), MAX_LISTED).thenApplyAsync(backpacks -> backpacks.isEmpty()
+                ? "Owns no backpacks." : backpacks.stream()
+                        .map(backpack -> "- " + BackpackTools.describe(summarize(backpack))).collect(Collectors.joining("\n")));
     }
 
     @Override
