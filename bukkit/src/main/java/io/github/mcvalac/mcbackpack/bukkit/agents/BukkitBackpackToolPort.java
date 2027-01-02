@@ -1,6 +1,7 @@
 package io.github.mcvalac.mcbackpack.bukkit.agents;
 
 import io.github.mcvalac.mcbackpack.api.model.BackpackData;
+import io.github.mcvalac.mcbackpack.bukkit.command.util.CHandleGiveBackpack;
 import io.github.mcvalac.mcbackpack.bukkit.item.BackpackKeys;
 import io.github.mcvalac.mcbackpack.common.MCBackpackProvider;
 import io.github.mcengine.mclibs.api.account.Account;
@@ -37,6 +38,7 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
     private final MCBackpackProvider provider;
     private final BackpackKeys keys;
     private final PlatformScheduler scheduler;
+    private final CHandleGiveBackpack give;
 
     /**
      * Creates the port.
@@ -45,9 +47,11 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
      * @param provider  The backpack provider.
      * @param keys      The item keys.
      * @param scheduler The server's scheduler.
+     * @param give      Gives a player a backpack.
      */
     public BukkitBackpackToolPort(Plugin plugin, MCBackpackProvider provider, BackpackKeys keys,
-                                  PlatformScheduler scheduler) {
+                                  PlatformScheduler scheduler, CHandleGiveBackpack give) {
+        this.give = give;
         this.plugin = plugin;
         this.provider = provider;
         this.keys = keys;
@@ -57,6 +61,11 @@ public final class BukkitBackpackToolPort implements BackpackToolPort {
     @Override
     public CompletableFuture<Boolean> isOnlinePlayer(UUID playerUuid) {
         return CompletableFuture.completedFuture(plugin.getServer().getPlayer(playerUuid) != null);
+    }
+
+    @Override
+    public CompletableFuture<String> give(String playerName, int size) {
+        return give.give(playerName, size);
     }
 
     @Override

@@ -21,6 +21,15 @@ public interface BackpackToolPort {
     CompletableFuture<Boolean> isOnlinePlayer(UUID playerUuid);
 
     /**
+     * Gives an online player a new backpack.
+     *
+     * @param playerName The player's name.
+     * @param size       The number of slots.
+     * @return A future holding the answer; a refusal starts with {@code Error:}.
+     */
+    CompletableFuture<String> give(String playerName, int size);
+
+    /**
      * Summarizes the backpacks a player's account owns, oldest first.
      *
      * @param playerUuid The player.

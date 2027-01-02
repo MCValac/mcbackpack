@@ -12,7 +12,8 @@ class ToolPermissionTest {
 
     @Test
     void theNodesNeverChange() {
-        assertEquals(List.of("mcbackpack.tool.mcbackpack_list_my_backpacks", "mcbackpack.tool.mcbackpack_get_held_backpack"),
+        assertEquals(List.of("mcbackpack.tool.mcbackpack_list_my_backpacks", "mcbackpack.tool.mcbackpack_get_held_backpack",
+                        "mcbackpack.tool.mcbackpack_give_backpack"),
                 BackpackTools.all(new FakePort()).stream().map(AgentTool::getPermission).toList());
     }
 }

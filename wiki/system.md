@@ -73,7 +73,7 @@ under `common.db.*` (SQLite, MySQL, PostgreSQL, MongoDB) and the Central REST cl
 
 ### tools
 
-The AI tools (`mcbackpack_list_my_backpacks`, `mcbackpack_get_held_backpack`). Pure Java: it
+The AI tools (`mcbackpack_list_my_backpacks`, `mcbackpack_get_held_backpack`, `mcbackpack_give_backpack`). Pure Java: it
 reads backpacks through `BackpackToolPort`, which `bukkit` implements. See
 [MCAgents AI Tools](tools.md).
 

@@ -40,7 +40,7 @@ public final class BackpackTools {
      * @return The tools.
      */
     public static List<AgentTool> all(BackpackToolPort port) {
-        return List.of(new MyBackpacksTool(port), new HeldBackpackTool(port));
+        return List.of(new MyBackpacksTool(port), new HeldBackpackTool(port), new GiveBackpackTool(port));
     }
 
     /**

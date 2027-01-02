@@ -73,7 +73,11 @@ public class MCBackpackTabCompleter implements TabCompleter {
         if (args.length == 2) {
             String sub = args[0].toLowerCase();
 
-            if (sub.equals("create")) {
+            if (sub.equals("give")) {
+                return StringUtil.copyPartialMatches(args[1],
+                        sender.getServer().getOnlinePlayers().stream().map(player -> player.getName()).toList(),
+                        new ArrayList<>());
+            } else if (sub.equals("create")) {
                 return StringUtil.copyPartialMatches(args[1], backpackSizes, new ArrayList<>());
             } else if (sub.equals("get")) {
                 return StringUtil.copyPartialMatches(args[1], Collections.singletonList("model"), new ArrayList<>());
@@ -82,6 +86,9 @@ public class MCBackpackTabCompleter implements TabCompleter {
 
         if (args.length == 3) {
             String sub = args[0].toLowerCase();
+            if (sub.equals("give")) {
+                return StringUtil.copyPartialMatches(args[2], backpackSizes, new ArrayList<>());
+            }
             if (sub.equals("get") && args[1].equalsIgnoreCase("model")) {
                 return StringUtil.copyPartialMatches(args[2], Collections.singletonList("data"), new ArrayList<>());
             }
